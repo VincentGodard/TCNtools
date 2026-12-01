@@ -23,3 +23,9 @@ reference:
   contents:
   - geomag_history
   - cutoff_rigidity
+- title: Scaling
+  desc: Scaling factors of production rates (St and Lm schemes).
+  contents:
+  - scaling_factor
+  - scaling_st
+  - scaling_lm

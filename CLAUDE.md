@@ -161,6 +161,21 @@ tests.
   message. Tests compare with `get_tdsf.m` `Rc_Lm` run under Octave
   (fixture and script in `tests/testthat/fixtures/`). CREp records (GMDB),
   `vdm2rc` and `get_vdm`: issue #4 (v1.x); `rc_ndp` goes to 4b.
+- **Layer 4a** (2026-12-01): follows CRONUScalc `stone2000.m` (St, used
+  with `Fsp = 1` for Borchers 2016) and `stone2000Rcsp.m` (Lm), commit
+  cdbc8f2. Low level `scaling_st(latitude, pressure)` and
+  `scaling_lm(pressure, rigidity, latitude)`, plus the dispatcher
+  `scaling_factor(latitude, longitude, pressure, time = 0, params,
+  geomag_model)`, the only one layers 5 to 8 call (4b adds Sf/Sa there).
+  `geomag_model` has no default, required for Lm, ignored for St. All
+  return spallation and muon columns: muons = Stone 2000 eq. 3 at the
+  geographic latitude (time-independent, also for Lm, where neither Stone
+  nor CRONUScalc define one), for the exponential muon approximation. Lm
+  extension above 14.9 GV: log-log line to 21 GV, error above (Rc reaches
+  19.7 GV at most with lifton2014). v0.1.0 `scaling_lm` mixed ln and log10
+  in that extension (+2.4% at 16 GV, +9.8% at 19.7 GV) and went to 30 GV.
+  Tests against the three .m files under Octave (fixtures and script in
+  `tests/testthat/fixtures/`), agreement 1e-10.
 - **Layer 4b:** the Sato fluxes (about 1250 lines in v0.1.0:
   `sato_neutrons`, `sato_neutrons_low`, `sato_protons`, `sato_muons`) are
   required by Sf and Sa, so they belong here as internal functions rather than in
@@ -306,13 +321,12 @@ git push -u origin layer-NN-<name>   # then PR into v1
 - [x] Layer 1: constants and data
 - [x] Layer 2: atmosphere / geometry
 - [x] Layer 3: geomagnetism
-- [ ] Layer 4a: scaling St, Lm
+- [x] Layer 4a: scaling St, Lm
 - [ ] Layer 5: production at depth
 - [ ] Layer 6: forward models
 - [ ] Layer 7: inversion
 - [ ] Layer 8: two nuclides
 - [ ] Switch `v1` → `main`, `v1.0.0`, Zenodo DOI, GitHub Pages, TCNbook
 - [ ] v1.1: layer 4b, scaling Sf, Sa (LSD)
-- [ ] Remote branch `test_holepunch` (2 commits, Binder test only: empty
-      `.binder/Dockerfile` and a README line) can be deleted;
+- [x] Remote branch `test_holepunch` deleted (2026-12-01);
       `variable_erosion` is fully contained in `v0.1.0`
