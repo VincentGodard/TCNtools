@@ -6,8 +6,11 @@
   exports, testthat 3rd edition, Rdpack references, GitHub Actions CI.
 * Added `CITATION.cff`, a pkgdown workflow (deploys to `gh-pages` from
   `main` only) and `data-raw/` conventions for building package data.
-* pkgdown site: reference index grouped by topic (no articles yet), built
-  locally with `pkgdown/build-site.sh`.
+* pkgdown site: reference index grouped by topic, built locally with
+  `pkgdown/build-site.sh`.
+* Two vignettes: "Nuclide parameters and their sources" (`tcn_params()`,
+  `tcn_params_list()`, `tcn_params_table()`) and "Atmospheric pressure at
+  the sampling site" (`atm_pressure()`).
 * New `tcn_params()`: parameters for one nuclide (<sup>10</sup>Be, <sup>26</sup>Al, <sup>14</sup>C, <sup>21</sup>Ne),
   target (quartz) and scaling scheme (St, Lm, Sf, Sa), with the source of
   every value. Spallation rates from Borchers et al. (2016), muon rates
