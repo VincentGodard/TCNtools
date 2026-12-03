@@ -1,0 +1,217 @@
+---
+title: "Production at depth"
+output: rmarkdown::html_vignette
+bibliography: ../inst/REFERENCES.bib
+link-citations: true
+vignette: >
+  %\VignetteIndexEntry{Production at depth}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>",
+                      fig.width = 6.5, fig.height = 4.5, dpi = 96)
+library(TCNtools)
+```
+
+Below the surface, cosmogenic nuclides are produced by three pathways: spallation by secondary neutrons, capture of stopped negative muons, and interactions of fast muons.
+Spallation dominates at the surface but fades within a few metres of rock, while muons penetrate much deeper.
+Burial dating, depth profiles and slowly eroding surfaces all depend on how production decreases with depth, and muons are often the main source there.
+
+This vignette describes the three functions of TCNtools that compute production at depth:
+
+- `prod_spallation()` and `prod_muons()` give the production rate of each pathway at given depths,
+- `prod_profile()` gathers them into a production profile of the site, the object that the concentration models take as input.
+
+Depths are mass depths in g/cm², the product of thickness and density: 1 m of rock with a density of 2.65 g/cm³ is 265 g/cm².
+
+## A site
+
+We take a site at 2000 m, 45°N, 6°E, and the parameters of ^10^Be in quartz with the St scaling scheme [@borchers2016geological].
+
+```{r site}
+be <- tcn_params("Be10", scaling = "St")
+p <- atm_pressure(2000, latitude = 45, longitude = 6, model = "stone2000")
+s <- scaling_factor(45, 6, p, params = be)
+p
+s
+```
+
+The scaling factor of spallation (about 5) is larger than that of muons (about 2.4), because muons are less attenuated in the atmosphere.
+
+## Spallation
+
+Spallation decreases exponentially with depth [@lal1991cosmic], with an attenuation length $\Lambda$ of 160 g/cm²:
+$$
+P_{sp}(z) = S_{sp} \, P_{sp,0} \, e^{-z / \Lambda}
+$$
+where $P_{sp,0}$ is the sea-level high-latitude production rate of the scheme and $S_{sp}$ the spallation scaling factor of the site.
+
+```{r spallation}
+prod_spallation(c(0, 160, 500, 1000), be, scaling = s$spallation)
+```
+
+Production is divided by $e$ every 160 g/cm², about 60 cm of rock: at 3 m it is less than 1% of its surface value.
+
+## Muons: two models
+
+`prod_muons()` offers two models, chosen with the `model` argument (there is no default).
+
+### Exponential approximation
+
+The simplest description treats each muon pathway as one exponential, like spallation but with longer attenuation lengths [@braucher2011production]:
+$$
+P_i(z) = S_{\mu} \, P_{i,0} \, e^{-z / L_i}
+$$
+with $L$ = 1500 g/cm² for stopped muons and 4320 g/cm² for fast muons.
+The sea-level rates $P_{i,0}$ come from `tcn_params()` and the muon scaling factor $S_{\mu}$ from `scaling_factor()`.
+
+```{r exponential}
+be$production
+prod_muons(c(0, 1000, 5000), be, model = "exponential", scaling = s$muons)
+```
+
+### Model 1A of Balco (2017)
+
+The second model follows the physics of muon propagation.
+It is model 1A of @balco2017production, the framework of @heisinger2002productiona and @heisinger2002production as implemented by @balco2008complete.
+The vertical muon flux at sea level is propagated to the site pressure with attenuation lengths that depend on muon momentum [@boezio2000measurement; @groom2001muon], then integrated over arrival directions.
+This gives, at each depth, the total muon flux $\phi(z)$, the stopping rate of negative muons $R(z)$ and their mean energy $\bar{E}(z)$.
+Production then follows from nuclide-specific parameters:
+$$
+P_{stop}(z) = R(z) \, f^* f_C f_D, \qquad
+P_{fast}(z) = \phi(z) \, \bar{E}(z)^{\alpha} \, \sigma_0 \, N
+$$
+where $f^*$ is the probability that a stopped muon produces the nuclide, $f_C$ and $f_D$ the chemical compound and non-decay factors, $\sigma_0$ the fast-muon cross-section at 1 GeV, $\alpha$ the exponent of its energy dependence and $N$ the number of target atoms per gram.
+
+These parameters are part of `tcn_params()`:
+
+```{r model1a-params}
+be$muon_model1a
+```
+
+For ^10^Be and ^26^Al, $f^*$ and $\sigma_0$ are the values fitted by @balco2017production to the Beacon Heights core with $\alpha = 1$.
+For ^14^C they come from the Leymon High core [@lupker2015depthdependence], which does not resolve fast muons ($\sigma_0 = 0$).
+For ^21^Ne, production by stopped muons is negligible and the fast-muon cross-section is that adopted by @balco2019cosmogenic.
+$\sigma_0$ and $\alpha$ are fitted together, so they must always be changed together.
+
+Model 1A needs the site pressure rather than a scaling factor:
+
+```{r model1a}
+prod_muons(c(0, 1000, 5000), be, model = "balco2017_1a", pressure = p)
+```
+
+It has been checked against the MATLAB code that accompanies @balco2017production, to a relative difference of 1e-4.
+One difference is deliberate.
+In that code the muon flux below 2e5 g/cm², which should be added to the integrated flux, is practically set to zero by a variable name clash.
+TCNtools adds it.
+The effect is a relative difference of 1e-5 at the surface and 4e-4 at 1e4 g/cm², growing only at depths of tens of metres.
+Model 1B of the same paper, based on the muon fluxes of Sato et al., will come with the Sf and Sa scaling schemes.
+
+### Comparing the pathways and the models
+
+```{r pathways, fig.cap = "Production of 10Be by pathway below a site at 2000 m. Muons: exponential approximation (dashed) and model 1A (solid)."}
+z <- c(0, exp(seq(log(1), log(2e4), length.out = 200)))
+sp <- prod_spallation(z, be, scaling = s$spallation)
+mu_exp <- prod_muons(z, be, model = "exponential", scaling = s$muons)
+mu_1a <- prod_muons(z, be, model = "balco2017_1a", pressure = p)
+
+plot(sp$spallation, z, type = "l", log = "x", ylim = c(5000, 0),
+     xlim = c(1e-4, 30), xlab = "Production rate (at/g/yr)",
+     ylab = "Mass depth (g/cm²)", lwd = 2)
+lines(mu_1a$muon_stop, z, col = "#1b9e77", lwd = 2)
+lines(mu_1a$muon_fast, z, col = "#d95f02", lwd = 2)
+lines(mu_exp$muon_stop, z, col = "#1b9e77", lwd = 2, lty = 2)
+lines(mu_exp$muon_fast, z, col = "#d95f02", lwd = 2, lty = 2)
+legend("bottomright", c("spallation", "stopped muons", "fast muons",
+                       "model 1A", "exponential"),
+       col = c("black", "#1b9e77", "#d95f02", "grey40", "grey40"),
+       lwd = 2, lty = c(1, 1, 1, 1, 2), bty = "n")
+```
+
+Spallation dominates down to about 900 g/cm² (3.4 m of rock) at this site, and muons below.
+The two muon models agree on the order of magnitude but not in detail.
+Their ratio changes with depth:
+
+```{r ratio, fig.cap = "Ratio of total muon production, exponential approximation over model 1A."}
+ratio <- (mu_exp$muon_stop + mu_exp$muon_fast) /
+  (mu_1a$muon_stop + mu_1a$muon_fast)
+plot(z[-1], ratio[-1], type = "l", log = "x", lwd = 2,
+     xlab = "Mass depth (g/cm²)", ylab = "Exponential / model 1A")
+abline(h = 1, lty = 3)
+d <- c(0, 1000, 5000, 1e4, 2e4)
+data.frame(depth = d, ratio = round(approx(z, ratio, d, rule = 2)$y, 2))
+```
+
+The two models were calibrated on different data with different assumptions: deep cores at La Ciotat and Leymon for the exponential rates [@braucher2011production], the Beacon Heights core for model 1A [@balco2017production].
+They also split production differently between the pathways: at the surface, the exponential approximation has about 4 times less production by stopped muons and 2 times more by fast muons than model 1A.
+In total, it gives 20% less muon production at the surface, where spallation dominates anyway, about 1.5 times more at 1000 g/cm² (4 m of rock), almost 3 times more at 5000 g/cm², and half as much at 2e4 g/cm², where its single fast-muon exponential has decreased faster than model 1A.
+For burial ages, depth profiles or very low erosion rates, the choice of muon model is therefore a real source of uncertainty, and comparing results with both models is a simple way to assess it.
+
+## Production profile of a site
+
+`prod_profile()` combines spallation and one muon model into a single object of class `tcn_production`, evaluated with `predict()`.
+This is the form taken by the concentration models: they evaluate the profile and do not need to know how each pathway was computed.
+
+```{r profile}
+prof <- prod_profile(be, s, muon_model = "balco2017_1a", pressure = p)
+prof
+predict(prof, depth = c(0, 160, 1000, 5000))
+```
+
+### Representing model 1A
+
+With the exponential muon model, the profile is a sum of three exponentials, which lead to closed-form solutions for concentrations.
+Model 1A is not a sum of exponentials.
+By default `prod_profile()` computes it at 250 depths and interpolates linearly in log space between them, an exponential on each segment.
+The interpolation error is below 0.2%.
+
+An alternative, `representation = "fit"`, approximates each muon pathway by a sum of exponentials with positive amplitudes.
+This does not always work, and the reason is visible in the local attenuation length $-P / (dP/dz)$ of stopped muons:
+
+```{r local-length, fig.cap = "Local attenuation length of 10Be production by stopped muons (model 1A) at sea level and at 500 hPa."}
+zz <- exp(seq(log(1), log(2e4), length.out = 300))
+local_length <- function(pressure) {
+  m <- prod_muons(zz, be, model = "balco2017_1a", pressure = pressure)
+  -diff(zz) / diff(log(m$muon_stop))
+}
+zm <- sqrt(zz[-1] * zz[-length(zz)])
+plot(zm, local_length(1013.25), type = "l", log = "xy", lwd = 2,
+     ylim = c(50, 1e4), xlab = "Mass depth (g/cm²)",
+     ylab = "Local attenuation length (g/cm²)")
+lines(zm, local_length(500), lwd = 2, col = "#7570b3")
+legend("topleft", c("1013.25 hPa", "500 hPa"), col = c("black", "#7570b3"),
+       lwd = 2, bty = "n")
+```
+
+A sum of exponentials with positive amplitudes always has a local attenuation length that increases with depth.
+At sea level, that of stopped muons first decreases, from about 1600 to 1260 g/cm² over the upper 600 g/cm².
+No such sum can follow this, and the fit misses by a few percent there, at depths where muons are no longer negligible (15% of total production at 600 g/cm² at our site).
+(The small oscillations at 500 hPa come from the interpolation of the range-momentum table of muons in the model.)
+`prod_profile()` reports the errors of the fit and warns above a tolerance (1% by default):
+
+```{r fit}
+fit <- prod_profile(be, s, muon_model = "balco2017_1a", pressure = p,
+                    representation = "fit", tolerance = 0.02)
+fit$fit
+```
+
+The fit is accurate for fast muons and acceptable for stopped muons at this elevation, but the tabulated form is safer in general.
+
+### Scaling that varies with time
+
+With the Lm scheme, the spallation scaling factor follows the geomagnetic field through time.
+`prod_profile()` accepts the output of `scaling_factor()` for a series of times, and uses each factor until the next time:
+
+```{r time}
+lm <- tcn_params("Be10", scaling = "Lm")
+s_lm <- scaling_factor(45, 6, p, time = seq(0, 50000, by = 1000),
+                       params = lm, geomag_model = "lifton2014")
+prof_lm <- prod_profile(lm, s_lm, muon_model = "balco2017_1a", pressure = p)
+predict(prof_lm, depth = 0, time = c(0, 10000, 30000))
+```
+
+Only spallation varies here: model 1A depends on pressure only, and the muon scaling factor of the St and Lm schemes does not depend on time.
+
+## References

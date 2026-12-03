@@ -53,6 +53,9 @@
   near the surface at low elevation, model 1A stopped muons cannot be
   represented this way to better than a few percent. Scaling factors may
   vary with time (piecewise constant), as with the Lm scheme.
+* New vignette "Production at depth": spallation and the two muon models,
+  their differences with depth, the production profile object and the
+  representation of model 1A.
 * New `atm_pressure()`: mean atmospheric pressure from site elevation, with
   the standard atmosphere of Stone (2000) (`model = "stone2000"`) or the
   ERA-40 climatology used by CRONUS-Earth and CREp (`model = "era40"`,
