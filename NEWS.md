@@ -42,6 +42,17 @@
   muon flux at 2e5 g/cm2, which a loop variable practically sets to zero in
   that code, is added (as in v0.1.0), and the integrals are taken per depth
   segment. Model 1B arrives in v1.1.
+* New `prod_spallation()`: spallation production at depth (one
+  exponential, scaled by the spallation factor of the site).
+* New `prod_profile()`: production profile of a site, object of class
+  `tcn_production` evaluated with `predict()`, the input of the
+  concentration models. Spallation and muons are exponential terms, except
+  model 1A muons, which are tabulated on 250 depths and interpolated
+  log-linearly (error below 0.2%) by default. A fit by a sum of exponentials
+  with non-negative amplitudes is available, with its errors reported:
+  near the surface at low elevation, model 1A stopped muons cannot be
+  represented this way to better than a few percent. Scaling factors may
+  vary with time (piecewise constant), as with the Lm scheme.
 * New `atm_pressure()`: mean atmospheric pressure from site elevation, with
   the standard atmosphere of Stone (2000) (`model = "stone2000"`) or the
   ERA-40 climatology used by CRONUS-Earth and CREp (`model = "era40"`,

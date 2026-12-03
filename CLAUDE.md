@@ -205,7 +205,20 @@ tests.
     f_C, f_D and N come from Balco's code (Heisinger 2002a not checked,
     PDFs not synced from WebDAV). Model 1B values (v1.1) differ from 1A
     (Balco 2017 Table 1): they will need a model column in the table.
-  - **Representation of the 1A profile:** `"fit"` by default, a sum of
+  - **Revised 2026-12-03 (user decision, after testing): `"tabulated"` is
+    the default for model 1A, `"fit"` an option.** The 1A stopped-muon
+    profile is log-concave over 0 to 650 g/cm² at sea level (local L
+    1590 → 1260 g/cm², then increasing) and has a kink at 1 g/cm² at high
+    elevation (Balco clamps z < 1 to 1 in LZ): a positive sum of
+    exponentials misses it by up to 4% (10 terms, 100 to 1e5 g/cm²), signed
+    amplitudes give negative production somewhere on [0, 2e5]. Tabulated:
+    250 nodes (200 log-spaced 1 to 1.999e5, 50 linear 0 to 2e4), error
+    < 0.2%, last segment extended beyond the last node. Fast muons fit
+    to < 1%. Implemented in `prod_profile()` (class `tcn_production`,
+    `predict()` method, elements `terms` with `scaled_by`, `table`,
+    `scaling` piecewise constant in time, `fit` diagnostics). Original
+    decision, kept for the record:
+  - **Representation of the 1A profile (first decision):** `"fit"` by default, a sum of
     exponentials fitted per site and per pathway (capture, fast) on the
     tabulated 1A profile (about 200 depths, 0 to 2e4 g/cm², denser near the
     surface). Attenuation lengths fixed on a log grid (about 5 values,

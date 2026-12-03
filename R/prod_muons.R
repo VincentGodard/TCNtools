@@ -93,10 +93,7 @@ prod_muons <- function(depth, params, model, pressure = NULL,
   if (any(depth < 0)) {
     stop("`depth` must be >= 0 (g/cm2).", call. = FALSE)
   }
-  if (!inherits(params, "tcn_params")) {
-    stop("`params` must be a `tcn_params` object, see tcn_params().",
-         call. = FALSE)
-  }
+  check_tcn_params(params)
   if (identical(model, "balco2017_1b")) {
     stop("Muon model 1B of Balco (2017) not available before v1.1.",
          call. = FALSE)

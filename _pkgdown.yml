@@ -40,3 +40,6 @@ reference:
   desc: Production rates below the surface, by pathway.
   contents:
   - prod_muons
+  - prod_spallation
+  - prod_profile
+  - predict.tcn_production
