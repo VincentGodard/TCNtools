@@ -34,6 +34,14 @@
   0.79 mb at 190 GeV). Unlike v0.1.0, alpha is stored with the
   cross-section it was fitted with, instead of being fixed at 0.75 in the
   code.
+* New `prod_muons()`: production by stopped and fast muons at depth, with
+  the exponential approximation (sea-level rates and attenuation lengths of
+  `tcn_params()`, scaled by the muon factor of the site) or muon model 1A of
+  Balco (2017). Model 1A is checked against the MATLAB code accompanying
+  that paper (relative agreement 1e-4), with two differences from it: the
+  muon flux at 2e5 g/cm2, which a loop variable practically sets to zero in
+  that code, is added (as in v0.1.0), and the integrals are taken per depth
+  segment. Model 1B arrives in v1.1.
 * New `atm_pressure()`: mean atmospheric pressure from site elevation, with
   the standard atmosphere of Stone (2000) (`model = "stone2000"`) or the
   ERA-40 climatology used by CRONUS-Earth and CREp (`model = "era40"`,

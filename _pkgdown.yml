@@ -36,3 +36,7 @@ reference:
   - scaling_factor
   - scaling_st
   - scaling_lm
+- title: Production at depth
+  desc: Production rates below the surface, by pathway.
+  contents:
+  - prod_muons

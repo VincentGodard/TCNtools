@@ -229,6 +229,19 @@ tests.
     archive has Balco's own exponential fit (`Figure_14/fit_Pmu_with_exp_1A.m`:
     at most 3 terms, free L, `fminsearch` on absolute error, 50 depths
     linearly spaced): a comparison point for our fixed-L fit.
+  - Done 2026-12-03: `prod_muons(depth, params, model, pressure, scaling)`
+    (exponential or balco2017_1a, α = 1 or 0.75 with Heisinger β),
+    fixtures `balco2017_model1a*.csv` from `balco2017_model1a.m` (+
+    `interp1q.m` shim for Octave 11), agreement 1e-4. Balco's code is
+    GPL-2 only: TCNtools reimplements from the published equations, never
+    translates it line by line. Bug in Balco's `P_mu_total*.m`: the loop
+    index `a` overwrites the flux coefficient, so the flux at 2e5 g/cm²
+    (`phi_200k`) is practically zero. TCNtools adds it (v0.1.0 did too):
+    +1e-5 at the surface, +4e-4 at 1e4, +1.5% at 5e4 g/cm². Tests use the
+    internal switch `bottom_flux = FALSE` to compare with the reference.
+    Groom et al. (2001) is cited as plain text in `prod_muons()` until its
+    Better BibTeX key can be read (item SE7KJ3ZA created in the TCNtools
+    collection, desktop not synced yet).
 - **Layer 6:** v0.1.0 has no closed-form concentration functions (only the
   numerical `solv_conc_eul` and `solv_conc_lag`), so the analytical `conc_*`
   functions are new code. They take a production profile from layer 5 (see
