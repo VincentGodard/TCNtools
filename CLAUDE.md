@@ -193,14 +193,18 @@ tests.
     Balco v3 calculator). α is stored with σ0 and f* as one fitted set,
     never used to convert σ190 on the fly. v0.1.0 `mu_model1a` hardcodes
     α = 0.75 while converting σ190 to σ0: wrong with the α = 1 values.
-  - **Model 1A parameters** (new table rows, pathway `muon_model1a`):
+  - **Model 1A parameters** (new table rows, see "Done" below):
     Be10 f* 0.00191, σ0 0.280, Al26 f* 0.0133, σ0 3.89 (Balco 2017
     Table 1, model 1A α = 1). C14: Lupker et al. 2015 as a pair, f* = 0.134
     with σ0 = 0 (α irrelevant), never mixed with Heisinger's σ0 (Balco 2017
     refit f* = 0.116 is the alternative). Ne21: f* = 0, σ0 = 0.79 mb / 190 =
-    0.0042 mb (Balco 2019, Fernandez-Mosquera 2008). Units of σ0 in Balco
-    2017 and Lupker 2015 (µb vs mb) to check on the PDFs; f_C, f_D and N
-    per target still to source.
+    0.0042 mb (Balco 2019, Fernandez-Mosquera 2008). Done 2026-12-03:
+    rows `f_star`, `f_c`, `f_d`, `sigma0` (microbarn, checked on the PDF
+    tables of Balco 2017 and Lupker 2015), `alpha`, `target_atoms` in
+    `nuclide_parameters.csv`, exposed as `tcn_params()$muon_model1a`.
+    f_C, f_D and N come from Balco's code (Heisinger 2002a not checked,
+    PDFs not synced from WebDAV). Model 1B values (v1.1) differ from 1A
+    (Balco 2017 Table 1): they will need a model column in the table.
   - **Representation of the 1A profile:** `"fit"` by default, a sum of
     exponentials fitted per site and per pathway (capture, fast) on the
     tabulated 1A profile (about 200 depths, 0 to 2e4 g/cm², denser near the
@@ -217,9 +221,14 @@ tests.
     `1-projects/declic/tcntools/muons-alpha-synthesis.md`. Layer 6 design
     (profile types, exponential integrator):
     `1-projects/declic/tcntools/layer6_solvers_report.md`.
-  - Reference for tests: Balco's MATLAB Model 1A code
-    (`P_mu_total_alpha1.m`) under Octave, fixture in
-    `tests/testthat/fixtures/`, still to locate.
+  - Reference for tests: Balco's MATLAB code accompanying the 2017 paper,
+    `muons_code_20170106.zip` from
+    hess.ess.washington.edu/repository/muons2016/ (`common/P_mu_total_alpha1.m`,
+    no licence file: download it in the fixture script, never commit it),
+    run under Octave, fixture in `tests/testthat/fixtures/`. The same
+    archive has Balco's own exponential fit (`Figure_14/fit_Pmu_with_exp_1A.m`:
+    at most 3 terms, free L, `fminsearch` on absolute error, 50 depths
+    linearly spaced): a comparison point for our fixed-L fit.
 - **Layer 6:** v0.1.0 has no closed-form concentration functions (only the
   numerical `solv_conc_eul` and `solv_conc_lag`), so the analytical `conc_*`
   functions are new code. They take a production profile from layer 5 (see

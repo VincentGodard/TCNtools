@@ -25,6 +25,15 @@
   shared by all nuclides (attenuation lengths).
 * New `tcn_params_table()`: the full table of parameters with their sources,
   optionally filtered by nuclide, scaling scheme and target.
+* `tcn_params()` gains the parameters of muon model 1A of Balco (2017)
+  (Heisinger framework, energy exponent alpha = 1 for every nuclide), in
+  the new element `muon_model1a`: capture probability f\*, compound and
+  decay factors, fast-muon cross-section at 1 GeV and target atoms. Sources:
+  Balco (2017) for <sup>10</sup>Be and <sup>26</sup>Al, Lupker et al. (2015) for <sup>14</sup>C (f\* = 0.134 with no
+  fast-muon production), Balco et al. (2019) for <sup>21</sup>Ne (no capture,
+  0.79 mb at 190 GeV). Unlike v0.1.0, alpha is stored with the
+  cross-section it was fitted with, instead of being fixed at 0.75 in the
+  code.
 * New `atm_pressure()`: mean atmospheric pressure from site elevation, with
   the standard atmosphere of Stone (2000) (`model = "stone2000"`) or the
   ERA-40 climatology used by CRONUS-Earth and CREp (`model = "era40"`,

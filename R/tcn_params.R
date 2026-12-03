@@ -54,7 +54,7 @@
 #' @param ... Named overrides of individual parameters. Names are those
 #'   listed in the `parameter` column of `as.data.frame()` on the result
 #'   (e.g. `half_life`, `production_spallation`, `production_muon_stop`,
-#'   `attenuation_spallation`). Each value is a numeric of length 1 (value)
+#'   `attenuation_spallation`, `sigma0_muon_fast`, `target_atoms`). Each value is a numeric of length 1 (value)
 #'   or 2 (value and standard deviation), in the units of that parameter.
 #'   An overridden parameter gets the reference `"user"`.
 #'
@@ -69,6 +69,15 @@
 #'     row per pathway (`spallation`, `muon_stop`, `muon_fast`).}
 #'   \item{`attenuation`}{data frame of attenuation lengths (g/cm2), one row
 #'     per pathway.}
+#'   \item{`muon_model1a`}{data frame of the parameters of muon model 1A of
+#'     \insertCite{balco2017production;textual}{TCNtools} (Heisinger
+#'     framework, \eqn{\alpha = 1}{alpha = 1}): `f_star` (probability of
+#'     producing the nuclide by negative muon capture), `f_c` (chemical
+#'     compound factor), `f_d` (probability that the muon does not decay
+#'     first), `sigma0` (fast-muon cross-section at 1 GeV, microbarn),
+#'     `alpha` (energy exponent of that cross-section, tied to `sigma0`) and
+#'     `target_atoms` (target atoms per gram, atoms/g), with the target
+#'     element.}
 #'   \item{`source`}{data frame with one row per parameter: value, standard
 #'     deviation, unit, reference key, whether the value was checked against
 #'     its source, and notes.}
@@ -87,6 +96,9 @@
 #' \insertRef{korschinek2010new}{TCNtools},
 #' \insertRef{nishiizumi2004preparation}{TCNtools},
 #' \insertRef{kutschera2019halflife}{TCNtools}.
+#'
+#' Muon model 1A parameters: \insertRef{lupker2015depthdependence}{TCNtools},
+#' \insertRef{balco2019cosmogenic}{TCNtools}.
 #'
 #' @examples
 #' be <- tcn_params("Be10", scaling = "St")
@@ -110,7 +122,7 @@ tcn_params <- function(nuclide, scaling, ..., target = "quartz") {
              is.na(tab$nuclide)) &
     (is.na(tab$scaling) | tab$scaling %in% scaling)
   rows <- tab[keep, ]
-  rows$key <- ifelse(rows$parameter == "half_life", "half_life",
+  rows$key <- ifelse(is.na(rows$pathway), rows$parameter,
                      paste(rows$parameter, rows$pathway, sep = "_"))
   rows <- apply_overrides(rows, list(...))
 
@@ -125,6 +137,7 @@ tcn_params <- function(nuclide, scaling, ..., target = "quartz") {
   hl <- rows[rows$parameter == "half_life", ]
   prod <- rows[rows$parameter == "production", ]
   att <- rows[rows$parameter == "attenuation", ]
+  mu <- rows[rows$parameter %in% muon_model1a_parameters, ]
 
   x <- structure(
     list(
@@ -140,6 +153,9 @@ tcn_params <- function(nuclide, scaling, ..., target = "quartz") {
                               sd = prod$sd, unit = prod$unit),
       attenuation = data.frame(pathway = att$pathway, value = att$value,
                                sd = att$sd, unit = att$unit),
+      muon_model1a = data.frame(parameter = mu$parameter,
+                                pathway = mu$pathway, element = mu$element,
+                                value = mu$value, sd = mu$sd, unit = mu$unit),
       source = data.frame(parameter = rows$key, value = rows$value,
                           sd = rows$sd, unit = rows$unit,
                           reference = rows$reference, checked = rows$checked,
@@ -316,7 +332,13 @@ validate_tcn_params <- function(x) {
     all(is.na(x$production$value) | x$production$value >= 0),
     all(is.na(x$attenuation$value) | x$attenuation$value > 0),
     setequal(x$production$pathway, c("spallation", "muon_stop", "muon_fast")),
-    setequal(x$attenuation$pathway, c("spallation", "muon_stop", "muon_fast"))
+    setequal(x$attenuation$pathway, c("spallation", "muon_stop", "muon_fast")),
+    setequal(x$muon_model1a$parameter, muon_model1a_parameters),
+    all(is.na(x$muon_model1a$value) | x$muon_model1a$value >= 0)
   )
   x
 }
+
+# Parameters of the Heisinger muon framework (Balco 2017 model 1A)
+muon_model1a_parameters <- c("f_star", "f_c", "f_d", "sigma0", "alpha",
+                             "target_atoms")

@@ -137,3 +137,43 @@ test_that("10Be and 26Al spallation uncertainties are those of Phillips et al. (
 test_that("print shows uncertainties with three significant digits", {
   expect_output(print(tcn_params("Ne21", scaling = "Sa")), "1.96")
 })
+
+test_that("muon model 1A parameters match Balco (2017) and the other sources", {
+  get <- function(n) {
+    m <- tcn_params(n, scaling = "St")$muon_model1a
+    setNames(m$value, m$parameter)
+  }
+  be <- get("Be10")
+  al <- get("Al26")
+  c14 <- get("C14")
+  ne <- get("Ne21")
+  # Balco (2017) Table 1, model 1A with alpha = 1
+  expect_equal(be[c("f_star", "sigma0")], c(f_star = 0.00191, sigma0 = 0.280))
+  expect_equal(al[c("f_star", "sigma0")], c(f_star = 0.0133, sigma0 = 3.89))
+  # sigma190 = sigma0 * 190^alpha reproduces the published 53.2 and 739
+  expect_equal(be[["sigma0"]] * 190^be[["alpha"]], 53.2, tolerance = 1e-3)
+  expect_equal(al[["sigma0"]] * 190^al[["alpha"]], 739, tolerance = 2e-3)
+  # Lupker et al. (2015): f* = f_tot / (f_C f_D) = 1.72e-2 / (0.704 * 0.1828)
+  # = 0.1337, published rounded to 13.4 %
+  expect_equal(c14[["f_star"]], 1.72e-2 / (0.704 * 0.1828), tolerance = 5e-3)
+  expect_equal(c14[["sigma0"]], 0)
+  # Balco et al. (2019): no capture, 0.79 mb at 190 GeV with alpha = 1
+  expect_equal(ne[["f_star"]], 0)
+  expect_equal(ne[["sigma0"]], 790 / 190, tolerance = 1e-4)
+  # alpha = 1 everywhere (decision for v1)
+  expect_true(all(c(be[["alpha"]], al[["alpha"]], c14[["alpha"]],
+                    ne[["alpha"]]) == 1))
+  # target atoms: O for Be10 and C14, Si for Al26 and Ne21
+  expect_equal(2 * be[["target_atoms"]], 4 * al[["target_atoms"]],
+               tolerance = 1e-3)
+})
+
+test_that("muon model 1A parameters can be overridden", {
+  p <- tcn_params("Be10", scaling = "St", sigma0_muon_fast = 0.3,
+                  target_atoms = 2e22)
+  m <- p$muon_model1a
+  expect_equal(m$value[m$parameter == "sigma0"], 0.3)
+  expect_equal(m$value[m$parameter == "target_atoms"], 2e22)
+  s <- as.data.frame(p)
+  expect_equal(s$reference[s$parameter == "sigma0_muon_fast"], "user")
+})

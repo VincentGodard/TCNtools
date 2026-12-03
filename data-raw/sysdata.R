@@ -19,7 +19,9 @@ nuclide_parameters <- utils::read.csv(
 local({
   p <- nuclide_parameters
   stopifnot(
-    all(p$parameter %in% c("half_life", "production", "attenuation")),
+    all(p$parameter %in% c("half_life", "production", "attenuation",
+                           "f_star", "f_c", "f_d", "sigma0", "alpha",
+                           "target_atoms")),
     all(p$scaling %in% c(NA, "St", "Lm", "Sf", "Sa")),
     all(is.na(p$value) | p$value >= 0),
     all(is.na(p$sd) | p$sd >= 0),

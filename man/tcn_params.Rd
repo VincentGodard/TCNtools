@@ -20,7 +20,7 @@ scheme must be chosen explicitly.}
 \item{...}{Named overrides of individual parameters. Names are those
 listed in the \code{parameter} column of \code{as.data.frame()} on the result
 (e.g. \code{half_life}, \code{production_spallation}, \code{production_muon_stop},
-\code{attenuation_spallation}). Each value is a numeric of length 1 (value)
+\code{attenuation_spallation}, \code{sigma0_muon_fast}, \code{target_atoms}). Each value is a numeric of length 1 (value)
 or 2 (value and standard deviation), in the units of that parameter.
 An overridden parameter gets the reference \code{"user"}.}
 
@@ -39,6 +39,15 @@ An object of class \code{tcn_params}, a list with elements
 row per pathway (\code{spallation}, \code{muon_stop}, \code{muon_fast}).}
 \item{\code{attenuation}}{data frame of attenuation lengths (g/cm2), one row
 per pathway.}
+\item{\code{muon_model1a}}{data frame of the parameters of muon model 1A of
+\insertCite{balco2017production;textual}{TCNtools} (Heisinger
+framework, \eqn{\alpha = 1}{alpha = 1}): \code{f_star} (probability of
+producing the nuclide by negative muon capture), \code{f_c} (chemical
+compound factor), \code{f_d} (probability that the muon does not decay
+first), \code{sigma0} (fast-muon cross-section at 1 GeV, microbarn),
+\code{alpha} (energy exponent of that cross-section, tied to \code{sigma0}) and
+\code{target_atoms} (target atoms per gram, atoms/g), with the target
+element.}
 \item{\code{source}}{data frame with one row per parameter: value, standard
 deviation, unit, reference key, whether the value was checked against
 its source, and notes.}
@@ -111,6 +120,9 @@ Half-lives: \insertRef{chmeleff2010determination}{TCNtools},
 \insertRef{korschinek2010new}{TCNtools},
 \insertRef{nishiizumi2004preparation}{TCNtools},
 \insertRef{kutschera2019halflife}{TCNtools}.
+
+Muon model 1A parameters: \insertRef{lupker2015depthdependence}{TCNtools},
+\insertRef{balco2019cosmogenic}{TCNtools}.
 }
 \seealso{
 \code{\link[=tcn_params_list]{tcn_params_list()}} for several nuclides with one scheme,
