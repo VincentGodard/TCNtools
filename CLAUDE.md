@@ -180,6 +180,46 @@ tests.
   `sato_neutrons`, `sato_neutrons_low`, `sato_protons`, `sato_muons`) are
   required by Sf and Sa, so they belong here as internal functions rather than in
   v1.x. Needs `Ref_LSD` and `XSectsReedyAll` from `data-raw/`.
+- **Layer 5** (decided 2026-12-03, branch `layer-05-production`): returns a
+  production profile object (class `tcn_production`), the only input of
+  layers 6 to 8. Spallation: one exact exponential, Λ = 160 g/cm².
+  Muons, `model` without default: `"exponential"` (P and L per pathway,
+  existing table rows, scaled by the muon column of `scaling_factor()`) or
+  `"balco2017_1a"` (Heisinger framework, Balco et al. 2008 code, depends
+  on site pressure only, so time-independent). Model 1B needs the Sato
+  muon fluxes and moves to v1.1 with 4b (explicit error until then).
+  Decisions:
+  - **α = 1** for every nuclide (Borchers 2016, Balco 2017, Balco 2019,
+    Balco v3 calculator). α is stored with σ0 and f* as one fitted set,
+    never used to convert σ190 on the fly. v0.1.0 `mu_model1a` hardcodes
+    α = 0.75 while converting σ190 to σ0: wrong with the α = 1 values.
+  - **Model 1A parameters** (new table rows, pathway `muon_model1a`):
+    Be10 f* 0.00191, σ0 0.280, Al26 f* 0.0133, σ0 3.89 (Balco 2017
+    Table 1, model 1A α = 1). C14: Lupker et al. 2015 as a pair, f* = 0.134
+    with σ0 = 0 (α irrelevant), never mixed with Heisinger's σ0 (Balco 2017
+    refit f* = 0.116 is the alternative). Ne21: f* = 0, σ0 = 0.79 mb / 190 =
+    0.0042 mb (Balco 2019, Fernandez-Mosquera 2008). Units of σ0 in Balco
+    2017 and Lupker 2015 (µb vs mb) to check on the PDFs; f_C, f_D and N
+    per target still to source.
+  - **Representation of the 1A profile:** `"fit"` by default, a sum of
+    exponentials fitted per site and per pathway (capture, fast) on the
+    tabulated 1A profile (about 200 depths, 0 to 2e4 g/cm², denser near the
+    surface). Attenuation lengths fixed on a log grid (about 5 values,
+    500 to 20000 g/cm²), non-negative amplitudes by linear least squares on
+    relative error (Lawson-Hanson in base R, no new dependency). Stored
+    diagnostics: max relative error vs the table (default threshold 1%,
+    warning above) and conservation of ∫P dz. Free-L nonlinear fitting
+    rejected (ill-conditioned, unstable parameters). Option
+    `"tabulated"`: log-linear interpolation on the grid (piecewise
+    exponential, semi-analytic in layer 6), also the test reference for the
+    fit. Number of terms and threshold are user arguments.
+  - Synthesis on α with all values and sources: Obsidian vault,
+    `1-projects/declic/tcntools/muons-alpha-synthesis.md`. Layer 6 design
+    (profile types, exponential integrator):
+    `1-projects/declic/tcntools/layer6_solvers_report.md`.
+  - Reference for tests: Balco's MATLAB Model 1A code
+    (`P_mu_total_alpha1.m`) under Octave, fixture in
+    `tests/testthat/fixtures/`, still to locate.
 - **Layer 6:** v0.1.0 has no closed-form concentration functions (only the
   numerical `solv_conc_eul` and `solv_conc_lag`), so the analytical `conc_*`
   functions are new code. They take a production profile from layer 5 (see
