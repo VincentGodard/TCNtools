@@ -21,7 +21,8 @@
 #' and stopping rate at sea level are propagated to the site pressure with
 #' momentum-dependent atmospheric attenuation lengths
 #' \insertCite{boezio2000measurement}{TCNtools}, using the range-momentum
-#' relation of muons in standard rock of Groom et al. (2001). With
+#' relation of muons in standard rock of
+#' \insertCite{groom2001muon;textual}{TCNtools}. With
 #' \eqn{\phi(z)}{phi(z)} the total muon flux, \eqn{R(z)}{R(z)} the stopping
 #' rate of negative muons and \eqn{\bar{E}(z)}{Ebar(z)} their mean energy
 #' (GeV),
@@ -69,10 +70,6 @@
 #'
 #' @references
 #' \insertAllCited{}
-#'
-#' Groom, D. E., Mokhov, N. V. and Striganov, S. I. (2001). Muon stopping
-#' power and range tables 10 MeV--100 TeV. Atomic Data and Nuclear Data
-#' Tables 78, 183--356. \doi{10.1006/adnd.2001.0861}
 #'
 #' @seealso [tcn_params()] for the parameters, [scaling_factor()] for the
 #'   muon scaling factor, [atm_pressure()] for the site pressure.
