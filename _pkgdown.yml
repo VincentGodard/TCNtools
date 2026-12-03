@@ -5,8 +5,15 @@ template:
 
 navbar:
   structure:
-    left: [reference, news]
+    left: [articles, reference, news]
     right: [search, github]
+
+articles:
+- title: Building blocks
+  navbar: ~
+  contents:
+  - parameters
+  - atmosphere
 
 reference:
 - title: Parameters

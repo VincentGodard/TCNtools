@@ -1,0 +1,182 @@
+---
+title: "Atmospheric pressure at the sampling site"
+output: rmarkdown::html_vignette
+bibliography: ../inst/REFERENCES.bib
+link-citations: true
+vignette: >
+  %\VignetteIndexEntry{Atmospheric pressure at the sampling site}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>",
+                      fig.width = 6.5, fig.height = 4.5, dpi = 96)
+library(TCNtools)
+```
+
+Cosmic-ray particles lose energy as they cross the atmosphere, so
+production rates increase steeply with elevation.
+What controls this increase is not elevation itself but the mass of air
+above the site, measured by the mean atmospheric pressure: 1 hPa
+corresponds to 1.02 g/cm² of air.
+The scaling schemes therefore take pressure as input, and the first step
+of any calculation is to convert the elevation of the sample into a
+pressure.
+`atm_pressure()` does this conversion.
+
+## Two models
+
+Both models use the standard atmosphere equation of @stone2000air
+(his equation 1):
+$$
+P = P_s \exp\left(-\frac{g M}{R\,\xi}\left[\ln T_s - \ln(T_s - \xi z)\right]\right)
+$$
+where $z$ is the elevation (m), $P_s$ the sea level pressure (hPa), $T_s$
+the sea level temperature (K), $\xi$ the temperature lapse rate (K/m) and
+$gM/R = 0.03417$ K/m.
+
+- `model = "stone2000"` uses fixed values ($P_s$ = 1013.25 hPa,
+  $T_s$ = 288.15 K, $\xi$ = 0.0065 K/m).
+  Pressure depends on elevation only.
+- `model = "era40"` takes $P_s$ and $T_s$ from the long-term means of the
+  ERA-40 reanalysis [@uppala2005era40], interpolated at the site on a
+  2.5° grid, and a lapse rate that depends on latitude.
+  This is the scheme of the CRONUS-Earth [@marrero2016cosmogenic] and
+  CREp [@martin2017crep] calculators.
+  It needs the site coordinates.
+
+```{r}
+atm_pressure(c(0, 1000, 3000), model = "stone2000")
+atm_pressure(c(0, 1000, 3000), latitude = 45, longitude = 6, model = "era40")
+```
+
+`model` has no default.
+The production rates of @borchers2016geological returned by
+`tcn_params()` were calibrated with ERA-40 pressures, so `"era40"` is the
+consistent choice with them.
+
+## Pressure profiles
+
+The two models agree to within a few hPa at most sites, but the
+difference depends on the climate of the region and grows with
+elevation.
+
+```{r}
+sites <- data.frame(
+  site      = c("Alps", "Altiplano", "Western Tibet", "Iceland"),
+  latitude  = c(45, -16, 32, 64),
+  longitude = c(6, -68, 78, -19)
+)
+sites
+```
+
+```{r profiles, fig.cap = "Difference between the ERA-40 and standard atmosphere pressures as a function of elevation, at four sites."}
+z <- seq(0, 5000, by = 50)   # m
+p_std <- atm_pressure(z, model = "stone2000")
+cols <- c("#1b6ca8", "#c0392b", "#2e8b57", "#8e44ad")
+plot(NA, xlim = c(-16, 16), ylim = c(0, 5400),
+     xlab = "ERA-40 minus standard atmosphere (hPa)", ylab = "Elevation (m)")
+abline(v = 0, col = "grey70")
+for (i in seq_len(nrow(sites))) {
+  p <- atm_pressure(z, sites$latitude[i], sites$longitude[i], model = "era40")
+  lines(p - p_std, z, col = cols[i], lwd = 2)
+  # Tibet and Altiplano end close together: put the Tibet label on the left
+  text(tail(p - p_std, 1), 5000, sites$site[i], col = cols[i],
+       pos = if (sites$site[i] == "Western Tibet") 2 else 3, cex = 0.8)
+}
+```
+
+In the subtropical highlands (Altiplano, Tibet), the air is warmer than
+the standard atmosphere and the pressure at a given elevation is higher.
+At high latitude in the North Atlantic, the persistent Icelandic low gives
+a lower pressure.
+
+## A global view
+
+All arguments are vectorised, so a single call evaluates the whole ERA-40
+grid.
+The map below shows the difference between the two models at 2000 m
+(evaluated everywhere, including over the oceans, to show the pattern).
+
+```{r map, fig.height = 4.6, fig.cap = "Difference between the ERA-40 and standard atmosphere pressures at 2000 m elevation (hPa)."}
+lon <- seq(-178.75, 178.75, by = 2.5)
+lat <- seq(-88.75, 88.75, by = 2.5)
+grid <- expand.grid(longitude = lon, latitude = lat)
+dp <- atm_pressure(2000, grid$latitude, grid$longitude, model = "era40") -
+  atm_pressure(2000, model = "stone2000")
+dp <- matrix(dp, nrow = length(lon))
+range(dp)
+
+# diverging palette centred on 0, classes of 5 hPa
+brk <- seq(-50, 15, by = 5)
+pal <- hcl.colors(20, "Blue-Red 3")[1:(length(brk) - 1)]
+
+layout(matrix(1:2), heights = c(5, 1))
+par(mar = c(4, 4, 1, 1))
+image(lon, lat, dp, breaks = brk, col = pal, asp = 1,
+      xlab = "Longitude (°)", ylab = "Latitude (°)")
+contour(lon, lat, dp, levels = c(-40, -20, -10, 0, 10), add = TRUE,
+        col = "grey20", labcex = 0.7)
+points(sites$longitude, sites$latitude, pch = 21, bg = cols)
+text(sites$longitude, sites$latitude, sites$site, pos = 4, cex = 0.7)
+
+# colour bar
+par(mar = c(2.5, 12, 0.5, 12))
+image(brk[-1] - 2.5, 1, matrix(brk[-1] - 2.5), breaks = brk, col = pal,
+      axes = FALSE, xlab = "", ylab = "")
+axis(1, at = brk, labels = brk, cex.axis = 0.7, mgp = c(3, 0.4, 0))
+mtext("hPa", side = 4, las = 1, line = 0.5, cex = 0.8)
+```
+
+The largest anomaly is over Antarctica, where the pressure is up to about
+45 hPa lower than the standard atmosphere.
+
+## Antarctica
+
+@stone2000air noted that ground level pressures in Antarctica are 20 to
+40 hPa lower than the standard atmosphere at all altitudes, and fitted a
+separate relationship on 67 stations (his equation 5):
+$P = 989.1\, e^{-z/7588}$.
+ERA-40 reproduces it without a special case, which is why CRONUScalc uses
+`"era40"` everywhere [@marrero2016cosmogenic]:
+
+```{r}
+antarctica <- data.frame(
+  site      = c("South Pole", "Vostok", "Dome C"),
+  elevation = c(2835, 3488, 3233),
+  latitude  = c(-90, -78.46, -75.1),
+  longitude = c(0, 106.8, 123.3)
+)
+antarctica$era40 <- with(antarctica,
+  atm_pressure(elevation, latitude, longitude, model = "era40"))
+antarctica$stone_eq5 <- 989.1 * exp(-antarctica$elevation / 7588)
+antarctica$stone2000 <- atm_pressure(antarctica$elevation, model = "stone2000")
+antarctica
+```
+
+ERA-40 stays within about 1% of the Antarctic relationship, while the
+standard atmosphere is about 40 hPa too high, i.e. about 40 g/cm² too
+much air above the site.
+`model = "stone2000"` must not be used in Antarctica.
+
+## Many samples at once
+
+`elevation`, `latitude` and `longitude` are recycled to a common length,
+so the pressure of a whole sample table is one call:
+
+```{r}
+samples <- data.frame(
+  sample    = c("A1", "A2", "B1"),
+  elevation = c(1850, 2420, 4510),
+  latitude  = c(44.9, 44.9, -16.3),
+  longitude = c(6.4, 6.4, -68.1)
+)
+samples$pressure <- with(samples,
+  atm_pressure(elevation, latitude, longitude, model = "era40"))
+samples
+```
+
+The pressure column is then passed to the scaling functions.
+
+## References
