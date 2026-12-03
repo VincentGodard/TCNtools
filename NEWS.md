@@ -25,6 +25,37 @@
   shared by all nuclides (attenuation lengths).
 * New `tcn_params_table()`: the full table of parameters with their sources,
   optionally filtered by nuclide, scaling scheme and target.
+* `tcn_params()` gains the parameters of muon model 1A of Balco (2017)
+  (Heisinger framework, energy exponent alpha = 1 for every nuclide), in
+  the new element `muon_model1a`: capture probability f\*, compound and
+  decay factors, fast-muon cross-section at 1 GeV and target atoms. Sources:
+  Balco (2017) for <sup>10</sup>Be and <sup>26</sup>Al, Lupker et al. (2015) for <sup>14</sup>C (f\* = 0.134 with no
+  fast-muon production), Balco et al. (2019) for <sup>21</sup>Ne (no capture,
+  0.79 mb at 190 GeV). Unlike v0.1.0, alpha is stored with the
+  cross-section it was fitted with, instead of being fixed at 0.75 in the
+  code.
+* New `prod_muons()`: production by stopped and fast muons at depth, with
+  the exponential approximation (sea-level rates and attenuation lengths of
+  `tcn_params()`, scaled by the muon factor of the site) or muon model 1A of
+  Balco (2017). Model 1A is checked against the MATLAB code accompanying
+  that paper (relative agreement 1e-4), with two differences from it: the
+  muon flux at 2e5 g/cm2, which a loop variable practically sets to zero in
+  that code, is added (as in v0.1.0), and the integrals are taken per depth
+  segment. Model 1B arrives in v1.1.
+* New `prod_spallation()`: spallation production at depth (one
+  exponential, scaled by the spallation factor of the site).
+* New `prod_profile()`: production profile of a site, object of class
+  `tcn_production` evaluated with `predict()`, the input of the
+  concentration models. Spallation and muons are exponential terms, except
+  model 1A muons, which are tabulated on 250 depths and interpolated
+  log-linearly (error below 0.2%) by default. A fit by a sum of exponentials
+  with non-negative amplitudes is available, with its errors reported:
+  near the surface at low elevation, model 1A stopped muons cannot be
+  represented this way to better than a few percent. Scaling factors may
+  vary with time (piecewise constant), as with the Lm scheme.
+* New vignette "Production at depth": spallation and the two muon models,
+  their differences with depth, the production profile object and the
+  representation of model 1A.
 * New `atm_pressure()`: mean atmospheric pressure from site elevation, with
   the standard atmosphere of Stone (2000) (`model = "stone2000"`) or the
   ERA-40 climatology used by CRONUS-Earth and CREp (`model = "era40"`,

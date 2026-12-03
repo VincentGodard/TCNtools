@@ -20,14 +20,16 @@
 #'   for all. Only `"quartz"` is available.
 #'
 #' @return A data frame with columns `nuclide`, `target`, `parameter`
-#'   (`half_life`, `production` or `attenuation`), `pathway` (`spallation`,
-#'   `muon_stop`, `muon_fast`), `element` (target element, reserved for
-#'   chemistry-dependent nuclides), `scaling`, `value`, `sd` (one standard
+#'   (`half_life`, `production`, `attenuation`, or one of the muon model 1A
+#'   parameters `f_star`, `f_c`, `f_d`, `sigma0`, `alpha`, `target_atoms`,
+#'   see [tcn_params()]), `pathway` (`spallation`, `muon_stop`,
+#'   `muon_fast`), `element` (target element), `scaling`, `value`, `sd` (one standard
 #'   deviation, `NA` when none is available), `unit`, `reference` (keys of
 #'   `inst/REFERENCES.bib`, separated by `;`), `checked` (value checked
 #'   against its source during the v1 rewrite) and `note`. Units: half-lives
 #'   in yr, production rates in at/g/yr (sea level, high latitude),
-#'   attenuation lengths in g/cm2.
+#'   attenuation lengths in g/cm2, `sigma0` in microbarn, `target_atoms` in
+#'   atoms/g.
 #'
 #' @section Vectorisation:
 #' All arguments are vectors of choices, combined with AND across arguments.

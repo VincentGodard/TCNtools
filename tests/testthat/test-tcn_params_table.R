@@ -11,8 +11,9 @@ test_that("filters keep the selected rows and the shared ones", {
   tab <- tcn_params_table("Be10", scaling = "St")
   expect_true(all(tab$nuclide %in% c("Be10", NA)))
   expect_true(all(tab$scaling %in% c("St", NA)))
-  # one half-life, one spallation rate, two muon rates, three attenuation lengths
-  expect_equal(nrow(tab), 7)
+  # one half-life, one spallation rate, two muon rates, six muon model 1A
+  # parameters, three attenuation lengths
+  expect_equal(nrow(tab), 13)
   expect_equal(sum(is.na(tab$nuclide)), 3)
 })
 

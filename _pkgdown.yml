@@ -14,6 +14,7 @@ articles:
   contents:
   - parameters
   - atmosphere
+  - production
 
 reference:
 - title: Parameters
@@ -36,3 +37,10 @@ reference:
   - scaling_factor
   - scaling_st
   - scaling_lm
+- title: Production at depth
+  desc: Production rates below the surface, by pathway.
+  contents:
+  - prod_muons
+  - prod_spallation
+  - prod_profile
+  - predict.tcn_production

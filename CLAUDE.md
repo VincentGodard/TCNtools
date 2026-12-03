@@ -180,6 +180,80 @@ tests.
   `sato_neutrons`, `sato_neutrons_low`, `sato_protons`, `sato_muons`) are
   required by Sf and Sa, so they belong here as internal functions rather than in
   v1.x. Needs `Ref_LSD` and `XSectsReedyAll` from `data-raw/`.
+- **Layer 5** (decided 2026-12-03, branch `layer-05-production`): returns a
+  production profile object (class `tcn_production`), the only input of
+  layers 6 to 8. Spallation: one exact exponential, Λ = 160 g/cm².
+  Muons, `model` without default: `"exponential"` (P and L per pathway,
+  existing table rows, scaled by the muon column of `scaling_factor()`) or
+  `"balco2017_1a"` (Heisinger framework, Balco et al. 2008 code, depends
+  on site pressure only, so time-independent). Model 1B needs the Sato
+  muon fluxes and moves to v1.1 with 4b (explicit error until then).
+  Decisions:
+  - **α = 1** for every nuclide (Borchers 2016, Balco 2017, Balco 2019,
+    Balco v3 calculator). α is stored with σ0 and f* as one fitted set,
+    never used to convert σ190 on the fly. v0.1.0 `mu_model1a` hardcodes
+    α = 0.75 while converting σ190 to σ0: wrong with the α = 1 values.
+  - **Model 1A parameters** (new table rows, see "Done" below):
+    Be10 f* 0.00191, σ0 0.280, Al26 f* 0.0133, σ0 3.89 (Balco 2017
+    Table 1, model 1A α = 1). C14: Lupker et al. 2015 as a pair, f* = 0.134
+    with σ0 = 0 (α irrelevant), never mixed with Heisinger's σ0 (Balco 2017
+    refit f* = 0.116 is the alternative). Ne21: f* = 0, σ0 = 0.79 mb / 190 =
+    0.0042 mb (Balco 2019, Fernandez-Mosquera 2008). Done 2026-12-03:
+    rows `f_star`, `f_c`, `f_d`, `sigma0` (microbarn, checked on the PDF
+    tables of Balco 2017 and Lupker 2015), `alpha`, `target_atoms` in
+    `nuclide_parameters.csv`, exposed as `tcn_params()$muon_model1a`.
+    f_C, f_D and N come from Balco's code (Heisinger 2002a not checked,
+    PDFs not synced from WebDAV). Model 1B values (v1.1) differ from 1A
+    (Balco 2017 Table 1): they will need a model column in the table.
+  - **Revised 2026-12-03 (user decision, after testing): `"tabulated"` is
+    the default for model 1A, `"fit"` an option.** The 1A stopped-muon
+    profile is log-concave over 0 to 650 g/cm² at sea level (local L
+    1590 → 1260 g/cm², then increasing) and has a kink at 1 g/cm² at high
+    elevation (Balco clamps z < 1 to 1 in LZ): a positive sum of
+    exponentials misses it by up to 4% (10 terms, 100 to 1e5 g/cm²), signed
+    amplitudes give negative production somewhere on [0, 2e5]. Tabulated:
+    250 nodes (200 log-spaced 1 to 1.999e5, 50 linear 0 to 2e4), error
+    < 0.2%, last segment extended beyond the last node. Fast muons fit
+    to < 1%. Implemented in `prod_profile()` (class `tcn_production`,
+    `predict()` method, elements `terms` with `scaled_by`, `table`,
+    `scaling` piecewise constant in time, `fit` diagnostics). Original
+    decision, kept for the record:
+  - **Representation of the 1A profile (first decision):** `"fit"` by default, a sum of
+    exponentials fitted per site and per pathway (capture, fast) on the
+    tabulated 1A profile (about 200 depths, 0 to 2e4 g/cm², denser near the
+    surface). Attenuation lengths fixed on a log grid (about 5 values,
+    500 to 20000 g/cm²), non-negative amplitudes by linear least squares on
+    relative error (Lawson-Hanson in base R, no new dependency). Stored
+    diagnostics: max relative error vs the table (default threshold 1%,
+    warning above) and conservation of ∫P dz. Free-L nonlinear fitting
+    rejected (ill-conditioned, unstable parameters). Option
+    `"tabulated"`: log-linear interpolation on the grid (piecewise
+    exponential, semi-analytic in layer 6), also the test reference for the
+    fit. Number of terms and threshold are user arguments.
+  - Synthesis on α with all values and sources: Obsidian vault,
+    `1-projects/declic/tcntools/muons-alpha-synthesis.md`. Layer 6 design
+    (profile types, exponential integrator):
+    `1-projects/declic/tcntools/layer6_solvers_report.md`.
+  - Reference for tests: Balco's MATLAB code accompanying the 2017 paper,
+    `muons_code_20170106.zip` from
+    hess.ess.washington.edu/repository/muons2016/ (`common/P_mu_total_alpha1.m`,
+    no licence file: download it in the fixture script, never commit it),
+    run under Octave, fixture in `tests/testthat/fixtures/`. The same
+    archive has Balco's own exponential fit (`Figure_14/fit_Pmu_with_exp_1A.m`:
+    at most 3 terms, free L, `fminsearch` on absolute error, 50 depths
+    linearly spaced): a comparison point for our fixed-L fit.
+  - Done 2026-12-03: `prod_muons(depth, params, model, pressure, scaling)`
+    (exponential or balco2017_1a, α = 1 or 0.75 with Heisinger β),
+    fixtures `balco2017_model1a*.csv` from `balco2017_model1a.m` (+
+    `interp1q.m` shim for Octave 11), agreement 1e-4. Balco's code is
+    GPL-2 only: TCNtools reimplements from the published equations, never
+    translates it line by line. Bug in Balco's `P_mu_total*.m`: the loop
+    index `a` overwrites the flux coefficient, so the flux at 2e5 g/cm²
+    (`phi_200k`) is practically zero. TCNtools adds it (v0.1.0 did too):
+    +1e-5 at the surface, +4e-4 at 1e4, +1.5% at 5e4 g/cm². Tests use the
+    internal switch `bottom_flux = FALSE` to compare with the reference.
+    Groom et al. (2001): key `groom2001muon` (item SE7KJ3ZA, created in
+    the TCNtools collection).
 - **Layer 6:** v0.1.0 has no closed-form concentration functions (only the
   numerical `solv_conc_eul` and `solv_conc_lag`), so the analytical `conc_*`
   functions are new code. They take a production profile from layer 5 (see
