@@ -103,10 +103,6 @@ prod_muons(c(0, 1000, 5000), be, model = "balco2017_1a", pressure = p)
 ```
 
 It has been checked against the MATLAB code that accompanies @balco2017production, to a relative difference of 1e-4.
-One difference is deliberate.
-In that code the muon flux below 2e5 g/cm², which should be added to the integrated flux, is practically set to zero by a variable name clash.
-TCNtools adds it.
-The effect is a relative difference of 1e-5 at the surface and 4e-4 at 1e4 g/cm², growing only at depths of tens of metres.
 Model 1B of the same paper, based on the muon fluxes of Sato et al., will come with the Sf and Sa scaling schemes.
 
 ### Comparing the pathways and the models
