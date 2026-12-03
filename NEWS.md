@@ -38,3 +38,18 @@
   equation 1) with the geomagnetic latitude from the pole position. Checked
   against `get_tdsf.m` of CRONUScalc. The CREp geomagnetic records and
   v0.1.0 `get_vdm()` / `vdm2rc()` are not part of v1.0.
+* New `scaling_st()`: spallation and muon scaling factors of the St scheme
+  (Lal 1991, Stone 2000 eqs. 2 and 3), vectorised over sites. Checked
+  against `stone2000.m` of CRONUScalc.
+* New `scaling_lm()`: spallation and muon scaling factors of the Lm scheme
+  from pressure and cutoff rigidity, vectorised. Checked against
+  `stone2000Rcsp.m` of CRONUScalc. Compared with v0.1.0, the log-log
+  extension above 14.9 GV no longer mixes natural and decimal logarithms
+  (which flattened it) and stops at 21 GV, as in CRONUScalc. The muon factor
+  is that of Stone (2000) at the geographic latitude.
+* New `scaling_factor()`: scaling factors of a site, possibly through time,
+  for the scheme of a `tcn_params()` object (St or Lm, Sf and Sa in v1.1).
+  The geomagnetic record of the Lm scheme (`geomag_model`, `"lifton2014"`
+  only for now) has no default.
+  The Lm factors through time are checked against `get_tdsf.m` of
+  CRONUScalc.
