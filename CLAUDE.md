@@ -280,6 +280,12 @@ tests.
   - **Ne21 with zero denudation at steady state:** `conc_steady_state`
     returns `Inf` with a warning (no saturation without decay), not an
     error.
+  - **Time-dependent scaling in `conc_eulerian`** (Lm, later Sf/Sa): yes.
+    `profile$scaling` drives both solvers: the intervals of `history` are
+    split at the scaling breakpoints, each step stays exact. Convention:
+    the end of `history` is the sampling time, i.e. t = 0 in years before
+    2010. Scaling constant beyond the last row (as `geomag_history()`
+    beyond 10 Ma).
 - **Example data:** the v0.1.0 exported dataset `tcn_depth_profiles` (from
   `dev/data/data_external/profiles.ods`) can serve as example data for
   layer 7, even with `depth_profile_mc` deferred.
