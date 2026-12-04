@@ -56,6 +56,33 @@
 * New vignette "Production at depth": spallation and the two muon models,
   their differences with depth, the production profile object and the
   representation of model 1A.
+* New `conc_steady_state()`: concentration at depth under a constant
+  denudation rate (Lal 1991), with the contribution of each production
+  pathway. Computed in closed form for every production profile, including
+  tabulated model 1A muons (split at the depth nodes) and scaling factors
+  that vary with time (integrated back in time from sampling, the Lm
+  scheme). Replaces the `t = 4.55e9` trick of v0.1.0. A stable nuclide
+  (<sup>21</sup>Ne) without denudation gives `Inf` with a warning instead of `NaN`.
+* New `particle_path()`, `conc_lagrangian()` and `conc_eulerian()`:
+  concentrations through a denudation history given as intervals of
+  constant rate (model time, the end of the history being the sampling
+  time), along the path of a rock particle (Lagrangian) or at fixed depths
+  below the surface (Eulerian), from a steady-state or numeric initial
+  concentration. Both are exact, with no time step, for every production
+  profile, including tabulated model 1A muons and time-dependent scaling,
+  and agree with each other. They replace `solv_conc_lag()` and
+  `solv_conc_eul()` of v0.1.0, whose Lagrangian scheme needed small time
+  steps and whose Eulerian history mode was wrong when the depth varied.
+  The single-interval case covers simple exposure, so there is no
+  separate transient function.
+* New `conc_decay()`: decay of a concentration over a period without
+  production (burial), replacing the `z = Inf` trick of v0.1.0.
+* New vignette "Concentration below an eroding surface": steady state,
+  denudation histories in the Eulerian and Lagrangian frames, exposure,
+  time-dependent scaling and burial.
+* New `denudation_rate()`: conversion of denudation rates between m/Ma,
+  mm/ka, cm/yr, mm/yr and mass fluxes in g/cm2/yr (the unit of the
+  concentration models), replacing the conversions scattered in v0.1.0.
 * New `atm_pressure()`: mean atmospheric pressure from site elevation, with
   the standard atmosphere of Stone (2000) (`model = "stone2000"`) or the
   ERA-40 climatology used by CRONUS-Earth and CREp (`model = "era40"`,

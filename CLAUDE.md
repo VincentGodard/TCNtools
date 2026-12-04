@@ -258,6 +258,34 @@ tests.
   numerical `solv_conc_eul` and `solv_conc_lag`), so the analytical `conc_*`
   functions are new code. They take a production profile from layer 5 (see
   "Layer 1 design"), not hard-coded spallation and muon terms.
+  Decisions (2026-12-04, branch `layer-06-forward`; design in the Obsidian
+  note `1-projects/declic/tcntools/layer6_solvers_report.md`):
+  - **Time:** `history` uses forward model time (durations of intervals of
+    constant denudation), not ages before present. The conversion to the
+    years before 2010 of `scaling_factor()` / `profile$scaling` is done
+    once, internally, and tested.
+  - **Return shape:** long data frame (`time, z, C`, extensible with
+    columns such as nuclide or scenario), for every `conc_*` function, not
+    a depth × time matrix.
+  - **No `conc_transient`:** merged into `conc_eulerian` (a transient is a
+    one-interval history). Exported solvers: `conc_steady_state`,
+    `conc_eulerian`, `conc_lagrangian`.
+  - **Tabulated profiles (default 1A muons):** exact closed forms on the
+    piecewise exponential segments. `conc_eulerian` keeps the amplitude
+    recursion for purely exponential profiles and computes each (z, t)
+    through the Lagrangian closed form on the particle path otherwise.
+    Never substitute the exponential fit (up to 4% error on stopped
+    muons). Frame consistency test (Eulerian vs Lagrangian, 1e-10) holds
+    for both profile types.
+  - **Ne21 with zero denudation at steady state:** `conc_steady_state`
+    returns `Inf` with a warning (no saturation without decay), not an
+    error.
+  - **Time-dependent scaling in `conc_eulerian`** (Lm, later Sf/Sa): yes.
+    `profile$scaling` drives both solvers: the intervals of `history` are
+    split at the scaling breakpoints, each step stays exact. Convention:
+    the end of `history` is the sampling time, i.e. t = 0 in years before
+    2010. Scaling constant beyond the last row (as `geomag_history()`
+    beyond 10 Ma).
 - **Example data:** the v0.1.0 exported dataset `tcn_depth_profiles` (from
   `dev/data/data_external/profiles.ods`) can serve as example data for
   layer 7, even with `depth_profile_mc` deferred.
@@ -396,7 +424,7 @@ git push -u origin layer-NN-<name>   # then PR into v1
 - [x] Layer 2: atmosphere / geometry
 - [x] Layer 3: geomagnetism
 - [x] Layer 4a: scaling St, Lm
-- [ ] Layer 5: production at depth
+- [x] Layer 5: production at depth
 - [ ] Layer 6: forward models
 - [ ] Layer 7: inversion
 - [ ] Layer 8: two nuclides
