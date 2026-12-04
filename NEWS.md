@@ -80,6 +80,9 @@
 * New vignette "Concentration below an eroding surface": steady state,
   denudation histories in the Eulerian and Lagrangian frames, exposure,
   time-dependent scaling and burial.
+* New `denudation_rate()`: conversion of denudation rates between m/Ma,
+  mm/ka, cm/yr, mm/yr and mass fluxes in g/cm2/yr (the unit of the
+  concentration models), replacing the conversions scattered in v0.1.0.
 * New `atm_pressure()`: mean atmospheric pressure from site elevation, with
   the standard atmosphere of Stone (2000) (`model = "stone2000"`) or the
   ERA-40 climatology used by CRONUS-Earth and CREp (`model = "era40"`,

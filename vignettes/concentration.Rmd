@@ -37,13 +37,19 @@ prof <- prod_profile(be, s, muon_model = "balco2017_1a", pressure = p)
 ```
 
 Depths are mass depths (g/cm²) and denudation rates are mass fluxes (g/cm²/yr): a rate in cm/yr is multiplied by the density.
-Denudation rates are often given in m/Ma (mm/kyr), and 1 m/Ma is 1e-4 cm/yr.
-With a density of 2.65 g/cm³:
+Denudation rates are often given in m/Ma (mm/ka), and 1 m/Ma is 1e-4 cm/yr.
+`denudation_rate()` does the conversion, here with a density of 2.65 g/cm³:
 
 ```{r units}
 rho <- 2.65
-mma <- function(x) x * 1e-4 * rho  # m/Ma to g/cm2/yr
-mma(c(1, 10, 100))
+denudation_rate(c(1, 10, 100), density = rho)
+denudation_rate(0.0053, density = rho, from = "g/cm2/yr", to = "m/Ma")
+```
+
+In what follows, a short helper converts rates in m/Ma:
+
+```{r helper}
+mma <- function(x) denudation_rate(x, density = rho)
 ```
 
 ## Steady state
