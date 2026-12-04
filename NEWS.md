@@ -56,6 +56,13 @@
 * New vignette "Production at depth": spallation and the two muon models,
   their differences with depth, the production profile object and the
   representation of model 1A.
+* New `conc_steady_state()`: concentration at depth under a constant
+  denudation rate (Lal 1991), with the contribution of each production
+  pathway. Computed in closed form for every production profile, including
+  tabulated model 1A muons (split at the depth nodes) and scaling factors
+  that vary with time (integrated back in time from sampling, the Lm
+  scheme). Replaces the `t = 4.55e9` trick of v0.1.0. A stable nuclide
+  (<sup>21</sup>Ne) without denudation gives `Inf` with a warning instead of `NaN`.
 * New `atm_pressure()`: mean atmospheric pressure from site elevation, with
   the standard atmosphere of Stone (2000) (`model = "stone2000"`) or the
   ERA-40 climatology used by CRONUS-Earth and CREp (`model = "era40"`,

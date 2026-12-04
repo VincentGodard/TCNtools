@@ -44,3 +44,7 @@ reference:
   - prod_spallation
   - prod_profile
   - predict.tcn_production
+- title: Concentration
+  desc: Concentration of a nuclide below the eroding surface.
+  contents:
+  - conc_steady_state
