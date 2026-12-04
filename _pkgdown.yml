@@ -48,3 +48,6 @@ reference:
   desc: Concentration of a nuclide below the eroding surface.
   contents:
   - conc_steady_state
+  - conc_eulerian
+  - conc_lagrangian
+  - particle_path

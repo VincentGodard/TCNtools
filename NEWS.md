@@ -63,6 +63,18 @@
   that vary with time (integrated back in time from sampling, the Lm
   scheme). Replaces the `t = 4.55e9` trick of v0.1.0. A stable nuclide
   (<sup>21</sup>Ne) without denudation gives `Inf` with a warning instead of `NaN`.
+* New `particle_path()`, `conc_lagrangian()` and `conc_eulerian()`:
+  concentrations through a denudation history given as intervals of
+  constant rate (model time, the end of the history being the sampling
+  time), along the path of a rock particle (Lagrangian) or at fixed depths
+  below the surface (Eulerian), from a steady-state or numeric initial
+  concentration. Both are exact, with no time step, for every production
+  profile, including tabulated model 1A muons and time-dependent scaling,
+  and agree with each other. They replace `solv_conc_lag()` and
+  `solv_conc_eul()` of v0.1.0, whose Lagrangian scheme needed small time
+  steps and whose Eulerian history mode was wrong when the depth varied.
+  The single-interval case covers simple exposure, so there is no
+  separate transient function.
 * New `atm_pressure()`: mean atmospheric pressure from site elevation, with
   the standard atmosphere of Stone (2000) (`model = "stone2000"`) or the
   ERA-40 climatology used by CRONUS-Earth and CREp (`model = "era40"`,
