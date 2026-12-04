@@ -75,6 +75,8 @@
   steps and whose Eulerian history mode was wrong when the depth varied.
   The single-interval case covers simple exposure, so there is no
   separate transient function.
+* New `conc_decay()`: decay of a concentration over a period without
+  production (burial), replacing the `z = Inf` trick of v0.1.0.
 * New `atm_pressure()`: mean atmospheric pressure from site elevation, with
   the standard atmosphere of Stone (2000) (`model = "stone2000"`) or the
   ERA-40 climatology used by CRONUS-Earth and CREp (`model = "era40"`,

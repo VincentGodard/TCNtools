@@ -50,4 +50,5 @@ reference:
   - conc_steady_state
   - conc_eulerian
   - conc_lagrangian
+  - conc_decay
   - particle_path
