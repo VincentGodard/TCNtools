@@ -277,6 +277,9 @@ tests.
     Never substitute the exponential fit (up to 4% error on stopped
     muons). Frame consistency test (Eulerian vs Lagrangian, 1e-10) holds
     for both profile types.
+  - **Ne21 with zero denudation at steady state:** `conc_steady_state`
+    returns `Inf` with a warning (no saturation without decay), not an
+    error.
 - **Example data:** the v0.1.0 exported dataset `tcn_depth_profiles` (from
   `dev/data/data_external/profiles.ods`) can serve as example data for
   layer 7, even with `depth_profile_mc` deferred.
