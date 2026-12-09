@@ -1,0 +1,117 @@
+---
+title: "Scaling factors"
+output: rmarkdown::html_vignette
+bibliography: ../inst/REFERENCES.bib
+link-citations: true
+vignette: >
+  %\VignetteIndexEntry{Scaling factors}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>",
+                      fig.width = 6.5, fig.height = 4.5, dpi = 96)
+library(TCNtools)
+```
+
+Reference production rates are given at sea level and high latitude (SLHL).
+A scaling factor brings them to a given site: it is the ratio of the production rate at the site to the SLHL rate.
+It depends on the mass of air above the site, measured by the atmospheric pressure (see `vignette("atmosphere")`), and on the shielding by the geomagnetic field, which deflects the low-energy primary cosmic rays away from low latitudes.
+
+TCNtools follows the scaling schemes of @borchers2016geological.
+Two of them are available in this version:
+
+- `"St"`: the polynomials of @lal1991cosmic as recast in terms of pressure by @stone2000air, a function of latitude and pressure only, constant in time;
+- `"Lm"`: the same scheme, with the latitude effect computed from the cutoff rigidity of the site for a geomagnetic field that varies through time.
+
+The `"Sf"` and `"Sa"` schemes of @lifton2014scaling arrive in version 1.1.
+A production rate must always be used with the scaling factors of the scheme it was calibrated with (see `vignette("parameters")`).
+
+## The St scheme
+
+`scaling_st()` takes the latitude and the pressure of the site.
+It returns a spallation factor and a muon factor, the latter being used by the exponential approximation of muon production (see `vignette("production")`):
+
+```{r st}
+p <- atm_pressure(c(0, 1000, 2000, 3000), latitude = 45, longitude = 6,
+                  model = "stone2000")
+cbind(pressure = p, scaling_st(45, p))
+```
+
+The spallation factor increases about exponentially with elevation, and more steeply than the muon factor, because muons are less attenuated in the atmosphere.
+It also increases with latitude, up to 60° where the geomagnetic shielding vanishes:
+
+```{r st-latitude, fig.cap = "Spallation scaling factor of the St scheme against elevation, for several latitudes (standard atmosphere)."}
+z <- seq(0, 5000, by = 50)
+lat <- c(0, 20, 40, 60)
+cols <- c("#1b9e77", "#d95f02", "#7570b3", "#e7298a")
+plot(NA, xlim = c(0, 5000), ylim = c(0.5, 30), log = "y",
+     xlab = "Elevation (m)", ylab = "Spallation scaling factor")
+for (i in seq_along(lat)) {
+  pz <- atm_pressure(z, latitude = lat[i], longitude = 0, model = "stone2000")
+  lines(z, scaling_st(lat[i], pz)$spallation, lwd = 2, col = cols[i])
+}
+legend("topleft", paste0(lat, "°"), col = cols, lwd = 2, bty = "n",
+       title = "Latitude")
+```
+
+## The Lm scheme
+
+In the Lm scheme the latitude effect is expressed through the cutoff rigidity $R_c$ (GV), the minimum rigidity (momentum per unit charge) a primary particle needs to reach the atmosphere at the site.
+Three functions compute it, each doing one step.
+
+`geomag_history()` gives the dipole moment, relative to its 2010 value $M_0$, and the position of the geomagnetic pole through time.
+Times are in years before 2010:
+
+```{r geomag, fig.cap = "Dipole moment relative to 2010 over the last 200 kyr (record of Lifton et al. 2014)."}
+t <- seq(0, 2e5, by = 500)
+h <- geomag_history(t, model = "lifton2014", scaling = "Lm")
+plot(t / 1e3, h$moment_ratio, type = "l", lwd = 2,
+     xlab = "Time before 2010 (kyr)", ylab = expression(M / M[0]))
+```
+
+`cutoff_rigidity()` turns the moment and the pole position into the cutoff rigidity of the site [@dunai2001influence], and `scaling_lm()` gives the scaling factors from the pressure and the rigidity:
+
+```{r rigidity}
+p2000 <- atm_pressure(2000, latitude = 45, longitude = 6, model = "stone2000")
+rc <- cutoff_rigidity(45, 6, h$moment_ratio, h$pole_latitude,
+                      h$pole_longitude, scaling = "Lm")
+range(rc)
+head(scaling_lm(p2000, rc, latitude = 45))
+```
+
+A weaker field means a lower cutoff rigidity and higher production.
+
+## One function for all schemes
+
+`scaling_factor()` chains these steps for the scheme of a `tcn_params()` object.
+It is the function the production and concentration functions rely on: they only see its output, not how it was computed.
+With the St scheme the result does not depend on time:
+
+```{r dispatcher}
+be_st <- tcn_params("Be10", scaling = "St")
+be_lm <- tcn_params("Be10", scaling = "Lm")
+scaling_factor(45, 6, p2000, params = be_st)
+scaling_factor(45, 6, p2000, params = be_lm, geomag_model = "lifton2014")
+```
+
+The `geomag_model` argument has no default: the geomagnetic record must be stated, since the Lm production rates were calibrated with a given record (`"lifton2014"`).
+Given a vector of times, `scaling_factor()` returns the factors of one site through time:
+
+```{r dispatcher-time, fig.cap = "Spallation scaling factor through time at 2000 m, 45°N, 6°E: St (dashed) and Lm (solid)."}
+s_lm <- scaling_factor(45, 6, p2000, time = t, params = be_lm,
+                       geomag_model = "lifton2014")
+s_st <- scaling_factor(45, 6, p2000, params = be_st)
+plot(t / 1e3, s_lm$spallation, type = "l", lwd = 2,
+     xlab = "Time before 2010 (kyr)", ylab = "Spallation scaling factor")
+abline(h = s_st$spallation, lty = 2, lwd = 2)
+```
+
+The two schemes are not expected to agree at any given time: each comes with its own calibrated production rates.
+In the Lm scheme the muon factor does not vary with time: it is that of the St scheme at the geographic latitude.
+
+This table of factors through time is what `prod_profile()` takes to build a production profile that varies with time (see `vignette("production")`).
+Its time axis, in years before 2010, runs backwards from the sampling; the concentration models describe denudation histories with a model time that runs forwards, and convert between the two (see `vignette("concentration")`).
+
+## References
