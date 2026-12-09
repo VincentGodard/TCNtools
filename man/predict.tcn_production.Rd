@@ -13,8 +13,11 @@
 
 \item{time}{Numeric vector. Times before 2010 (years). Required when the
 scaling factors of the profile vary with time, ignored otherwise. The
-factors are piecewise constant: at time t, those of the last scaling
-time not after t (the first one before it).}
+factors are piecewise constant: each row of the scaling table applies
+from its own time back to the time of the next row. At time t, the
+factors used are those of the row with the largest time that does not
+exceed t (for rows at 0, 1000 and 2000 yr, t = 1500 yr takes the row at
+1000 yr).}
 
 \item{...}{Not used.}
 }
@@ -28,7 +31,11 @@ Evaluates a \code{\link[=prod_profile]{prod_profile()}} at given depths (and tim
 }
 \section{Vectorisation}{
 
-\code{depth} and \code{time} are either of length 1 or of the same length n.
+\code{depth} and \code{time} are either of length 1 or of the same length n: the
+profile is evaluated at the pairs (\code{depth[i]}, \code{time[i]}), one row per
+pair, not on a grid. A single depth is evaluated at every time, and a
+single time at every depth. For a depth-time grid, build the pairs
+first, for instance with \code{\link[=expand.grid]{expand.grid()}}.
 }
 
 \examples{

@@ -89,9 +89,6 @@ SPICE calibration). The \nuclide{21}{Ne} fast-muon rate (0.203 at/g/yr at sea le
 no stopped-muon production) is that of
 \insertCite{balco2019cosmogenic;textual}{TCNtools}, needed for long
 exposure or exhumation histories where production at depth matters.
-CRONUScalc models no \nuclide{21}{Ne} muons, so its spallation rate already includes
-them: adding the muon term overestimates surface production by about
-1.2\%, well within the uncertainty of the rate.
 
 If a value is missing (\code{NA}), the function warns. Values can be
 supplied or replaced through \code{...}.

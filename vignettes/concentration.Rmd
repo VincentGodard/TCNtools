@@ -37,7 +37,7 @@ prof <- prod_profile(be, s, muon_model = "balco2017_1a", pressure = p)
 ```
 
 Depths are mass depths (g/cm²) and denudation rates are mass fluxes (g/cm²/yr): a rate in cm/yr is multiplied by the density.
-Denudation rates are often given in m/Ma (mm/ka), and 1 m/Ma is 1e-4 cm/yr.
+Denudation rates are often given in m/Ma (mm/ka), and 1 m/Ma is 10^-4^ cm/yr.
 `denudation_rate()` does the conversion, here with a density of 2.65 g/cm³:
 
 ```{r units}
@@ -46,40 +46,47 @@ denudation_rate(c(1, 10, 100), density = rho)
 denudation_rate(0.0053, density = rho, from = "g/cm2/yr", to = "m/Ma")
 ```
 
-In what follows, a short helper converts rates in m/Ma:
+In what follows, a short helper converts rates from m/Ma (metres per million years) to g/cm²/yr:
 
 ```{r helper}
-mma <- function(x) denudation_rate(x, density = rho)
+from_m_per_ma <- function(x) denudation_rate(x, density = rho)
 ```
 
 ## Steady state
 
-If a surface has been eroding at a constant rate $\varepsilon$ for long enough, a rock particle now at depth $z$ was at depth $z + \varepsilon r$ a time $r$ ago, and its concentration is [@lal1991cosmic]
+If a surface has been eroding at a constant rate $\varepsilon$ for long enough, a rock particle now at depth $z$ was at depth $z + \varepsilon t$ a time $t$ ago, and its concentration is [@lal1991cosmic]
 $$
-C(z) = \int_0^\infty P(z + \varepsilon r) \, e^{-\lambda r} \, dr .
+C(z) = \int_0^\infty P(z + \varepsilon t) \, e^{-\lambda t} \, dt .
 $$
 For an exponential production term $P_0 e^{-z/\Lambda}$ this gives the classical $P_0 e^{-z/\Lambda} / (\lambda + \varepsilon / \Lambda)$.
 `conc_steady_state()` computes the integral exactly for every production profile, including the tabulated model 1A muons.
 
 ```{r steady}
-conc_steady_state(0, mma(c(1, 10, 100)), prof)
+conc_steady_state(0, from_m_per_ma(c(1, 10, 100)), prof)
 ```
 
 Each production pathway is reported separately.
 The faster the denudation, the smaller the concentration, and the larger the share of muons, which act at greater depths and are therefore felt longer by a particle on its way up:
 
-```{r steady-curve, fig.cap = "Steady-state surface concentration of 10Be against denudation rate, total and muon contribution."}
+```{r steady-curve, fig.cap = "Steady-state surface concentration of ^10^Be against denudation rate, total and muon contribution (left axis), and share of muons in the total (dashed, right axis)."}
 rates <- 10^seq(-1, 3, length.out = 100)  # m/Ma
-ss <- conc_steady_state(0, mma(rates), prof)
+ss <- conc_steady_state(0, from_m_per_ma(rates), prof)
+muons <- ss$muon_stop + ss$muon_fast
+op <- par(mar = c(5, 4, 1, 4) + 0.1)
 plot(rates, ss$concentration, type = "l", log = "xy", lwd = 2,
-     ylim = range(ss$muon_stop + ss$muon_fast, ss$concentration), xlab = "Denudation rate (m/Ma)", ylab = "Concentration (at/g)")
-lines(rates, ss$muon_stop + ss$muon_fast, lwd = 2, col = "#d95f02")
-legend("topright", c("total", "muons"), col = c("black", "#d95f02"),
-       lwd = 2, bty = "n")
-data.frame(rate = c(0.1, 10, 1000),
-           muon_share = round(approx(rates, (ss$muon_stop + ss$muon_fast) /
-                                       ss$concentration, c(0.1, 10, 1000))$y,
-                              2))
+     ylim = range(muons, ss$concentration), xlab = "Denudation rate (m/Ma)",
+     ylab = "Concentration (at/g)")
+lines(rates, muons, lwd = 2, col = "#d95f02")
+par(new = TRUE)
+share <- muons / ss$concentration
+plot(rates, share, type = "l", log = "x", lwd = 2, lty = 2, col = "grey40",
+     ylim = c(0, 1.05 * max(share)), axes = FALSE, xlab = "", ylab = "")
+axis(4)
+mtext("Share of muons", side = 4, line = 2.5)
+legend("bottom", c("total", "muons", "share of muons"),
+       col = c("black", "#d95f02", "grey40"), lwd = 2, lty = c(1, 1, 2),
+       bty = "n")
+par(op)
 ```
 
 At low rates the concentration tends to the saturation value $P(0)/\lambda$, reached when production balances decay.
@@ -97,7 +104,7 @@ Here the surface has been eroding at 20 m/Ma for a long time, then the rate incr
 
 ```{r history}
 history <- data.frame(duration = c(1e5, 1e5, 2e5),
-                      denudation = mma(c(20, 100, 5)))
+                      denudation = from_m_per_ma(c(20, 100, 5)))
 history
 ```
 
@@ -105,9 +112,11 @@ The first interval is the reference state: by default (`initial = "steady_state"
 
 ### At fixed depths below the surface
 
-`conc_eulerian()` gives the concentration at fixed depths below the moving surface, what a sample collected there would contain at each time:
+`conc_eulerian()` gives the concentration at fixed depths below the surface, what a sample collected there would contain at each time.
+The `time` argument only selects the model times at which the result is reported: they must lie between 0 and the total duration of the history (400 kyr here), otherwise the function stops with an error, and they do not change the history itself.
+Without `time`, the result is given at the bounds of the intervals.
 
-```{r eulerian, fig.cap = "Concentration of 10Be at the surface and at 2 m depth through the denudation history (rate in m/Ma above the curves)."}
+```{r eulerian, fig.cap = "Concentration of ^10^Be at the surface and at 2 m depth through the denudation history (rate in m/Ma above the curves)."}
 times <- seq(0, 4e5, by = 4e3)
 eul <- conc_eulerian(history, prof, depth = c(0, 2 * 100 * rho), time = times)
 surf <- eul[eul$depth == 0, ]
@@ -129,7 +138,7 @@ At 5 m/Ma the memory is 20 times longer, and after 200 kyr the surface has not y
 
 ```{r eulerian-check}
 c(end_of_history = surf$concentration[nrow(surf)],
-  steady_state_5 = conc_steady_state(0, mma(5), prof)$concentration)
+  steady_state_5 = conc_steady_state(0, from_m_per_ma(5), prof)$concentration)
 ```
 
 A surface sample collected at the end of this history, interpreted as steady state, would give a denudation rate of about 6 m/Ma: close to the last rate, but biased by the memory of the faster episode.
@@ -138,11 +147,11 @@ A surface sample collected at the end of this history, interpreted as steady sta
 
 With a single interval and no initial concentration (`initial = 0`), `conc_eulerian()` gives the build-up of concentration on a newly exposed surface, used for exposure dating:
 
-```{r exposure, fig.cap = "Build-up of 10Be at the surface of a newly exposed rock, without denudation and at 5 m/Ma."}
+```{r exposure, fig.cap = "Build-up of ^10^Be at the surface of a newly exposed rock, without denudation and at 5 m/Ma."}
 t <- seq(0, 3e6, by = 2e4)
 ex0 <- conc_eulerian(data.frame(duration = 3e6, denudation = 0), prof,
                      initial = 0, time = t)
-ex5 <- conc_eulerian(data.frame(duration = 3e6, denudation = mma(5)), prof,
+ex5 <- conc_eulerian(data.frame(duration = 3e6, denudation = from_m_per_ma(5)), prof,
                      initial = 0, time = t)
 saturation <- predict(prof, depth = 0)$total / prof$lambda
 plot(t / 1e6, ex0$concentration, type = "l", lwd = 2,
@@ -188,7 +197,17 @@ The Eulerian frame gives whole profiles at once.
 ## Scaling that varies with time
 
 With the Lm scheme, scaling factors follow the geomagnetic field through time.
-Concentration models then need a time reference: the end of the history (the sampling) is time 0 of `scaling_factor()`, that is the year 2010, and a time $t$ of the history is $T - t$ years before 2010, $T$ being its total duration.
+Two time axes then meet, and they run in opposite directions:
+
+| | Model time $t$ | Scaling time |
+|---|---|---|
+| Used by | `history`, the `time` argument and output of `conc_eulerian()`, `conc_lagrangian()`, `particle_path()` | `scaling_factor()`, `geomag_history()`, the `time` column of `profile$scaling` |
+| Origin (0) | start of the history | sampling, taken as the year 2010 |
+| Direction | forward, towards the present | backward, into the past (years before 2010) |
+| End of the history | $t = T$, the total duration | 0 |
+
+A model time $t$ is therefore $T - t$ years before 2010.
+Concentration models convert from one axis to the other internally: the user gives the history in model time and the scaling factors in years before 2010.
 Before the oldest time of the scaling table, the factors of its last row apply.
 
 ```{r lm}
@@ -196,7 +215,7 @@ lm <- tcn_params("Be10", scaling = "Lm")
 s_lm <- scaling_factor(45, 6, p, time = seq(0, 2e6, by = 1e3), params = lm,
                        geomag_model = "lifton2014")
 prof_lm <- prod_profile(lm, s_lm, muon_model = "balco2017_1a", pressure = p)
-conc_steady_state(0, mma(c(1, 10, 100)), prof_lm)$concentration
+conc_steady_state(0, from_m_per_ma(c(1, 10, 100)), prof_lm)$concentration
 conc_eulerian(history, prof_lm, time = 4e5)$concentration
 ```
 

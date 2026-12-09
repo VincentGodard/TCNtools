@@ -80,6 +80,16 @@
 * New vignette "Concentration below an eroding surface": steady state,
   denudation histories in the Eulerian and Lagrangian frames, exposure,
   time-dependent scaling and burial.
+* New vignette "Scaling factors" (St and Lm schemes, `geomag_history()`,
+  `cutoff_rigidity()`, `scaling_factor()`), placed before "Production at
+  depth".
+* Documentation revised after review of the vignettes and reference
+  manual: nuclide colours of Balco (2018) in the figures, model time and
+  scaling time (years before 2010) set side by side, local attenuation
+  length and `representation = "fit"` explained, closed-form schemes of
+  `conc_steady_state()` and `conc_eulerian()` described in more detail.
+* `print()` of a `tcn_params` object shows the full citation keys (those of
+  `inst/REFERENCES.bib`) instead of shortened ones.
 * New `denudation_rate()`: conversion of denudation rates between m/Ma,
   mm/ka, cm/yr, mm/yr and mass fluxes in g/cm2/yr (the unit of the
   concentration models), replacing the conversions scattered in v0.1.0.

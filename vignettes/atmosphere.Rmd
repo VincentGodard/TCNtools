@@ -18,8 +18,7 @@ library(TCNtools)
 Cosmic-ray particles lose energy as they cross the atmosphere, so
 production rates increase steeply with elevation.
 What controls this increase is not elevation itself but the mass of air
-above the site, measured by the mean atmospheric pressure: 1 hPa
-corresponds to 1.02 g/cm² of air.
+above the site, measured by the mean atmospheric pressure.
 The scaling schemes therefore take pressure as input, and the first step
 of any calculation is to convert the elevation of the sample into a
 pressure.
@@ -156,8 +155,7 @@ antarctica
 ```
 
 ERA-40 stays within about 1% of the Antarctic relationship, while the
-standard atmosphere is about 40 hPa too high, i.e. about 40 g/cm² too
-much air above the site.
+standard atmosphere is about 40 hPa too high.
 `model = "stone2000"` must not be used in Antarctica.
 
 ## Many samples at once

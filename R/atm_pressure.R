@@ -19,19 +19,21 @@
 #' reanalysis \insertCite{uppala2005era40}{TCNtools}, interpolated
 #' bilinearly at the site on a 2.5 degree grid, and a lapse rate that
 #' depends on latitude (sixth-degree polynomial fit to the COSPAR CIRA-86
-#' reference atmosphere below 10 km). It reproduces `ERA40atm.m` of the
-#' CRONUScalc code \insertCite{marrero2016cosmogenic}{TCNtools}, written by
-#' G. Balco for NCEP-NCAR fields \insertCite{balco2008complete}{TCNtools}
-#' and adapted to ERA-40 by N. Lifton for the LSD code
-#' \insertCite{lifton2014scaling}{TCNtools}, with the same data file. The
-#' lapse-rate fit is only published in that code. The same scheme is used by
-#' CREp \insertCite{martin2017crep}{TCNtools}. The production rates
+#' reference atmosphere below 10 km). The production rates
 #' of \insertCite{borchers2016geological;textual}{TCNtools} returned by
 #' [tcn_params()] were calibrated with ERA-40 pressures, so `"era40"` is
 #' the consistent choice with these rates. For the calibration samples,
 #' \insertCite{marrero2016cosmogenic;textual}{TCNtools} assigned an
 #' uncertainty of 5 hPa to these pressures, from the largest differences
 #' between the NCEP-NCAR and ERA-40 reanalyses.
+#'
+#' The `"era40"` model reproduces `ERA40atm.m` of the CRONUScalc code
+#' \insertCite{marrero2016cosmogenic}{TCNtools}, written by G. Balco for
+#' NCEP-NCAR fields \insertCite{balco2008complete}{TCNtools} and adapted
+#' to ERA-40 by N. Lifton for the LSD code
+#' \insertCite{lifton2014scaling}{TCNtools}, with the same data file. The
+#' lapse-rate fit is only published in that code. The same scheme is used
+#' by CREp \insertCite{martin2017crep}{TCNtools}.
 #'
 #' In Antarctica, ground level pressures are 20 to 40 hPa lower than the
 #' standard atmosphere at all altitudes \insertCite{stone2000air}{TCNtools},

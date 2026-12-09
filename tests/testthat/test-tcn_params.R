@@ -113,6 +113,8 @@ test_that("every value in the parameter table has a source", {
 test_that("print and as.data.frame methods work", {
   p <- tcn_params("Be10", scaling = "Sa")
   expect_output(print(p), "Be10 in quartz, scaling scheme Sa")
+  # full citation keys, as in inst/REFERENCES.bib
+  expect_output(print(p), "chmeleff2010determination, korschinek2010new")
   d <- as.data.frame(p)
   expect_s3_class(d, "data.frame")
   expect_true(all(c("parameter", "value", "reference") %in% names(d)))

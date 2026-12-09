@@ -7,9 +7,12 @@
 geomag_history(time, model, scaling)
 }
 \arguments{
-\item{time}{Numeric vector. Time before 2010 CE (years, >= 0). All
-times in the package are counted from 2010, the reference year of the
-dipole moment \eqn{M_0}.}
+\item{time}{Numeric vector. Time before 2010 CE (years, >= 0), counted
+backwards from 2010, the reference year of the dipole moment
+\eqn{M_0}. All scaling and geomagnetic functions use this time axis.
+The denudation histories of the concentration models use model time
+instead, counted forwards from the start of the history (see
+\code{\link[=particle_path]{particle_path()}}).}
 
 \item{model}{Character scalar. Geomagnetic record, \code{"lifton2014"} only
 for now. No default: the model must be chosen explicitly.}
@@ -41,8 +44,8 @@ which the production rates of
 }
 \details{
 One model is available for now, \code{"lifton2014"}: the framework of
-\insertCite{lifton2014scaling;textual}{TCNtools}, taken from the file
-\code{pmag_consts.mat} of CRONUScalc:
+\insertCite{lifton2014scaling;textual}{TCNtools}, based on the file
+\code{pmag_consts.mat} of CRONUScalc (times in years before 2010):
 \itemize{
 \item 0 to 60 yr (2010 to 1950 CE): DGRF / IGRF-11
 \insertCite{finlay2010international}{TCNtools};
@@ -54,14 +57,16 @@ One model is available for now, \code{"lifton2014"}: the framework of
 CRONUScalc (its origin is not documented, it is not the mean of the
 record).
 }
-Up to 6960 yr the pole is that of the geocentric dipole fitted to the
-field models. From 7060 yr the field is taken as a geocentric axial
-dipole and the pole is the geographic north pole.
+Up to 6960 yr before 2010 the pole is that of the geocentric dipole
+fitted to the field models. From 7060 yr before 2010 the field is taken
+as a geocentric axial dipole and the pole is the geographic north pole.
 
 Between the nodes of the record (10 yr apart before 60 yr, 100 yr to
 50 ka, then 1 kyr to 2 Ma), the moment ratio is interpolated linearly
 and the pole along the great circle (linear interpolation of the unit
-vectors, then normalisation). Beyond 10 Ma the last values are kept.
+vectors, then normalisation). Beyond 10 Ma, the moment ratio and the
+pole of the last node (10 Ma: 0.7048 and the geographic north pole) are
+kept.
 CRONUScalc only evaluates the history at the nodes, so the two agree
 there.
 

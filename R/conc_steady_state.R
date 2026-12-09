@@ -6,9 +6,9 @@
 #' concentration used to infer catchment-wide or outcrop denudation rates,
 #' and the starting point of the other concentration models.
 #'
-#' A particle now at depth \eqn{z} was at depth \eqn{z + \varepsilon r} a
-#' time \eqn{r} ago, so
-#' \deqn{C(z) = \int_0^\infty P(z + \varepsilon r, r)\, e^{-\lambda r}\, dr}{C(z) = integral from 0 to Inf of P(z + e r, r) exp(-lambda r) dr}
+#' A particle now at depth \eqn{z} was at depth \eqn{z + \varepsilon t} a
+#' time \eqn{t} ago, so
+#' \deqn{C(z) = \int_0^\infty P(z + \varepsilon t, t)\, e^{-\lambda t}\, dt}{C(z) = integral from 0 to Inf of P(z + e t, t) exp(-lambda t) dt}
 #' where \eqn{P(z, t)}{P(z, t)} is the production profile (`profile`) at
 #' depth \eqn{z} and time \eqn{t} before sampling, \eqn{\varepsilon}{e} the
 #' denudation rate and \eqn{\lambda}{lambda} the decay constant. For an
@@ -23,14 +23,21 @@
 #'     constant in time;
 #'   \item tabulated muons (model 1A of Balco 2017, the default with
 #'     `muon_model = "balco2017_1a"`), which are an exponential between two
-#'     consecutive depth nodes: the path is split where it crosses the
-#'     nodes.
+#'     consecutive depth nodes. Going back in time, the particle crosses
+#'     these node depths one after the other. The integral is cut into
+#'     pieces at the times of these crossings: within each piece the
+#'     particle stays between two nodes, production is one exponential of
+#'     time and its integral has a closed form. The pieces are then summed.
 #' }
 #'
-#' **Time-dependent scaling** (for instance the Lm scheme): sampling is at
-#' time 0 (years before 2010, the time origin of [scaling_factor()]), and
-#' the particle meets the scaling factors of `profile` back in time along
-#' its path. Before the oldest time of the scaling table, the factors of
+#' **Time-dependent scaling** (for instance the Lm scheme): the variation
+#' of production with time is carried by the profile itself, as the table
+#' of scaling factors through time given to [prod_profile()] (element
+#' `scaling` of `profile`, from [scaling_factor()] with a vector of
+#' times). Sampling is at time 0 (years before 2010, the time origin of
+#' [scaling_factor()]), and the particle meets these scaling factors back
+#' in time along its path. The integral is also cut at the times of the
+#' table, the factors being constant between two of them. Before the oldest time of the scaling table, the factors of
 #' its last row apply. A steady state is reached only if that table covers
 #' several times the integration time of the nuclide.
 #'

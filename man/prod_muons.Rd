@@ -67,13 +67,7 @@ model depends on site pressure only, not on cutoff rigidity, so it does
 not vary with time. The flux formula is valid down to 2e5 g/cm2.
 
 The muon flux at depth z is the integral of the stopping rate from z to
-2e5 g/cm2, plus the flux at 2e5 g/cm2. In the MATLAB code of Balco et al.
-(2008) and Balco (2017) (\code{P_mu_total.m}, \code{P_mu_total_alpha1.m}), the
-coefficient of that last term is overwritten by a loop index, so the flux
-at 2e5 g/cm2 is practically dropped. TCNtools adds it, as the code
-intends (and as v0.1.0 did). The flux is then higher by about 8
-muons/cm2/yr at sea level: a relative difference of 1e-5 at the surface,
-4e-4 at 1e4 g/cm2 and 1.5\% at 5e4 g/cm2.
+2e5 g/cm2, plus the flux at 2e5 g/cm2.
 
 Model 1B of Balco (2017), based on the muon fluxes of Sato et al., comes
 with the Sf and Sa scaling schemes in v1.1.

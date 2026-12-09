@@ -34,9 +34,6 @@
 #' no stopped-muon production) is that of
 #' \insertCite{balco2019cosmogenic;textual}{TCNtools}, needed for long
 #' exposure or exhumation histories where production at depth matters.
-#' CRONUScalc models no \nuclide{21}{Ne} muons, so its spallation rate already includes
-#' them: adding the muon term overestimates surface production by about
-#' 1.2%, well within the uncertainty of the rate.
 #'
 #' If a value is missing (`NA`), the function warns. Values can be
 #' supplied or replaced through `...`.
@@ -255,7 +252,7 @@ print.tcn_params <- function(x, ...) {
     value = formatC(s$value, digits = 4, format = "g"),
     sd = ifelse(is.na(s$sd), "", formatC(s$sd, digits = 3, format = "g")),
     unit = s$unit,
-    reference = short_reference(s$reference)
+    reference = format_reference(s$reference)
   )
   print(out, row.names = FALSE, right = FALSE)
   cat(sprintf("decay constant: %s 1/yr\n",
@@ -263,14 +260,12 @@ print.tcn_params <- function(x, ...) {
   invisible(x)
 }
 
-# "chmeleff2010determination;korschinek2010new" -> "chmeleff2010, korschinek2010"
-short_reference <- function(reference) {
-  vapply(strsplit(reference, ";"), function(keys) {
-    if (all(is.na(keys))) {
-      return("")
-    }
-    paste(sub("^([a-z]+[0-9]{4}).*$", "\\1", keys), collapse = ", ")
-  }, character(1))
+# Full citation keys (those of inst/REFERENCES.bib, i.e. the Better BibTeX
+# keys of the Zotero library), ";" -> ", ", NA -> "".
+# "chmeleff2010determination;korschinek2010new" ->
+# "chmeleff2010determination, korschinek2010new"
+format_reference <- function(reference) {
+  ifelse(is.na(reference), "", gsub(";", ", ", reference, fixed = TRUE))
 }
 
 #' @export

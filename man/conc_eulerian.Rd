@@ -50,13 +50,21 @@ is the transient response to the changes of denudation rate.
 \details{
 The concentration field obeys
 \deqn{\frac{\partial C}{\partial t} = P(z, t) - \lambda C + \varepsilon(t) \frac{\partial C}{\partial z}}{dC/dt = P(z, t) - lambda C + e(t) dC/dz}
-with \eqn{z} the depth below the moving surface. It is solved exactly,
-with no time step:
+with \eqn{z} the depth below the surface. It is solved exactly, with
+no time step to choose: the history is cut into intervals of constant
+denudation rate and scaling (at the bounds of \code{history}, at the times
+of the scaling table and at the output times), and the solution is
+carried from the start to the end of each interval by a closed-form
+expression.
 \itemize{
 \item each exponential term \eqn{P_k e^{-z/\Lambda_k}}{Pk exp(-z/Lk)}
-of the profile keeps that shape at all times, with an amplitude
-\eqn{B_k(t)}{Bk(t)} updated in closed form over each interval of
-constant denudation and scaling:
+of the profile produces a concentration that keeps the same
+exponential shape in depth at all times,
+\eqn{C_k(z, t) = B_k(t) e^{-z/\Lambda_k}}{Ck(z, t) = Bk(t) exp(-z/Lk)}:
+\eqn{B_k(t)}{Bk(t)} is the surface concentration (at/g) due to
+that term, and the concentration is the sum of these terms. Over
+each interval of length \eqn{\Delta t}{dt} with scaling factor
+\eqn{S}, it is updated in closed form:
 \eqn{B_k \leftarrow B_k e^{-a_k \Delta t} + S P_k (1 - e^{-a_k \Delta t}) / a_k}{Bk <- Bk exp(-ak dt) + S Pk (1 - exp(-ak dt)) / ak},
 with \eqn{a_k = \lambda + \varepsilon / \Lambda_k}{ak = lambda + e / Lk};
 \item tabulated muons (model 1A of Balco 2017) do not keep their shape

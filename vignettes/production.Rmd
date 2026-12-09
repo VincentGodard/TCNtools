@@ -29,6 +29,7 @@ Depths are mass depths in g/cm², the product of thickness and density: 1 m of r
 ## A site
 
 We take a site at 2000 m, 45°N, 6°E, and the parameters of ^10^Be in quartz with the St scaling scheme [@borchers2016geological].
+The site pressure and scaling factors are computed as in `vignette("atmosphere")` and `vignette("scaling")`.
 
 ```{r site}
 be <- tcn_params("Be10", scaling = "St")
@@ -37,8 +38,6 @@ s <- scaling_factor(45, 6, p, params = be)
 p
 s
 ```
-
-The scaling factor of spallation (about 5) is larger than that of muons (about 2.4), because muons are less attenuated in the atmosphere.
 
 ## Spallation
 
@@ -102,12 +101,9 @@ Model 1A needs the site pressure rather than a scaling factor:
 prod_muons(c(0, 1000, 5000), be, model = "balco2017_1a", pressure = p)
 ```
 
-It has been checked against the MATLAB code that accompanies @balco2017production, to a relative difference of 1e-4.
-Model 1B of the same paper, based on the muon fluxes of Sato et al., will come with the Sf and Sa scaling schemes.
-
 ### Comparing the pathways and the models
 
-```{r pathways, fig.cap = "Production of 10Be by pathway below a site at 2000 m. Muons: exponential approximation (dashed) and model 1A (solid)."}
+```{r pathways, fig.cap = "Production of ^10^Be by pathway below a site at 2000 m. Muons: exponential approximation (dashed) and model 1A (solid)."}
 z <- c(0, exp(seq(log(1), log(2e4), length.out = 200)))
 sp <- prod_spallation(z, be, scaling = s$spallation)
 mu_exp <- prod_muons(z, be, model = "exponential", scaling = s$muons)
@@ -140,9 +136,9 @@ d <- c(0, 1000, 5000, 1e4, 2e4)
 data.frame(depth = d, ratio = round(approx(z, ratio, d, rule = 2)$y, 2))
 ```
 
-The two models were calibrated on different data with different assumptions: deep cores at La Ciotat and Leymon for the exponential rates [@braucher2011production], the Beacon Heights core for model 1A [@balco2017production].
+The two models were calibrated on different data with different assumptions: deep cores at La Ciotat for the exponential rates [@braucher2011production], the Beacon Heights core for model 1A [@balco2017production].
 They also split production differently between the pathways: at the surface, the exponential approximation has about 4 times less production by stopped muons and 2 times more by fast muons than model 1A.
-In total, it gives 20% less muon production at the surface, where spallation dominates anyway, about 1.5 times more at 1000 g/cm² (4 m of rock), almost 3 times more at 5000 g/cm², and half as much at 2e4 g/cm², where its single fast-muon exponential has decreased faster than model 1A.
+In total, it gives 20% less muon production at the surface, where spallation dominates anyway, about 1.5 times more at 1000 g/cm² (4 m of rock), almost 3 times more at 5000 g/cm², and half as much at 2 × 10^4^ g/cm², where its single fast-muon exponential has decreased faster than model 1A.
 For burial ages, depth profiles or very low erosion rates, the choice of muon model is therefore a real source of uncertainty, and comparing results with both models is a simple way to assess it.
 
 ## Production profile of a site
@@ -158,15 +154,23 @@ predict(prof, depth = c(0, 160, 1000, 5000))
 
 ### Representing model 1A
 
-With the exponential muon model, the profile is a sum of three exponentials, which lead to closed-form solutions for concentrations.
+With the exponential muon model, the profile is a sum of three exponentials, which leads to closed-form solutions for concentration calculations.
 Model 1A is not a sum of exponentials.
 By default `prod_profile()` computes it at 250 depths and interpolates linearly in log space between them, an exponential on each segment.
-The interpolation error is below 0.2%.
+The interpolation error is below 0.2%, and the concentration models still have closed forms on each segment, so they stay exact for this representation (see `vignette("concentration")`).
 
 An alternative, `representation = "fit"`, approximates each muon pathway by a sum of exponentials with positive amplitudes.
-This does not always work, and the reason is visible in the local attenuation length $-P / (dP/dz)$ of stopped muons:
+It exists because a profile made only of exponential terms is compact (a few amplitudes and lengths instead of a table), can be used with the classical formulas or passed to other codes, and is the fastest form for `conc_eulerian()`, which then updates one amplitude per term instead of integrating along the path of each particle.
 
-```{r local-length, fig.cap = "Local attenuation length of 10Be production by stopped muons (model 1A) at sea level and at 500 hPa."}
+This does not always work, and the reason is visible in the local attenuation length of stopped muons.
+The local attenuation length at a depth $z$ is the attenuation length of the exponential that has the same value and the same slope as the profile at that depth:
+$$
+\Lambda_\mathrm{loc}(z) = -\frac{P(z)}{dP/dz} = -\left(\frac{d \ln P}{dz}\right)^{-1}.
+$$
+It is constant, and equal to $\Lambda$, for a single exponential $P_0 e^{-z/\Lambda}$; for a profile that is not exponential it tells how fast production decreases at each depth (a small value means a steep decrease).
+The figure plots it for stopped muons:
+
+```{r local-length, fig.cap = "Local attenuation length of ^10^Be production by stopped muons (model 1A) at sea level and at 500 hPa."}
 zz <- exp(seq(log(1), log(2e4), length.out = 300))
 local_length <- function(pressure) {
   m <- prod_muons(zz, be, model = "balco2017_1a", pressure = pressure)
