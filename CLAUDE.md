@@ -434,7 +434,7 @@ git push -u origin layer-NN-<name>   # then PR into v1
 - [x] Layer 3: geomagnetism
 - [x] Layer 4a: scaling St, Lm
 - [x] Layer 5: production at depth
-- [ ] Layer 6: forward models
+- [x] Layer 6: forward models (PR #10 merged 2026-12-11)
 - [ ] Layer 7: inversion
 - [ ] Layer 8: two nuclides
 - [ ] Switch `v1` → `main`, `v1.0.0`, Zenodo DOI, GitHub Pages, TCNbook
