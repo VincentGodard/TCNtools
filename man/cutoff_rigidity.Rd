@@ -10,7 +10,7 @@ cutoff_rigidity(
   moment_ratio,
   pole_latitude = 90,
   pole_longitude = 0,
-  scaling
+  model
 )
 }
 \arguments{
@@ -28,27 +28,56 @@ pole (degrees, -90 to 90). Default 90 (axial dipole).}
 \item{pole_longitude}{Numeric vector. Longitude of the geomagnetic north
 pole (degrees east). Default 0.}
 
-\item{scaling}{Character scalar. Scaling scheme, \code{"Lm"} only for now.
-No default. \code{"St"} does not use the cutoff rigidity, and the \code{"Sf"}
-and \code{"Sa"} schemes (which use another relation between moment and
-cutoff rigidity) arrive in version 1.1.}
+\item{model}{Character scalar. Relation between dipole moment and
+cutoff rigidity, \code{"elsasser"} or \code{"lifton"} (see Description). No
+default: the relation must be chosen explicitly.}
 }
 \value{
 Numeric vector of cutoff rigidity (GV).
 }
 \description{
-Effective vertical cutoff rigidity of a site for a geocentric dipole
-field, as in the Lm scaling scheme of CRONUScalc
-\insertCite{marrero2016cosmogenic}{TCNtools}, from equation 1 of
-\insertCite{dunai2001influence;textual}{TCNtools}:
+Effective vertical cutoff rigidity \eqn{R_c}{Rc} of a site for a
+geocentric dipole field. The cutoff rigidity is the minimum rigidity
+(momentum per unit charge, in GV) that a primary cosmic-ray particle
+must have to reach the atmosphere at a given location; the effective
+vertical cutoff rigidity applies to vertically incident particles and
+accounts for the penumbral region of alternating allowed and forbidden
+trajectories \insertCite{lifton2014scaling}{TCNtools}. Particles of
+lower rigidity are deflected by the geomagnetic field, so that the
+flux of primary cosmic rays, and the production of cosmogenic nuclides,
+increases with decreasing \eqn{R_c}{Rc}: towards the geomagnetic poles,
+and when the dipole moment is weaker.
+}
+\details{
+Two relations between dipole moment, geomagnetic latitude and cutoff
+rigidity are available through \code{model}:
+\describe{
+\item{\code{"elsasser"}}{the dipole relation of
+\insertCite{elsasser1956cosmicray;textual}{TCNtools}, in the form of
+equation 1 of \insertCite{dunai2001influence;textual}{TCNtools}:
 \deqn{R_c = 14.9 \, \frac{M}{M_0} \cos^4 \lambda_m}{Rc = 14.9 (M/M0) cos^4(lambda_m)}
-where \eqn{\lambda_m}{lambda_m} is the geomagnetic latitude of the site,
+This is the relation of the Lm scaling scheme in CRONUScalc
+\insertCite{marrero2016cosmogenic}{TCNtools}, with which the Lm
+production rates of \code{\link[=tcn_params]{tcn_params()}} were calibrated, and the one
+\code{\link[=scaling_factor]{scaling_factor()}} uses.}
+\item{\code{"lifton"}}{the sixth-order polynomial in
+\eqn{\cos \lambda_m}{cos(lambda_m)} fitted by
+\insertCite{lifton2014scaling;textual}{TCNtools} (their equation 2)
+to cutoff rigidities computed by trajectory tracing in a geocentric
+axial dipole field, for \eqn{0 \le M/M_0 \le 1.5}{0 <= M/M0 <= 1.5}:
+\deqn{R_c = \frac{M}{M_0} \left(6.89901 \cos \lambda_m - 103.241 \cos^2 \lambda_m + 522.061 \cos^3 \lambda_m - 1152.15 \cos^4 \lambda_m + 1189.18 \cos^5 \lambda_m - 448.004 \cos^6 \lambda_m\right)}{Rc = (M/M0) (6.89901 c - 103.241 c^2 + 522.061 c^3 - 1152.15 c^4 + 1189.18 c^5 - 448.004 c^6), c = cos(lambda_m)}
+It is the relation used by the Sf and Sa schemes beyond 7 ka. The
+polynomial oscillates around zero between about 75 and 82 degrees
+of geomagnetic latitude: negative values are set to 0, as in
+CRONUScalc.}
+}
+\eqn{\lambda_m}{lambda_m} is the geomagnetic latitude of the site,
 \eqn{90 - \theta}{90 - theta}, \eqn{\theta}{theta} being the angular
 distance between the site and the geomagnetic north pole. With the
 default pole (geographic north pole, axial dipole) the geomagnetic
-latitude is the geographic latitude.
-}
-\details{
+latitude is the geographic latitude. \eqn{M_0}{M0} is the 2010 dipole
+moment, \eqn{7.746 \times 10^{22}}{7.746e22} A m².
+
 The function only does the physics: the moment ratio and the pole
 position at a given time come from \code{\link[=geomag_history]{geomag_history()}}.
 }
@@ -58,18 +87,18 @@ position at a given time come from \code{\link[=geomag_history]{geomag_history()
 \code{pole_longitude} are either of length 1 or of the same length n. The
 result has length n. This covers one site through time (site of length
 1, history of length n) as well as several sites at one time. Other
-lengths give an error. \code{scaling} is a scalar.
+lengths give an error. \code{model} is a scalar.
 }
 
 \examples{
 # Present-day axial dipole, from the equator to the pole
-cutoff_rigidity(c(0, 30, 60, 90), 0, moment_ratio = 1, scaling = "Lm")
+cutoff_rigidity(c(0, 30, 60, 90), 0, moment_ratio = 1, model = "elsasser")
+cutoff_rigidity(c(0, 30, 60, 90), 0, moment_ratio = 1, model = "lifton")
 
-# One site through the last 10 kyr
-h <- geomag_history(seq(0, 10000, by = 1000), model = "lifton2014",
-                   scaling = "Lm")
+# One site through the last 10 ka
+h <- geomag_history(seq(0, 10000, by = 1000), model = "lifton2014")
 cutoff_rigidity(45.2, 5.7, h$moment_ratio, h$pole_latitude,
-                h$pole_longitude, scaling = "Lm")
+                h$pole_longitude, model = "elsasser")
 }
 \references{
 \insertAllCited{}

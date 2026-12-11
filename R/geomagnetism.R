@@ -8,12 +8,12 @@
 #' [tcn_params()] were calibrated.
 #'
 #' One model is available for now, `"lifton2014"`: the framework of
-#' \insertCite{lifton2014scaling;textual}{TCNtools}, taken from the file
-#' `pmag_consts.mat` of CRONUScalc:
+#' \insertCite{lifton2014scaling;textual}{TCNtools}, based on the file
+#' `pmag_consts.mat` of CRONUScalc (times in years before 2010):
 #' \itemize{
-#'   \item 0 to 60 yr (2010 to 1950 CE): DGRF / IGRF-11
+#'   \item 0 to 60 a (2010 to 1950 CE): DGRF / IGRF-11
 #'     \insertCite{finlay2010international}{TCNtools};
-#'   \item 60 yr to 3 ka: CALS3k.3 \insertCite{korte2009geomagnetic}{TCNtools};
+#'   \item 60 a to 3 ka: CALS3k.3 \insertCite{korte2009geomagnetic}{TCNtools};
 #'   \item 3 to 7 ka: CALS7k.2 \insertCite{korte2005continuous}{TCNtools};
 #'   \item 7 to 18 ka: GLOPIS-75 \insertCite{laj2004high}{TCNtools};
 #'   \item 18 ka to 2 Ma: PADM2M \insertCite{ziegler2011padm2m}{TCNtools};
@@ -21,14 +21,16 @@
 #'     CRONUScalc (its origin is not documented, it is not the mean of the
 #'     record).
 #' }
-#' Up to 6960 yr the pole is that of the geocentric dipole fitted to the
-#' field models. From 7060 yr the field is taken as a geocentric axial
-#' dipole and the pole is the geographic north pole.
+#' Up to 6960 a before 2010 the pole is that of the geocentric dipole
+#' fitted to the field models. From 7060 a before 2010 the field is taken
+#' as a geocentric axial dipole and the pole is the geographic north pole.
 #'
-#' Between the nodes of the record (10 yr apart before 60 yr, 100 yr to
-#' 50 ka, then 1 kyr to 2 Ma), the moment ratio is interpolated linearly
+#' Between the nodes of the record (10 a apart before 60 a, 100 a to
+#' 50 ka, then 1 ka to 2 Ma), the moment ratio is interpolated linearly
 #' and the pole along the great circle (linear interpolation of the unit
-#' vectors, then normalisation). Beyond 10 Ma the last values are kept.
+#' vectors, then normalisation). Beyond 10 Ma, the moment ratio and the
+#' pole of the last node (10 Ma: 0.7048 and the geographic north pole) are
+#' kept.
 #' CRONUScalc only evaluates the history at the nodes, so the two agree
 #' there.
 #'
@@ -38,19 +40,18 @@
 #' used directly in [cutoff_rigidity()], which takes the moment ratio and
 #' the pole position as plain vectors.
 #'
-#' @param time Numeric vector. Time before 2010 CE (years, >= 0). All
-#'   times in the package are counted from 2010, the reference year of the
-#'   dipole moment \eqn{M_0}.
+#' @param time Numeric vector. Time before 2010 CE (years, >= 0), counted
+#'   backwards from 2010, the reference year of the dipole moment
+#'   \eqn{M_0}. All scaling and geomagnetic functions use this time axis.
+#'   The denudation histories of the concentration models use model time
+#'   instead, counted forwards from the start of the history (see
+#'   [particle_path()]).
 #' @param model Character scalar. Geomagnetic record, `"lifton2014"` only
 #'   for now. No default: the model must be chosen explicitly.
-#' @param scaling Character scalar. Scaling scheme, `"Lm"` only for now.
-#'   No default. `"St"` does not depend on the geomagnetic field, and the
-#'   `"Sf"` and `"Sa"` schemes (with their own history of the cutoff
-#'   rigidity and solar modulation) arrive in version 1.1.
 #'
 #' @section Vectorisation:
 #' `time` is a vector of any length, the result has one row per element.
-#' `model` and `scaling` are scalars.
+#' `model` is a scalar.
 #'
 #' @return Data frame with one row per element of `time` and columns
 #'   \describe{
@@ -69,23 +70,20 @@
 #' @seealso [cutoff_rigidity()], which takes these columns as input.
 #'
 #' @examples
-#' # Last 20 kyr
-#' h <- geomag_history(seq(0, 20000, by = 2000), model = "lifton2014",
-#'                    scaling = "Lm")
+#' # Last 20 ka
+#' h <- geomag_history(seq(0, 20000, by = 2000), model = "lifton2014")
 #' h
 #'
-#' # Dipole moment over the last 2 Myr
+#' # Dipole moment over the last 2 Ma
 #' t <- seq(0, 2e6, by = 1000)
-#' plot(t / 1000, geomag_history(t, model = "lifton2014",
-#'                                    scaling = "Lm")$moment_ratio,
+#' plot(t / 1000, geomag_history(t, model = "lifton2014")$moment_ratio,
 #'      type = "l", xlab = "Time before 2010 (ka)", ylab = "M / M0")
 #' @export
-geomag_history <- function(time, model, scaling) {
+geomag_history <- function(time, model) {
   if (missing(model)) {
     stop("`model` must be given: \"lifton2014\".", call. = FALSE)
   }
   check_choice(model, "lifton2014")
-  check_geomag_scaling(scaling)
   check_finite_numeric(time, "time")
   if (any(time < 0)) {
     stop("`time` must be >= 0 (years before 2010).", call. = FALSE)
@@ -117,16 +115,46 @@ geomag_history <- function(time, model, scaling) {
 
 #' Geomagnetic cutoff rigidity
 #'
-#' Effective vertical cutoff rigidity of a site for a geocentric dipole
-#' field, as in the Lm scaling scheme of CRONUScalc
-#' \insertCite{marrero2016cosmogenic}{TCNtools}, from equation 1 of
-#' \insertCite{dunai2001influence;textual}{TCNtools}:
-#' \deqn{R_c = 14.9 \, \frac{M}{M_0} \cos^4 \lambda_m}{Rc = 14.9 (M/M0) cos^4(lambda_m)}
-#' where \eqn{\lambda_m}{lambda_m} is the geomagnetic latitude of the site,
+#' Effective vertical cutoff rigidity \eqn{R_c}{Rc} of a site for a
+#' geocentric dipole field. The cutoff rigidity is the minimum rigidity
+#' (momentum per unit charge, in GV) that a primary cosmic-ray particle
+#' must have to reach the atmosphere at a given location; the effective
+#' vertical cutoff rigidity applies to vertically incident particles and
+#' accounts for the penumbral region of alternating allowed and forbidden
+#' trajectories \insertCite{lifton2014scaling}{TCNtools}. Particles of
+#' lower rigidity are deflected by the geomagnetic field, so that the
+#' flux of primary cosmic rays, and the production of cosmogenic nuclides,
+#' increases with decreasing \eqn{R_c}{Rc}: towards the geomagnetic poles,
+#' and when the dipole moment is weaker.
+#'
+#' Two relations between dipole moment, geomagnetic latitude and cutoff
+#' rigidity are available through `model`:
+#' \describe{
+#'   \item{`"elsasser"`}{the dipole relation of
+#'     \insertCite{elsasser1956cosmicray;textual}{TCNtools}, in the form of
+#'     equation 1 of \insertCite{dunai2001influence;textual}{TCNtools}:
+#'     \deqn{R_c = 14.9 \, \frac{M}{M_0} \cos^4 \lambda_m}{Rc = 14.9 (M/M0) cos^4(lambda_m)}
+#'     This is the relation of the Lm scaling scheme in CRONUScalc
+#'     \insertCite{marrero2016cosmogenic}{TCNtools}, with which the Lm
+#'     production rates of [tcn_params()] were calibrated, and the one
+#'     [scaling_factor()] uses.}
+#'   \item{`"lifton"`}{the sixth-order polynomial in
+#'     \eqn{\cos \lambda_m}{cos(lambda_m)} fitted by
+#'     \insertCite{lifton2014scaling;textual}{TCNtools} (their equation 2)
+#'     to cutoff rigidities computed by trajectory tracing in a geocentric
+#'     axial dipole field, for \eqn{0 \le M/M_0 \le 1.5}{0 <= M/M0 <= 1.5}:
+#'     \deqn{R_c = \frac{M}{M_0} \left(6.89901 \cos \lambda_m - 103.241 \cos^2 \lambda_m + 522.061 \cos^3 \lambda_m - 1152.15 \cos^4 \lambda_m + 1189.18 \cos^5 \lambda_m - 448.004 \cos^6 \lambda_m\right)}{Rc = (M/M0) (6.89901 c - 103.241 c^2 + 522.061 c^3 - 1152.15 c^4 + 1189.18 c^5 - 448.004 c^6), c = cos(lambda_m)}
+#'     It is the relation used by the Sf and Sa schemes beyond 7 ka. The
+#'     polynomial oscillates around zero between about 75 and 82 degrees
+#'     of geomagnetic latitude: negative values are set to 0, as in
+#'     CRONUScalc.}
+#' }
+#' \eqn{\lambda_m}{lambda_m} is the geomagnetic latitude of the site,
 #' \eqn{90 - \theta}{90 - theta}, \eqn{\theta}{theta} being the angular
 #' distance between the site and the geomagnetic north pole. With the
 #' default pole (geographic north pole, axial dipole) the geomagnetic
-#' latitude is the geographic latitude.
+#' latitude is the geographic latitude. \eqn{M_0}{M0} is the 2010 dipole
+#' moment, \eqn{7.746 \times 10^{22}}{7.746e22} A m².
 #'
 #' The function only does the physics: the moment ratio and the pole
 #' position at a given time come from [geomag_history()].
@@ -140,17 +168,16 @@ geomag_history <- function(time, model, scaling) {
 #'   pole (degrees, -90 to 90). Default 90 (axial dipole).
 #' @param pole_longitude Numeric vector. Longitude of the geomagnetic north
 #'   pole (degrees east). Default 0.
-#' @param scaling Character scalar. Scaling scheme, `"Lm"` only for now.
-#'   No default. `"St"` does not use the cutoff rigidity, and the `"Sf"`
-#'   and `"Sa"` schemes (which use another relation between moment and
-#'   cutoff rigidity) arrive in version 1.1.
+#' @param model Character scalar. Relation between dipole moment and
+#'   cutoff rigidity, `"elsasser"` or `"lifton"` (see Description). No
+#'   default: the relation must be chosen explicitly.
 #'
 #' @section Vectorisation:
 #' `latitude`, `longitude`, `moment_ratio`, `pole_latitude` and
 #' `pole_longitude` are either of length 1 or of the same length n. The
 #' result has length n. This covers one site through time (site of length
 #' 1, history of length n) as well as several sites at one time. Other
-#' lengths give an error. `scaling` is a scalar.
+#' lengths give an error. `model` is a scalar.
 #'
 #' @return Numeric vector of cutoff rigidity (GV).
 #'
@@ -161,18 +188,22 @@ geomag_history <- function(time, model, scaling) {
 #'
 #' @examples
 #' # Present-day axial dipole, from the equator to the pole
-#' cutoff_rigidity(c(0, 30, 60, 90), 0, moment_ratio = 1, scaling = "Lm")
+#' cutoff_rigidity(c(0, 30, 60, 90), 0, moment_ratio = 1, model = "elsasser")
+#' cutoff_rigidity(c(0, 30, 60, 90), 0, moment_ratio = 1, model = "lifton")
 #'
-#' # One site through the last 10 kyr
-#' h <- geomag_history(seq(0, 10000, by = 1000), model = "lifton2014",
-#'                    scaling = "Lm")
+#' # One site through the last 10 ka
+#' h <- geomag_history(seq(0, 10000, by = 1000), model = "lifton2014")
 #' cutoff_rigidity(45.2, 5.7, h$moment_ratio, h$pole_latitude,
-#'                 h$pole_longitude, scaling = "Lm")
+#'                 h$pole_longitude, model = "elsasser")
 #' @export
 cutoff_rigidity <- function(latitude, longitude, moment_ratio,
                             pole_latitude = 90, pole_longitude = 0,
-                            scaling) {
-  check_geomag_scaling(scaling)
+                            model) {
+  if (missing(model)) {
+    stop("`model` must be given: \"elsasser\" or \"lifton\".",
+         call. = FALSE)
+  }
+  check_choice(model, c("elsasser", "lifton"))
   check_finite_numeric(latitude, "latitude")
   check_finite_numeric(longitude, "longitude")
   check_finite_numeric(moment_ratio, "moment_ratio")
@@ -197,26 +228,17 @@ cutoff_rigidity <- function(latitude, longitude, moment_ratio,
 
   geomag_latitude <- 90 - angdist(latitude, longitude,
                                   pole_latitude, pole_longitude)
-  14.9 * moment_ratio * cos(deg2rad(geomag_latitude))^4
-}
-
-#' Check the scaling scheme given to the geomagnetic functions
-#' @param scaling Value of the `scaling` argument.
-#' @return `scaling`, invisibly.
-#' @noRd
-check_geomag_scaling <- function(scaling) {
-  if (missing(scaling)) {
-    stop("`scaling` must be given: \"Lm\".", call. = FALSE)
+  c_lat <- cos(deg2rad(geomag_latitude))
+  if (model == "elsasser") {
+    14.9 * moment_ratio * c_lat^4
+  } else {
+    # Lifton et al. (2014), equation 2.
+    d <- c(6.89901, -103.241, 522.061, -1152.15, 1189.18, -448.004)
+    rc <- moment_ratio * (d[1] * c_lat + d[2] * c_lat^2 + d[3] * c_lat^3 +
+                            d[4] * c_lat^4 + d[5] * c_lat^5 + d[6] * c_lat^6)
+    # The fit goes slightly negative near 78 degrees: clamp, as CRONUScalc.
+    pmax(rc, 0)
   }
-  check_choice(scaling, scaling_schemes)
-  if (scaling %in% c("Sf", "Sa")) {
-    stop("Sf/Sa scaling not available before v1.1.", call. = FALSE)
-  }
-  if (scaling == "St") {
-    stop("St scaling does not depend on the geomagnetic field.",
-         call. = FALSE)
-  }
-  invisible(scaling)
 }
 
 #' Unit vectors from latitude and longitude

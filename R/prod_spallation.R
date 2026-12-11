@@ -17,7 +17,7 @@
 #'   (column `spallation` of [scaling_factor()]).
 #'
 #' @return Data frame with one row per depth and columns `depth` (g/cm2)
-#'   and `spallation` (production rate, at/g/yr).
+#'   and `spallation` (production rate, at/g/a).
 #'
 #' @section Vectorisation:
 #' `depth` is a vector. `params` and `scaling` describe one site and are

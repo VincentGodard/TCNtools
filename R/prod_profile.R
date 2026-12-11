@@ -70,17 +70,17 @@
 #' @return An object of class `tcn_production`, a list with elements
 #'   \describe{
 #'     \item{`nuclide`}{nuclide name.}
-#'     \item{`lambda`}{decay constant (1/yr), 0 for a stable nuclide.}
+#'     \item{`lambda`}{decay constant (1/a), 0 for a stable nuclide.}
 #'     \item{`scaling_scheme`}{scaling scheme of `params`.}
 #'     \item{`muon_model`, `representation`}{as requested (`representation`
 #'       is `"exponential"` for the exponential muon model).}
 #'     \item{`pressure`}{site pressure (hPa), `NA` if not used.}
 #'     \item{`terms`}{data frame of exponential terms: `pathway`,
-#'       `amplitude` (at/g/yr, before scaling), `length` (attenuation length,
+#'       `amplitude` (at/g/a, before scaling), `length` (attenuation length,
 #'       g/cm2) and `scaled_by` (`"spallation"`, `"muons"` or `"none"`, the
 #'       scaling factor applied).}
 #'     \item{`table`}{for `representation = "tabulated"`, data frame of
-#'       `depth`, `muon_stop` and `muon_fast` (at/g/yr) at the nodes,
+#'       `depth`, `muon_stop` and `muon_fast` (at/g/a) at the nodes,
 #'       otherwise `NULL`.}
 #'     \item{`scaling`}{data frame of `time`, `spallation` and `muons`.}
 #'     \item{`fit`}{for `representation = "fit"`, data frame of the fit
@@ -234,16 +234,23 @@ prod_profile <- function(params, scaling, muon_model, pressure = NULL,
 #' @param depth Numeric vector. Mass depths (g/cm2, 0 or more).
 #' @param time Numeric vector. Times before 2010 (years). Required when the
 #'   scaling factors of the profile vary with time, ignored otherwise. The
-#'   factors are piecewise constant: at time t, those of the last scaling
-#'   time not after t (the first one before it).
+#'   factors are piecewise constant: each row of the scaling table applies
+#'   from its own time back to the time of the next row. At time t, the
+#'   factors used are those of the row with the largest time that does not
+#'   exceed t (for rows at 0, 1000 and 2000 a, t = 1500 a takes the row at
+#'   1000 a).
 #' @param ... Not used.
 #'
 #' @return Data frame with one row per element and columns `depth`, `time`
 #'   (`NA` for time-independent profiles), `spallation`, `muon_stop`,
-#'   `muon_fast` and `total` (production rates, at/g/yr).
+#'   `muon_fast` and `total` (production rates, at/g/a).
 #'
 #' @section Vectorisation:
-#' `depth` and `time` are either of length 1 or of the same length n.
+#' `depth` and `time` are either of length 1 or of the same length n: the
+#' profile is evaluated at the pairs (`depth[i]`, `time[i]`), one row per
+#' pair, not on a grid. A single depth is evaluated at every time, and a
+#' single time at every depth. For a depth-time grid, build the pairs
+#' first, for instance with [expand.grid()].
 #'
 #' @seealso [prod_profile()].
 #'
@@ -304,11 +311,11 @@ print.tcn_production <- function(x, ...) {
     cat(sprintf("scaling factors: spallation %.4g, muons %.4g\n",
                 sc$spallation, sc$muons))
   } else {
-    cat(sprintf("scaling factors: %d times from %g to %g yr, spallation %.4g to %.4g\n",
+    cat(sprintf("scaling factors: %d times from %g to %g a, spallation %.4g to %.4g\n",
                 nrow(sc), min(sc$time), max(sc$time), min(sc$spallation),
                 max(sc$spallation)))
   }
-  cat("exponential terms (amplitude before scaling, at/g/yr):\n")
+  cat("exponential terms (amplitude before scaling, at/g/a):\n")
   print(data.frame(pathway = x$terms$pathway,
                    amplitude = signif(x$terms$amplitude, 4),
                    length = signif(x$terms$length, 4),

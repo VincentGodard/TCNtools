@@ -1,6 +1,6 @@
-history <- function(time) geomag_history(time, model = "lifton2014",
-                                         scaling = "Lm")
-rc_lm <- function(...) cutoff_rigidity(..., scaling = "Lm")
+history <- function(time) geomag_history(time, model = "lifton2014")
+rc_lm <- function(...) cutoff_rigidity(..., model = "elsasser")
+rc_lifton <- function(...) cutoff_rigidity(..., model = "lifton")
 
 # geomag_history() ----------------------------------------------------------
 
@@ -42,11 +42,11 @@ test_that("geomag_history interpolates between nodes", {
                     m <= max(h$moment_ratio[1:2])))
 })
 
-test_that("geomag_history uses an axial dipole from 7060 yr", {
+test_that("geomag_history uses an axial dipole from 7060 a", {
   h <- history(c(7060, 1e4, 1e6, 1e7))
   expect_equal(h$pole_latitude, rep(90, 4))
   expect_equal(h$pole_longitude, rep(0, 4))
-  # Between the last pole node (6960 yr) and 7060 yr the pole moves
+  # Between the last pole node (6960 a) and 7060 a the pole moves
   # towards the geographic pole
   lat <- history(seq(6960, 7060, by = 20))$pole_latitude
   expect_true(all(diff(lat) > 0))
@@ -62,13 +62,8 @@ test_that("geomag_history validates its arguments", {
   expect_error(history(-1), ">= 0")
   expect_error(history(NA_real_), "finite")
   expect_error(history(numeric(0)), "non-empty")
-  expect_error(geomag_history(0, scaling = "Lm"), "`model` must be given")
-  expect_error(geomag_history(0, "other", "Lm"), "`model` must be one of")
-  expect_error(geomag_history(0, "lifton2014"), "`scaling` must be given")
-  expect_error(geomag_history(0, "lifton2014", "St"), "does not depend")
-  expect_error(geomag_history(0, "lifton2014", "Sf"), "v1.1")
-  expect_error(geomag_history(0, "lifton2014", "Sa"), "v1.1")
-  expect_error(geomag_history(0, "lifton2014", "lm"), "must be one of")
+  expect_error(geomag_history(0), "`model` must be given")
+  expect_error(geomag_history(0, "other"), "`model` must be one of")
 })
 
 # cutoff_rigidity() ---------------------------------------------------------
@@ -115,10 +110,39 @@ test_that("cutoff_rigidity recycles arguments", {
   expect_error(rc_lm(c(0, 10), 0, c(1, 1, 1)), "must have length 1 or 3")
 })
 
+test_that("cutoff_rigidity with the Lifton et al. (2014) polynomial", {
+  # Equation 2 of Lifton et al. (2014), written out term by term
+  lifton_eq2 <- function(lat, m) {
+    c1 <- cos(lat * pi / 180)
+    pmax(m * (6.89901 * c1 - 103.241 * c1^2 + 522.061 * c1^3 -
+                1152.15 * c1^4 + 1189.18 * c1^5 - 448.004 * c1^6), 0)
+  }
+  lat <- c(-75, -40, 0, 15, 30, 45, 60, 80)
+  expect_equal(rc_lifton(lat, 0, 1), lifton_eq2(lat, 1), tolerance = 1e-12)
+  expect_equal(rc_lifton(lat, 0, 0.6), lifton_eq2(lat, 0.6),
+               tolerance = 1e-12)
+  # Equator: sum of the coefficients
+  expect_equal(rc_lifton(0, 0, 1), 14.74501, tolerance = 1e-12)
+  expect_equal(rc_lifton(c(90, -90), 0, 1), c(0, 0), tolerance = 1e-12)
+  # Same geomagnetic latitude as the Elsasser relation, tilted pole
+  h <- history(c(0, 3000))
+  expect_equal(rc_lifton(45, 5, h$moment_ratio, h$pole_latitude,
+                         h$pole_longitude) / h$moment_ratio,
+               lifton_eq2(90 - TCNtools:::angdist(45, 5, h$pole_latitude,
+                                                  h$pole_longitude), 1),
+               tolerance = 1e-12)
+  # Close to, but not equal to, the Elsasser relation below 60 degrees
+  lat60 <- seq(0, 60, by = 5)
+  ratio <- rc_lifton(lat60, 0, 1) / rc_lm(lat60, 0, 1)
+  expect_true(all(ratio > 0.95 & ratio < 1.2))
+  # Negative values of the fit (75 to 82 degrees) are set to 0
+  expect_equal(rc_lifton(c(78, -79), 0, 1), c(0, 0))
+  expect_true(all(rc_lifton(seq(-90, 90, by = 0.5), 0, 1.5) >= 0))
+})
+
 test_that("cutoff_rigidity validates its arguments", {
-  expect_error(cutoff_rigidity(45, 5, 1), "`scaling` must be given")
-  expect_error(cutoff_rigidity(45, 5, 1, scaling = "St"), "does not depend")
-  expect_error(cutoff_rigidity(45, 5, 1, scaling = "Sa"), "v1.1")
+  expect_error(cutoff_rigidity(45, 5, 1), "`model` must be given")
+  expect_error(cutoff_rigidity(45, 5, 1, model = "Lm"), "must be one of")
   expect_error(rc_lm(91, 5, 1), "`latitude`")
   expect_error(rc_lm(45, 400, 1), "`longitude`")
   expect_error(rc_lm(45, 5, -0.1), "`moment_ratio`")

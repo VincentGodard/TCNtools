@@ -23,8 +23,8 @@
 #   pole_latitude   latitude of the geomagnetic north pole (degrees)
 #   pole_longitude  longitude of the geomagnetic north pole (degrees east,
 #                   0 to 360)
-# Up to 6960 yr the pole is that of the geocentric dipole approximating the
-# field models (as used by CRONUScalc for Lm). From 7060 yr the field is a
+# Up to 6960 a the pole is that of the geocentric dipole approximating the
+# field models (as used by CRONUScalc for Lm). From 7060 a the field is a
 # geocentric axial dipole: the pole is set to the geographic north pole
 # (90, 0), which makes the geomagnetic latitude equal to the geographic one.
 

@@ -30,12 +30,12 @@ available.}
 \value{
 An object of class \code{tcn_params}, a list with elements
 \describe{
-\item{\code{nuclide}}{list with \code{name}, \code{half_life} (yr) and \code{lambda}
-(decay constant, 1/yr), the last two as \code{c(value, sd)}. \code{lambda} is
+\item{\code{nuclide}}{list with \code{name}, \code{half_life} (a) and \code{lambda}
+(decay constant, 1/a), the last two as \code{c(value, sd)}. \code{lambda} is
 0 for a stable nuclide.}
 \item{\code{target}}{target mineral.}
 \item{\code{scaling}}{scaling scheme.}
-\item{\code{production}}{data frame of SLHL production rates (at/g/yr), one
+\item{\code{production}}{data frame of SLHL production rates (at/g/a), one
 row per pathway (\code{spallation}, \code{muon_stop}, \code{muon_fast}).}
 \item{\code{attenuation}}{data frame of attenuation lengths (g/cm2), one row
 per pathway.}
@@ -84,14 +84,11 @@ are those of the CRONUScalc program
 \insertCite{marrero2016cosmogenic}{TCNtools}, which applies the
 \nuclide{21}{Ne}/\nuclide{10}{Be} production ratio of \insertCite{balco200926al10be21ne;textual}{TCNtools}
 to the Borchers et al. (2016) \nuclide{10}{Be} rates. Independent estimates agree
-within a few percent (e.g. 17.0 +/- 1.1 at/g/yr for St, 2 sigma, from the
-SPICE calibration). The \nuclide{21}{Ne} fast-muon rate (0.203 at/g/yr at sea level,
+within a few percent (e.g. 17.0 +/- 1.1 at/g/a for St, 2 sigma, from the
+SPICE calibration). The \nuclide{21}{Ne} fast-muon rate (0.203 at/g/a at sea level,
 no stopped-muon production) is that of
 \insertCite{balco2019cosmogenic;textual}{TCNtools}, needed for long
 exposure or exhumation histories where production at depth matters.
-CRONUScalc models no \nuclide{21}{Ne} muons, so its spallation rate already includes
-them: adding the muon term overestimates surface production by about
-1.2\%, well within the uncertainty of the rate.
 
 If a value is missing (\code{NA}), the function warns. Values can be
 supplied or replaced through \code{...}.

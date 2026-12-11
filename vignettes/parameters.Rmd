@@ -24,9 +24,8 @@ replace them with your own values.
 ## One object per nuclide, target and scaling scheme
 
 The parameters describe a *system*, not a nuclide alone.
-Attenuation lengths depend on the target material, and reference production
-rates depend both on the target and on the scaling scheme they were
-calibrated with.
+Reference production rates depend both on the target and on the scaling
+scheme they were calibrated with.
 `tcn_params()` therefore takes the three of them and returns an object of
 class `tcn_params`:
 
@@ -53,17 +52,17 @@ names(be)
 ## Decay
 
 `$nuclide` holds the half-life (in years) and the decay constant
-$\lambda = \ln 2 / T_{1/2}$ (in 1/yr), each with its standard deviation:
+$\lambda = \ln 2 / T_{1/2}$ (in 1/a), each with its standard deviation:
 
 ```{r}
 be$nuclide
 ```
 
-The half-lives are 1.387 ± 0.012 Ma for <sup>10</sup>Be
+The half-lives are 1.387 ± 0.012 Ma for ^10^Be
 [@chmeleff2010determination; @korschinek2010new], 0.705 ± 0.017 Ma for
-<sup>26</sup>Al [@nishiizumi2004preparation] and 5700 ± 30 yr for
-<sup>14</sup>C [@kutschera2019halflife].
-<sup>21</sup>Ne is stable: its half-life is `Inf` and its decay constant
+^26^Al [@nishiizumi2004preparation] and 5700 ± 30 a for
+^14^C [@kutschera2019halflife].
+^21^Ne is stable: its half-life is `Inf` and its decay constant
 is exactly zero, so formulas written with $\lambda$ stay valid for it.
 
 ```{r decay, fig.cap = "Fraction of the initial inventory left after a time t, for the four nuclides of the package."}
@@ -73,18 +72,21 @@ lambda <- sapply(nuclides, function(n)
 lambda
 
 t <- 10^seq(2, 7.5, length.out = 300)   # years
-cols <- c(Be10 = "#1b6ca8", Al26 = "#c0392b", C14 = "#2e8b57", Ne21 = "#7f7f7f")
+# nuclide colours of Balco (2018), https://cosmognosis.wordpress.com/2018/10/08/what-color-is-beryllium-10/
+# (GMT HSV face colours; outline colour for 21Ne lines, too pale on white)
+cols <- c(Be10 = "#F74A4A", Al26 = "#4090E6", C14 = "#FFA826", Ne21 = "#EFFF40")
+line_cols <- replace(cols, "Ne21", "#788020")
 plot(NA, xlim = range(t), ylim = c(0, 1), log = "x",
-     xlab = "Time (yr)", ylab = expression(N / N[0]))
-for (n in nuclides) lines(t, exp(-lambda[[n]] * t), col = cols[[n]], lwd = 2)
-legend("bottomleft", legend = nuclides, col = cols, lwd = 2, bty = "n")
+     xlab = "Time (a)", ylab = expression(N / N[0]))
+for (n in nuclides) lines(t, exp(-lambda[[n]] * t), col = line_cols[[n]], lwd = 2)
+legend("bottomleft", legend = nuclides, col = line_cols, lwd = 2, bty = "n")
 ```
 
 ## Reference production rates
 
 `$production` has one row per production pathway: spallation, and the two
 muon pathways (stopped, or negative, muons and fast muons).
-Rates are given at sea level and high latitude (SLHL), in at/g/yr:
+Rates are given at sea level and high latitude (SLHL), in at/g/a:
 
 ```{r}
 be$production
@@ -92,11 +94,11 @@ be$production
 
 Spallation rates are the calibrated values of @borchers2016geological
 (their Table 7), with the uncertainties of @phillips2016cronusearth for
-<sup>10</sup>Be and <sup>26</sup>Al.
-@borchers2016geological did not calibrate <sup>21</sup>Ne.
+^10^Be and ^26^Al.
+@borchers2016geological did not calibrate ^21^Ne.
 Its rates are those of the CRONUScalc program [@marrero2016cosmogenic],
-which applies the <sup>21</sup>Ne/<sup>10</sup>Be production ratio of
-@balco200926al10be21ne to the <sup>10</sup>Be rates.
+which applies the ^21^Ne/^10^Be production ratio of
+@balco200926al10be21ne to the ^10^Be rates.
 
 `tcn_params_table()` returns the whole parameter table, which makes it
 easy to compare the spallation rates of all nuclides across the four
@@ -109,11 +111,11 @@ rates <- xtabs(value ~ nuclide + scaling, data = sp)
 rates[nuclides, c("St", "Lm", "Sf", "Sa")]
 ```
 
-```{r rates, fig.cap = "SLHL spallation production rates in quartz for the four scaling schemes (Borchers et al. 2016; CRONUScalc for 21Ne). Error bars: one standard deviation, when available."}
+```{r rates, fig.cap = "SLHL spallation production rates in quartz for the four scaling schemes (Borchers et al. 2016; CRONUScalc for ^21^Ne). Error bars: one standard deviation, when available."}
 r <- rates[nuclides, c("St", "Lm", "Sf", "Sa")]
 s <- xtabs(sd ~ nuclide + scaling, data = sp, addNA = TRUE)[nuclides, colnames(r)]
-x <- barplot(r, beside = TRUE, col = cols[nuclides], border = NA,
-             ylim = c(0, 40), ylab = "Production rate (at/g/yr)",
+x <- barplot(r, beside = TRUE, col = cols[nuclides], border = "grey30",
+             ylim = c(0, 40), ylab = "Production rate (at/g/a)",
              xlab = "Scaling scheme", legend.text = nuclides,
              args.legend = list(x = "topright", bty = "n", ncol = 4))
 ok <- !is.na(s) & s > 0
@@ -124,18 +126,19 @@ arrows(x[ok], (r - s)[ok], x[ok], (r + s)[ok],
 The rates differ by a few percent between schemes, which is of the same
 order as their uncertainty.
 They are not interchangeable: a rate must be combined with the scaling
-factors of the scheme it was calibrated with, because the calibration
-absorbs the systematic differences between schemes.
+factors of the scheme it was calibrated with.
 
 ## Muons and attenuation lengths
 
 Production decreases with depth below the surface.
-TCNtools keeps a simple representation of this decrease, as a sum of three
-exponential terms, one per pathway:
+We can start with a simple representation of this decrease, as a sum of
+three exponential terms, one per pathway (the production profiles of the
+package, including the muon model of @balco2017production, are presented in
+`vignette("production")`):
 $$
 P(z) = P_\mathrm{sp}\, e^{-z/\Lambda_\mathrm{sp}}
-     + P_\mathrm{\mu,stop}\, e^{-z/\Lambda_\mathrm{\mu,stop}}
-     + P_\mathrm{\mu,fast}\, e^{-z/\Lambda_\mathrm{\mu,fast}}
+     + P_{\mu,\mathrm{stop}}\, e^{-z/\Lambda_{\mu,\mathrm{stop}}}
+     + P_{\mu,\mathrm{fast}}\, e^{-z/\Lambda_{\mu,\mathrm{fast}}}
 $$
 where $z$ is the mass depth (g/cm²), i.e. depth times density.
 The attenuation lengths $\Lambda$ (g/cm²) are in `$attenuation`.
@@ -145,40 +148,74 @@ They do not depend on the nuclide:
 be$attenuation
 ```
 
-The muon rates are those of @braucher2011production for <sup>10</sup>Be
-and <sup>26</sup>Al, of @lupker2015depthdependence for <sup>14</sup>C, and
-of @balco2019cosmogenic for <sup>21</sup>Ne (fast muons only).
-The figure below evaluates the three terms for <sup>10</sup>Be.
-It is only an illustration: the production functions of the package,
-including the more detailed muon model of Balco (2017), are not written
-yet.
+The spallation attenuation length, 160 g/cm², is the value commonly used
+for fast nucleons in rock within the upper metre or so below the surface,
+where measured values range from about 145 to 190 g/cm² and values of
+150 to 170 g/cm² are generally used [@gosse2001terrestrial, their
+Table 3].
+The attenuation length is not a universal constant.
+In the atmosphere, absorption of the primary particles and their
+secondaries depends on their energy, so the attenuation length varies
+with the cutoff rigidity, and hence with geomagnetic latitude
+[@dunai2000scaling]: the spectrum is harder at low latitudes, where the
+cutoff rigidity is higher, and the attenuation length is greater
+[@gosse2001terrestrial].
+Their compilation of measurements in rock and in the atmosphere shows the
+attenuation length increasing towards low latitudes, and no longer
+changing above 60° [@gosse2001terrestrial, their Fig. 6].
+TCNtools uses a single value for all sites; it can be replaced through
+`tcn_params()` (see below).
 
-```{r profile, fig.cap = "SLHL production of 10Be in quartz as a function of mass depth, St scheme, with the exponential approximation of the muon pathways."}
-z <- seq(0, 5000, by = 10)   # g/cm2
-P <- setNames(be$production$value, be$production$pathway)
-L <- setNames(be$attenuation$value, be$attenuation$pathway)
-terms <- sapply(names(P), function(p) P[[p]] * exp(-z / L[[p]]))
-total <- rowSums(terms)
+The muon rates are those of @braucher2011production for ^10^Be
+and ^26^Al, of @lupker2015depthdependence for ^14^C, and
+of @balco2019cosmogenic for ^21^Ne (fast muons only).
+The function below evaluates the three terms for one nuclide, and the
+tabs show the result for each of them.
 
-matplot(terms, z, type = "l", lty = 1, lwd = 2, log = "x",
-        col = c("#1b6ca8", "#e67e22", "#8e44ad"),
-        xlim = c(1e-4, 5), ylim = rev(range(z)),
-        xlab = "Production rate (at/g/yr)", ylab = expression("Mass depth (g/cm"^2*")"))
-lines(total, z, lwd = 2, lty = 2)
-legend("bottomright", c("spallation", "stopped muons", "fast muons", "total"),
-       col = c("#1b6ca8", "#e67e22", "#8e44ad", "black"), lty = c(1, 1, 1, 2),
-       lwd = 2, bty = "n")
+```{r profile-fun}
+plot_slhl_profile <- function(nuclide, scaling = "St") {
+  prm <- tcn_params(nuclide, scaling = scaling)
+  z <- seq(0, 5000, by = 10)   # g/cm2
+  P <- setNames(prm$production$value, prm$production$pathway)
+  L <- setNames(prm$attenuation$value, prm$attenuation$pathway)
+  P <- P[P > 0]                # 21Ne: no production by stopped muons
+  terms <- sapply(names(P), function(p) P[[p]] * exp(-z / L[[p]]))
+  total <- rowSums(terms)
+  pathway_cols <- c(spallation = "#1b6ca8", muon_stop = "#e67e22",
+                    muon_fast = "#8e44ad")
+  labels <- c(spallation = "spallation", muon_stop = "stopped muons",
+              muon_fast = "fast muons")
+  matplot(terms, z, type = "l", lty = 1, lwd = 2, log = "x",
+          col = pathway_cols[names(P)],
+          xlim = c(1e-4, 50), ylim = rev(range(z)),
+          xlab = "Production rate (at/g/a)",
+          ylab = expression("Mass depth (g/cm"^2*")"))
+  lines(total, z, lwd = 2, lty = 2)
+  legend("bottomright", c(labels[names(P)], "total"),
+         col = c(pathway_cols[names(P)], "black"),
+         lty = c(rep(1, length(P)), 2), lwd = 2, bty = "n")
+}
 ```
 
-Spallation dominates in the first few hundred g/cm² (about 2 m of rock),
-below which muons take over.
-This matters for samples that were shielded, eroded quickly or exhumed
+For ^10^Be, spallation dominates in the first few hundred g/cm² (about
+2 m of rock), below which muons take over.
+This matters for samples that were shielded, eroded rapidly or exhumed
 from depth.
+
+### SLHL production profiles {.tabset}
+
+```{r profile, results = "asis", echo = FALSE, fig.cap = paste0("SLHL production of ", c("^10^Be", "^26^Al", "^14^C", "^21^Ne"), " in quartz as a function of mass depth, St scheme, with the exponential approximation of the muon pathways.")}
+for (n in nuclides) {
+  cat("\n\n#### ", n, "\n\n", sep = "")
+  plot_slhl_profile(n)
+  cat("\n\n")
+}
+```
 
 ## Replacing a value
 
 Any value can be replaced through named arguments of `tcn_params()`, for
-instance a local calibration of the <sup>10</sup>Be spallation rate
+instance a local calibration of the ^10^Be spallation rate
 (value and standard deviation):
 
 ```{r}
@@ -207,12 +244,13 @@ returns a named list:
 ```{r}
 p <- tcn_params_list(c("Be10", "Al26"), scaling = "St")
 names(p)
-sapply(p, function(x) x$production$value[1])   # spallation, at/g/yr
+sapply(p, function(x) x$production$value[1])   # spallation, at/g/a
 ```
 
 Its named arguments only accept parameters shared by all nuclides, that
 is, attenuation lengths.
-A nuclide-specific value is set by rebuilding that element of the list:
+A user-defined value for a single nuclide is set by rebuilding that
+element of the list:
 
 ```{r}
 p <- tcn_params_list(c("Be10", "Al26"), scaling = "St",

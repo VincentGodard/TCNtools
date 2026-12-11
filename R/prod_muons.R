@@ -38,13 +38,7 @@
 #' not vary with time. The flux formula is valid down to 2e5 g/cm2.
 #'
 #' The muon flux at depth z is the integral of the stopping rate from z to
-#' 2e5 g/cm2, plus the flux at 2e5 g/cm2. In the MATLAB code of Balco et al.
-#' (2008) and Balco (2017) (`P_mu_total.m`, `P_mu_total_alpha1.m`), the
-#' coefficient of that last term is overwritten by a loop index, so the flux
-#' at 2e5 g/cm2 is practically dropped. TCNtools adds it, as the code
-#' intends (and as v0.1.0 did). The flux is then higher by about 8
-#' muons/cm2/yr at sea level: a relative difference of 1e-5 at the surface,
-#' 4e-4 at 1e4 g/cm2 and 1.5% at 5e4 g/cm2.
+#' 2e5 g/cm2, plus the flux at 2e5 g/cm2.
 #'
 #' Model 1B of Balco (2017), based on the muon fluxes of Sato et al., comes
 #' with the Sf and Sa scaling schemes in v1.1.
@@ -62,7 +56,7 @@
 #'   `"balco2017_1a"`, whose scaling comes from `pressure`.
 #'
 #' @return Data frame with one row per depth and columns `depth` (g/cm2),
-#'   `muon_stop` and `muon_fast` (production rates, at/g/yr).
+#'   `muon_stop` and `muon_fast` (production rates, at/g/a).
 #'
 #' @section Vectorisation:
 #' `depth` is a vector. `params`, `model`, `pressure` and `scaling` describe
@@ -211,8 +205,8 @@ muon_atm_attenuation <- function(z) {
 #' @param bottom_flux Add the flux at 2e5 g/cm2 to the integral (default).
 #'   `FALSE` reproduces the reference MATLAB code, whose constant is
 #'   practically zero (see [prod_muons()]). Used in tests only.
-#' @return Data frame with `phi` (total flux, muons/cm2/yr), `R` (negative
-#'   muon stopping rate, muons/g/yr) and `Ebar` (mean energy, GeV).
+#' @return Data frame with `phi` (total flux, muons/cm2/a), `R` (negative
+#'   muon stopping rate, muons/g/a) and `Ebar` (mean energy, GeV).
 #' @noRd
 muon_model1a_flux <- function(depth, pressure, bottom_flux = TRUE) {
   h <- (1013.25 - pressure) * 1.019716   # atmospheric depth below SL, g/cm2

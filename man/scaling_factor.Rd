@@ -45,7 +45,9 @@ only see its output, not how it was computed.
 \itemize{
 \item \code{"St"}: \code{\link[=scaling_st]{scaling_st()}}, independent of time and longitude.
 \item \code{"Lm"}: \code{\link[=geomag_history]{geomag_history()}} with the record \code{geomag_model}, then
-\code{\link[=cutoff_rigidity]{cutoff_rigidity()}} and \code{\link[=scaling_lm]{scaling_lm()}}.
+\code{\link[=cutoff_rigidity]{cutoff_rigidity()}} with the Elsasser dipole relation
+(\code{model = "elsasser"}, the relation the Lm production rates were
+calibrated with) and \code{\link[=scaling_lm]{scaling_lm()}}.
 \item \code{"Sf"} and \code{"Sa"}: not available before version 1.1.
 }
 The nuclide of \code{params} is not used by the St and Lm schemes. It is
@@ -67,7 +69,7 @@ scaling_factor(45.2, 5.7, p, params = tcn_params("Be10", scaling = "St"))
 scaling_factor(45.2, 5.7, p, params = tcn_params("Be10", scaling = "Lm"),
                geomag_model = "lifton2014")
 
-# Lm spallation factor through the last 50 kyr
+# Lm spallation factor through the last 50 ka
 t <- seq(0, 50000, by = 500)
 s <- scaling_factor(45.2, 5.7, p, time = t,
                     params = tcn_params("Be10", scaling = "Lm"),

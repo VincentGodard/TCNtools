@@ -29,14 +29,11 @@
 #' \insertCite{marrero2016cosmogenic}{TCNtools}, which applies the
 #' \nuclide{21}{Ne}/\nuclide{10}{Be} production ratio of \insertCite{balco200926al10be21ne;textual}{TCNtools}
 #' to the Borchers et al. (2016) \nuclide{10}{Be} rates. Independent estimates agree
-#' within a few percent (e.g. 17.0 +/- 1.1 at/g/yr for St, 2 sigma, from the
-#' SPICE calibration). The \nuclide{21}{Ne} fast-muon rate (0.203 at/g/yr at sea level,
+#' within a few percent (e.g. 17.0 +/- 1.1 at/g/a for St, 2 sigma, from the
+#' SPICE calibration). The \nuclide{21}{Ne} fast-muon rate (0.203 at/g/a at sea level,
 #' no stopped-muon production) is that of
 #' \insertCite{balco2019cosmogenic;textual}{TCNtools}, needed for long
 #' exposure or exhumation histories where production at depth matters.
-#' CRONUScalc models no \nuclide{21}{Ne} muons, so its spallation rate already includes
-#' them: adding the muon term overestimates surface production by about
-#' 1.2%, well within the uncertainty of the rate.
 #'
 #' If a value is missing (`NA`), the function warns. Values can be
 #' supplied or replaced through `...`.
@@ -60,12 +57,12 @@
 #'
 #' @return An object of class `tcn_params`, a list with elements
 #' \describe{
-#'   \item{`nuclide`}{list with `name`, `half_life` (yr) and `lambda`
-#'     (decay constant, 1/yr), the last two as `c(value, sd)`. `lambda` is
+#'   \item{`nuclide`}{list with `name`, `half_life` (a) and `lambda`
+#'     (decay constant, 1/a), the last two as `c(value, sd)`. `lambda` is
 #'     0 for a stable nuclide.}
 #'   \item{`target`}{target mineral.}
 #'   \item{`scaling`}{scaling scheme.}
-#'   \item{`production`}{data frame of SLHL production rates (at/g/yr), one
+#'   \item{`production`}{data frame of SLHL production rates (at/g/a), one
 #'     row per pathway (`spallation`, `muon_stop`, `muon_fast`).}
 #'   \item{`attenuation`}{data frame of attenuation lengths (g/cm2), one row
 #'     per pathway.}
@@ -255,22 +252,20 @@ print.tcn_params <- function(x, ...) {
     value = formatC(s$value, digits = 4, format = "g"),
     sd = ifelse(is.na(s$sd), "", formatC(s$sd, digits = 3, format = "g")),
     unit = s$unit,
-    reference = short_reference(s$reference)
+    reference = format_reference(s$reference)
   )
   print(out, row.names = FALSE, right = FALSE)
-  cat(sprintf("decay constant: %s 1/yr\n",
+  cat(sprintf("decay constant: %s 1/a\n",
               formatC(x$nuclide$lambda[["value"]], digits = 4, format = "g")))
   invisible(x)
 }
 
-# "chmeleff2010determination;korschinek2010new" -> "chmeleff2010, korschinek2010"
-short_reference <- function(reference) {
-  vapply(strsplit(reference, ";"), function(keys) {
-    if (all(is.na(keys))) {
-      return("")
-    }
-    paste(sub("^([a-z]+[0-9]{4}).*$", "\\1", keys), collapse = ", ")
-  }, character(1))
+# Full citation keys (those of inst/REFERENCES.bib, i.e. the Better BibTeX
+# keys of the Zotero library), ";" -> ", ", NA -> "".
+# "chmeleff2010determination;korschinek2010new" ->
+# "chmeleff2010determination, korschinek2010new"
+format_reference <- function(reference) {
+  ifelse(is.na(reference), "", gsub(";", ", ", reference, fixed = TRUE))
 }
 
 #' @export

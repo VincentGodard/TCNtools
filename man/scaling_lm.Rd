@@ -49,10 +49,6 @@ latitude, hence time-independent. Neither Stone (2000) nor CRONUScalc
 define a rigidity-based muon factor for this scheme. This choice only
 serves the exponential approximation of muon production (see
 \code{\link[=tcn_params]{tcn_params()}}).
-
-Unlike v0.1.0 of the package, the extension above 14.9 GV no longer mixes
-natural and decimal logarithms (which flattened it), stops at 21 GV as in
-CRONUScalc, and the function is vectorised in pressure.
 }
 \section{Vectorisation}{
 
@@ -68,11 +64,10 @@ rc <- seq(0, 21, by = 0.5)
 plot(rc, scaling_lm(1013.25, rc, latitude = 0)$spallation, type = "l",
      xlab = "Cutoff rigidity (GV)", ylab = "Spallation scaling factor")
 
-# One site through the last 20 kyr
-h <- geomag_history(seq(0, 20000, by = 1000), model = "lifton2014",
-                    scaling = "Lm")
+# One site through the last 20 ka
+h <- geomag_history(seq(0, 20000, by = 1000), model = "lifton2014")
 rc <- cutoff_rigidity(45.2, 5.7, h$moment_ratio, h$pole_latitude,
-                      h$pole_longitude, scaling = "Lm")
+                      h$pole_longitude, model = "elsasser")
 scaling_lm(850, rc, latitude = 45.2)
 }
 \references{

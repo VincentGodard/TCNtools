@@ -4,7 +4,7 @@
 # Nuclide parameters --------------------------------------------------------
 # One row per parameter. Sources are given per row (`reference`, Rdpack keys
 # from inst/REFERENCES.bib); `checked` is TRUE when the value was checked
-# against the cited source during the v1 rewrite.
+# against the cited source.
 nuclide_parameters <- utils::read.csv(
   "data-raw/nuclide_parameters.csv",
   na.strings = "",

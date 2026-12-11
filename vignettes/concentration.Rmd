@@ -1,0 +1,248 @@
+---
+title: "Concentration below an eroding surface"
+output: rmarkdown::html_vignette
+bibliography: ../inst/REFERENCES.bib
+link-citations: true
+vignette: >
+  %\VignetteIndexEntry{Concentration below an eroding surface}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>",
+                      fig.width = 6.5, fig.height = 4.5, dpi = 96)
+library(TCNtools)
+```
+
+The concentration of a cosmogenic nuclide in a rock sample records how long the sample has spent near the surface, and therefore how fast the surface has been eroding.
+This vignette describes the concentration models of TCNtools:
+
+- `conc_steady_state()`: concentration under a constant denudation rate maintained long enough,
+- `conc_eulerian()`: concentration at fixed depths below the surface through a denudation history,
+- `conc_lagrangian()` and `particle_path()`: the same history seen from a rock particle travelling towards the surface,
+- `conc_decay()`: decay without production, during burial.
+
+The first three take a production profile from `prod_profile()` (see the vignette "Production at depth") and compute concentrations in closed form, with no time step to choose and no numerical integration, whatever the muon model.
+`conc_decay()` needs no production profile: it takes a concentration and the parameters of the nuclide (`tcn_params()`), which give its decay constant.
+
+## Site and units
+
+We use the site of the vignette "Production at depth": 2000 m, 45°N, 6°E, ^10^Be in quartz, St scaling scheme, and model 1A of @balco2017production for muons.
+
+```{r site}
+be <- tcn_params("Be10", scaling = "St")
+p <- atm_pressure(2000, latitude = 45, longitude = 6, model = "era40")
+s <- scaling_factor(45, 6, p, params = be)
+prof <- prod_profile(be, s, muon_model = "balco2017_1a", pressure = p)
+```
+
+Depths are mass depths (g/cm²) and denudation rates are mass fluxes (g/cm²/a): a rate in cm/a is multiplied by the density.
+Denudation rates are often given in m/Ma (mm/ka), and 1 m/Ma is 10^-4^ cm/a.
+`denudation_rate()` does the conversion, here with a density of 2.65 g/cm³, and is used throughout this vignette:
+
+```{r units}
+rho <- 2.65
+denudation_rate(c(1, 10, 100), density = rho)
+denudation_rate(0.0053, density = rho, from = "g/cm2/a", to = "m/Ma")
+```
+
+## Steady state
+
+If a surface has been eroding at a constant rate $\varepsilon$ for long enough, a rock particle now at depth $z$ was at depth $z + \varepsilon t$ a time $t$ ago, and its concentration is [@lal1991cosmic]
+$$
+C(z) = \int_0^\infty P(z + \varepsilon t) \, e^{-\lambda t} \, dt .
+$$
+For an exponential production term $P_0 e^{-z/\Lambda}$ this gives the classical $P_0 e^{-z/\Lambda} / (\lambda + \varepsilon / \Lambda)$.
+`conc_steady_state()` computes the integral exactly for every production profile, including the tabulated model 1A muons.
+
+```{r steady}
+conc_steady_state(0, denudation_rate(c(1, 10, 100), density = rho), prof)
+```
+
+Each production pathway is reported separately.
+The faster the denudation, the smaller the concentration, and the larger the share of muons, which act at greater depths and are therefore felt longer by a particle on its way up:
+
+The function below computes the steady-state surface concentration at our site against the denudation rate, for one nuclide, and the tabs show the result for each nuclide.
+
+```{r steady-fun}
+rates <- 10^seq(-1, 3, length.out = 100)  # m/Ma
+plot_steady <- function(nuclide) {
+  prm <- tcn_params(nuclide, scaling = "St")
+  sn <- scaling_factor(45, 6, p, params = prm)
+  pn <- prod_profile(prm, sn, muon_model = "balco2017_1a", pressure = p)
+  ss <- conc_steady_state(0, denudation_rate(rates, density = rho), pn)
+  muons <- ss$muon_stop + ss$muon_fast
+  op <- par(mar = c(5, 4, 1, 4) + 0.1)
+  on.exit(par(op))
+  plot(rates, ss$concentration, type = "l", log = "xy", lwd = 2,
+       ylim = range(muons, ss$concentration),
+       xlab = "Denudation rate (m/Ma)", ylab = "Concentration (at/g)")
+  lines(rates, muons, lwd = 2, col = "#d95f02")
+  par(new = TRUE)
+  share <- muons / ss$concentration
+  plot(rates, share, type = "l", log = "x", lwd = 2, lty = 2, col = "grey40",
+       ylim = c(0, 1.05 * max(share)), axes = FALSE, xlab = "", ylab = "")
+  axis(4)
+  mtext("Share of muons", side = 4, line = 2.5)
+  legend("bottom", c("total", "muons", "share of muons"),
+         col = c("black", "#d95f02", "grey40"), lwd = 2, lty = c(1, 1, 2),
+         bty = "n")
+}
+```
+
+### Steady-state concentration against denudation rate {.tabset}
+
+```{r steady-curve, results = "asis", echo = FALSE, fig.cap = paste0("Steady-state surface concentration of ", c("^10^Be", "^26^Al", "^14^C", "^21^Ne"), " against denudation rate, total and muon contribution (left axis), and share of muons in the total (dashed, right axis).")}
+for (n in c("Be10", "Al26", "C14", "Ne21")) {
+  cat("\n\n#### ", n, "\n\n", sep = "")
+  plot_steady(n)
+  cat("\n\n")
+}
+```
+
+### Saturation
+
+At low rates the concentration tends to the saturation value $P(0)/\lambda$, reached when production balances decay.
+For a stable nuclide such as ^21^Ne there is no saturation: without denudation the steady-state concentration is infinite, and `conc_steady_state()` returns `Inf` with a warning.
+
+## Denudation histories
+
+### Describing a history
+
+A denudation history is a data frame of intervals of constant rate, oldest first, with their `duration` (a) and `denudation` (g/cm²/a).
+Time is model time: 0 at the start of the history, and the end of the history is the time of sampling.
+Here the surface has been eroding at 20 m/Ma for a long time, then the rate increases to 100 m/Ma for 100 ka, then drops to 5 m/Ma for 200 ka:
+
+```{r history}
+history <- data.frame(duration = c(1e5, 1e5, 2e5),
+                      denudation = denudation_rate(c(20, 100, 5), density = rho))
+history
+```
+
+The first interval is the reference state: by default (`initial = "steady_state"`) the concentrations at time 0 are those of the steady state at its rate, as if it had lasted forever.
+
+### Eulerian reference frame: at fixed depths below the surface
+
+`conc_eulerian()` gives the concentration at fixed depths below the surface, what a sample collected there would contain at each time.
+The `time` argument only selects the model times at which the result is reported: they must lie between 0 and the total duration of the history (400 ka here), otherwise the function stops with an error, and they do not change the history itself.
+Without `time`, the result is given at the bounds of the intervals.
+
+```{r eulerian, fig.cap = "Concentration of ^10^Be at the surface and at 2 m depth through the denudation history (rate in m/Ma above the curves)."}
+times <- seq(0, 4e5, by = 4e3)
+eul <- conc_eulerian(history, prof, depth = c(0, 2 * 100 * rho), time = times)
+surf <- eul[eul$depth == 0, ]
+deep <- eul[eul$depth > 0, ]
+plot(surf$time / 1e3, surf$concentration, type = "l", lwd = 2,
+     ylim = c(0, max(surf$concentration)), xlab = "Model time (ka)",
+     ylab = "Concentration (at/g)")
+lines(deep$time / 1e3, deep$concentration, lwd = 2, col = "#7570b3")
+abline(v = c(100, 200), lty = 3)
+mtext(c("20", "100", "5"), side = 3, line = 0.2, at = c(50, 150, 300))
+legend("topleft", c("surface", "2 m"), col = c("black", "#7570b3"), lwd = 2,
+       bty = "n")
+```
+
+After each change of rate, the concentration moves towards the steady state of the new rate.
+The response is faster when denudation is fast: the time needed to erode a few spallation attenuation lengths of rock, about $\Lambda / \varepsilon$ with $\Lambda$ = 160 g/cm², sets the memory of the surface.
+At 100 m/Ma, 160 g/cm² are removed in 6 ka, and the concentration is close to its new steady state at the end of the interval.
+At 5 m/Ma the memory is 20 times longer, and after 200 ka the surface has not yet reached its steady state:
+
+```{r eulerian-check}
+c(end_of_history = surf$concentration[nrow(surf)],
+  steady_state_5 = conc_steady_state(0, denudation_rate(5, density = rho), prof)$concentration)
+```
+
+A surface sample collected at the end of this history, interpreted as steady state, would give a denudation rate of about 6 m/Ma: close to the last rate, but biased by the memory of the faster episode.
+
+### Exposure
+
+With a single interval and no initial concentration (`initial = 0`), `conc_eulerian()` gives the build-up of concentration on a newly exposed surface, used for exposure dating:
+
+```{r exposure, fig.cap = "Build-up of ^10^Be at the surface of a newly exposed rock, without denudation and at 5 m/Ma."}
+t <- seq(0, 3e6, by = 2e4)
+ex0 <- conc_eulerian(data.frame(duration = 3e6, denudation = 0), prof,
+                     initial = 0, time = t)
+ex5 <- conc_eulerian(data.frame(duration = 3e6, denudation = denudation_rate(5, density = rho)), prof,
+                     initial = 0, time = t)
+saturation <- predict(prof, depth = 0)$total / prof$lambda
+plot(t / 1e6, ex0$concentration, type = "l", lwd = 2,
+     ylim = c(0, saturation), xlab = "Exposure time (Ma)", ylab = "Concentration (at/g)")
+lines(t / 1e6, ex5$concentration, lwd = 2, col = "#1b9e77")
+abline(h = saturation, lty = 3)
+legend("right", c("no denudation", "5 m/Ma", "saturation"),
+       col = c("black", "#1b9e77", "black"), lwd = c(2, 2, 1),
+       lty = c(1, 1, 3), bty = "n")
+```
+
+Without denudation, the concentration follows $P(0)(1 - e^{-\lambda t})/\lambda$ and approaches saturation after a few half-lives.
+With denudation it levels off earlier, at the steady state of the rate.
+
+A numeric `initial` is an inherited concentration, uniform with depth, that decays and is reported in its own column, `inherited`.
+
+### Lagrangian reference frame: along the path of a particle
+
+The same history can be followed from the point of view of the rock particle that ends at the surface at the time of sampling.
+`particle_path()` gives its depth:
+
+```{r path}
+particle_path(history)
+```
+
+and `conc_lagrangian()` its concentration, as it receives the production of its current depth and its nuclides decay:
+
+```{r lagrangian}
+lag <- conc_lagrangian(history, prof, time = seq(0, 4e5, by = 1e5))
+lag
+```
+
+The two frames describe the same physics: the concentration of the particle at the end of its path is that of the surface at the end of the history.
+
+```{r frames}
+c(lagrangian = lag$concentration[nrow(lag)],
+  eulerian = surf$concentration[nrow(surf)])
+```
+
+The Lagrangian frame is convenient to follow one sample, for instance a clast through a landscape, or a sample collected at depth (`depth` argument).
+The Eulerian frame gives whole profiles at once.
+
+## Scaling that varies with time
+
+With the Lm scheme, scaling factors follow the geomagnetic field through time.
+Two time axes need to be considered, and they run in opposite directions:
+
+| | Model time $t$ | Scaling time |
+|---|---|---|
+| Used by | `history`, the `time` argument and output of `conc_eulerian()`, `conc_lagrangian()`, `particle_path()` | `scaling_factor()`, `geomag_history()`, the `time` column of `profile$scaling` |
+| Origin (0) | start of the history | sampling, taken as the year 2010 |
+| Direction | forward, towards the present | backward, into the past (years before 2010) |
+| End of the history | $t = T$, the total duration | 0 |
+
+A model time $t$ is therefore $T - t$ years before 2010.
+Concentration models convert from one axis to the other internally: the user gives the history in model time and the scaling factors in years before 2010.
+Before the oldest time of the scaling table, the factors of its last row apply.
+
+```{r lm}
+lm <- tcn_params("Be10", scaling = "Lm")
+s_lm <- scaling_factor(45, 6, p, time = seq(0, 2e6, by = 1e3), params = lm,
+                       geomag_model = "lifton2014")
+prof_lm <- prod_profile(lm, s_lm, muon_model = "balco2017_1a", pressure = p)
+conc_steady_state(0, denudation_rate(c(1, 10, 100), density = rho), prof_lm)$concentration
+conc_eulerian(history, prof_lm, time = 4e5)$concentration
+```
+
+Because of this time reference, cutting a history at time $t$ does not give the concentration at time $t$ of the full history: the cut history ends at sampling, so its scaling factors are shifted by $T - t$.
+To get the concentration in the course of a history, use the `time` argument of `conc_eulerian()` or `conc_lagrangian()`.
+
+## Burial
+
+A sample buried deep enough to be shielded from cosmic rays receives no production, and its nuclides only decay.
+`conc_decay()` gives the concentration after a period of burial, here for a surface sample at the end of our history:
+
+```{r burial}
+conc_decay(surf$concentration[nrow(surf)], c(0, 5e5, 1e6, 2e6), be)
+```
+
+Because ^26^Al decays faster than ^10^Be, the ratio of their concentrations decreases during burial: comparing two nuclides with different half-lives is the basis of burial dating.
+
+## References

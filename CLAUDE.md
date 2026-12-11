@@ -53,8 +53,12 @@ issues, this file): English.
 - Explicit exports via roxygen (`@export`); internal functions are marked
   `@noRd` or `@keywords internal`.
 - Units fixed and restated in every `@param`: mass depth in g/cm², time in
-  years, concentrations in at/g, denudation rate in g/cm²/yr (state it if
-  cm/yr is accepted).
+  years written `a` (`ka`, `Ma`; never `yr`, decided 2026-12-11),
+  concentrations in at/g, denudation rate in g/cm²/a (unit strings
+  `"g/cm2/a"`, `"cm/a"`, `"mm/a"`, `"m/Ma"`, `"mm/ka"`).
+- User documentation (vignettes, Rd) never refers to the rewrite, the
+  layers, the internal structure or the tests. Physical concepts use the
+  accepted vocabulary, checked in at least two sources.
 - Naming: snake_case, prefixed families (`prod_*`, `scaling_*`, `conc_*`,
   `solve_*`, `tnp_*`), full argument names, same name for the same quantity
   everywhere.
@@ -158,7 +162,12 @@ tests.
   pole_latitude = 90, pole_longitude = 0, scaling)`: Dunai (2001) eq. 1,
   geomagnetic latitude from internal `angdist`. `scaling` without default
   in both: `"Lm"` only, `"St"` rejected, `"Sf"`/`"Sa"` give the v1.1
-  message. Tests compare with `get_tdsf.m` `Rc_Lm` run under Octave
+  message. **Revised 2026-12-11 (review of 2026-12-09):** `scaling` dropped
+  from both; `geomag_history(time, model)`, `cutoff_rigidity(..., model)`
+  with `model` `"elsasser"` (Elsasser et al. 1956 via Dunai 2001 eq. 1) or
+  `"lifton"` (Lifton et al. 2014 eq. 2, negative values clamped to 0 as in
+  CRONUScalc `get_tdsf.m`), no default; `scaling_factor()` Lm always uses
+  `"elsasser"`. Tests compare with `get_tdsf.m` `Rc_Lm` run under Octave
   (fixture and script in `tests/testthat/fixtures/`). CREp records (GMDB),
   `vdm2rc` and `get_vdm`: issue #4 (v1.x); `rc_ndp` goes to 4b.
 - **Layer 4a** (2026-12-01): follows CRONUScalc `stone2000.m` (St, used
@@ -258,6 +267,34 @@ tests.
   numerical `solv_conc_eul` and `solv_conc_lag`), so the analytical `conc_*`
   functions are new code. They take a production profile from layer 5 (see
   "Layer 1 design"), not hard-coded spallation and muon terms.
+  Decisions (2026-12-04, branch `layer-06-forward`; design in the Obsidian
+  note `1-projects/declic/tcntools/layer6_solvers_report.md`):
+  - **Time:** `history` uses forward model time (durations of intervals of
+    constant denudation), not ages before present. The conversion to the
+    years before 2010 of `scaling_factor()` / `profile$scaling` is done
+    once, internally, and tested.
+  - **Return shape:** long data frame (`time, z, C`, extensible with
+    columns such as nuclide or scenario), for every `conc_*` function, not
+    a depth × time matrix.
+  - **No `conc_transient`:** merged into `conc_eulerian` (a transient is a
+    one-interval history). Exported solvers: `conc_steady_state`,
+    `conc_eulerian`, `conc_lagrangian`.
+  - **Tabulated profiles (default 1A muons):** exact closed forms on the
+    piecewise exponential segments. `conc_eulerian` keeps the amplitude
+    recursion for purely exponential profiles and computes each (z, t)
+    through the Lagrangian closed form on the particle path otherwise.
+    Never substitute the exponential fit (up to 4% error on stopped
+    muons). Frame consistency test (Eulerian vs Lagrangian, 1e-10) holds
+    for both profile types.
+  - **Ne21 with zero denudation at steady state:** `conc_steady_state`
+    returns `Inf` with a warning (no saturation without decay), not an
+    error.
+  - **Time-dependent scaling in `conc_eulerian`** (Lm, later Sf/Sa): yes.
+    `profile$scaling` drives both solvers: the intervals of `history` are
+    split at the scaling breakpoints, each step stays exact. Convention:
+    the end of `history` is the sampling time, i.e. t = 0 in years before
+    2010. Scaling constant beyond the last row (as `geomag_history()`
+    beyond 10 Ma).
 - **Example data:** the v0.1.0 exported dataset `tcn_depth_profiles` (from
   `dev/data/data_external/profiles.ods`) can serve as example data for
   layer 7, even with `depth_profile_mc` deferred.
@@ -396,7 +433,7 @@ git push -u origin layer-NN-<name>   # then PR into v1
 - [x] Layer 2: atmosphere / geometry
 - [x] Layer 3: geomagnetism
 - [x] Layer 4a: scaling St, Lm
-- [ ] Layer 5: production at depth
+- [x] Layer 5: production at depth
 - [ ] Layer 6: forward models
 - [ ] Layer 7: inversion
 - [ ] Layer 8: two nuclides

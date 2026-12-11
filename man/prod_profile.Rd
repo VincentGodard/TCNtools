@@ -50,17 +50,17 @@ which \code{representation = "fit"} warns. Default 0.01.}
 An object of class \code{tcn_production}, a list with elements
 \describe{
 \item{\code{nuclide}}{nuclide name.}
-\item{\code{lambda}}{decay constant (1/yr), 0 for a stable nuclide.}
+\item{\code{lambda}}{decay constant (1/a), 0 for a stable nuclide.}
 \item{\code{scaling_scheme}}{scaling scheme of \code{params}.}
 \item{\code{muon_model}, \code{representation}}{as requested (\code{representation}
 is \code{"exponential"} for the exponential muon model).}
 \item{\code{pressure}}{site pressure (hPa), \code{NA} if not used.}
 \item{\code{terms}}{data frame of exponential terms: \code{pathway},
-\code{amplitude} (at/g/yr, before scaling), \code{length} (attenuation length,
+\code{amplitude} (at/g/a, before scaling), \code{length} (attenuation length,
 g/cm2) and \code{scaled_by} (\code{"spallation"}, \code{"muons"} or \code{"none"}, the
 scaling factor applied).}
 \item{\code{table}}{for \code{representation = "tabulated"}, data frame of
-\code{depth}, \code{muon_stop} and \code{muon_fast} (at/g/yr) at the nodes,
+\code{depth}, \code{muon_stop} and \code{muon_fast} (at/g/a) at the nodes,
 otherwise \code{NULL}.}
 \item{\code{scaling}}{data frame of \code{time}, \code{spallation} and \code{muons}.}
 \item{\code{fit}}{for \code{representation = "fit"}, data frame of the fit

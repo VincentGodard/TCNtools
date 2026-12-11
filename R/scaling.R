@@ -100,10 +100,6 @@ scaling_st <- function(latitude, pressure) {
 #' serves the exponential approximation of muon production (see
 #' [tcn_params()]).
 #'
-#' Unlike v0.1.0 of the package, the extension above 14.9 GV no longer mixes
-#' natural and decimal logarithms (which flattened it), stops at 21 GV as in
-#' CRONUScalc, and the function is vectorised in pressure.
-#'
 #' @param pressure Numeric vector. Atmospheric pressure at the site (hPa,
 #'   strictly positive).
 #' @param rigidity Numeric vector. Geomagnetic cutoff rigidity (GV, 0 to
@@ -135,11 +131,10 @@ scaling_st <- function(latitude, pressure) {
 #' plot(rc, scaling_lm(1013.25, rc, latitude = 0)$spallation, type = "l",
 #'      xlab = "Cutoff rigidity (GV)", ylab = "Spallation scaling factor")
 #'
-#' # One site through the last 20 kyr
-#' h <- geomag_history(seq(0, 20000, by = 1000), model = "lifton2014",
-#'                     scaling = "Lm")
+#' # One site through the last 20 ka
+#' h <- geomag_history(seq(0, 20000, by = 1000), model = "lifton2014")
 #' rc <- cutoff_rigidity(45.2, 5.7, h$moment_ratio, h$pole_latitude,
-#'                       h$pole_longitude, scaling = "Lm")
+#'                       h$pole_longitude, model = "elsasser")
 #' scaling_lm(850, rc, latitude = 45.2)
 #' @export
 scaling_lm <- function(pressure, rigidity, latitude) {
@@ -189,7 +184,9 @@ scaling_lm <- function(pressure, rigidity, latitude) {
 #' \itemize{
 #'   \item `"St"`: [scaling_st()], independent of time and longitude.
 #'   \item `"Lm"`: [geomag_history()] with the record `geomag_model`, then
-#'     [cutoff_rigidity()] and [scaling_lm()].
+#'     [cutoff_rigidity()] with the Elsasser dipole relation
+#'     (`model = "elsasser"`, the relation the Lm production rates were
+#'     calibrated with) and [scaling_lm()].
 #'   \item `"Sf"` and `"Sa"`: not available before version 1.1.
 #' }
 #' The nuclide of `params` is not used by the St and Lm schemes. It is
@@ -236,7 +233,7 @@ scaling_lm <- function(pressure, rigidity, latitude) {
 #' scaling_factor(45.2, 5.7, p, params = tcn_params("Be10", scaling = "Lm"),
 #'                geomag_model = "lifton2014")
 #'
-#' # Lm spallation factor through the last 50 kyr
+#' # Lm spallation factor through the last 50 ka
 #' t <- seq(0, 50000, by = 500)
 #' s <- scaling_factor(45.2, 5.7, p, time = t,
 #'                     params = tcn_params("Be10", scaling = "Lm"),
@@ -279,10 +276,11 @@ scaling_factor <- function(latitude, longitude, pressure, time = 0,
     rigidity <- rep(NA_real_, n)
     s <- scaling_st(latitude, pressure)
   } else {
-    h <- geomag_history(time, model = geomag_model, scaling = "Lm")
+    h <- geomag_history(time, model = geomag_model)
+    # The Lm scheme, as calibrated, uses the Elsasser dipole relation.
     rigidity <- cutoff_rigidity(latitude, longitude, h$moment_ratio,
                                 h$pole_latitude, h$pole_longitude,
-                                scaling = "Lm")
+                                model = "elsasser")
     s <- scaling_lm(pressure, rigidity, latitude)
   }
   data.frame(time = time, rigidity = rigidity,
