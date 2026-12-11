@@ -26,8 +26,8 @@
 #'   `muon_fast`), `element` (target element), `scaling`, `value`, `sd` (one standard
 #'   deviation, `NA` when none is available), `unit`, `reference` (keys of
 #'   `inst/REFERENCES.bib`, separated by `;`), `checked` (value checked
-#'   against its source during the v1 rewrite) and `note`. Units: half-lives
-#'   in yr, production rates in at/g/yr (sea level, high latitude),
+#'   against its source) and `note`. Units: half-lives
+#'   in a, production rates in at/g/a (sea level, high latitude),
 #'   attenuation lengths in g/cm2, `sigma0` in microbarn, `target_atoms` in
 #'   atoms/g.
 #'

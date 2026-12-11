@@ -8,7 +8,7 @@
 #'
 #' **Denudation history.** `history` is a data frame with one row per
 #' interval of constant denudation, in chronological order (oldest first),
-#' and columns `duration` (yr) and `denudation` (g/cm2/yr). Time is model
+#' and columns `duration` (a) and `denudation` (g/cm2/a). Time is model
 #' time: 0 at the start of the history, increasing up to the total
 #' duration, which is the sampling time. When the production profile has
 #' time-dependent scaling factors, the end of the history is time 0 of
@@ -21,15 +21,15 @@
 #' which is piecewise linear in time.
 #'
 #' @param history Data frame of the denudation history: columns `duration`
-#'   (yr, > 0) and `denudation` (g/cm2/yr, 0 or more), oldest interval
+#'   (a, > 0) and `denudation` (g/cm2/a, 0 or more), oldest interval
 #'   first.
 #' @param depth Numeric scalar. Mass depth of the particle at the end of
 #'   the history (g/cm2), 0 (default) for a surface sample.
-#' @param time Numeric vector. Model times (yr, between 0 and the total
+#' @param time Numeric vector. Model times (a, between 0 and the total
 #'   duration) at which the depth is returned. `NULL` (default) for the
 #'   bounds of the intervals.
 #'
-#' @return Data frame with columns `time` (model time, yr) and `depth`
+#' @return Data frame with columns `time` (model time, a) and `depth`
 #'   (g/cm2).
 #'
 #' @section Vectorisation:
@@ -38,7 +38,7 @@
 #' @seealso [conc_lagrangian()], [conc_eulerian()].
 #'
 #' @examples
-#' # 1 Myr at 20 m/Ma then 100 kyr at 100 m/Ma (density 2.65 g/cm3)
+#' # 1 Ma at 20 m/Ma then 100 ka at 100 m/Ma (density 2.65 g/cm3)
 #' history <- data.frame(duration = c(1e6, 1e5),
 #'                       denudation = c(20, 100) * 1e-4 * 2.65)
 #' particle_path(history)
@@ -59,16 +59,16 @@ check_history <- function(history) {
   if (!is.data.frame(history) ||
       !all(c("duration", "denudation") %in% names(history)) ||
       nrow(history) == 0L) {
-    stop("`history` must be a data frame with columns `duration` (yr) and ",
-         "`denudation` (g/cm2/yr), one row per interval.", call. = FALSE)
+    stop("`history` must be a data frame with columns `duration` (a) and ",
+         "`denudation` (g/cm2/a), one row per interval.", call. = FALSE)
   }
   check_finite_numeric(history$duration, "history$duration")
   check_finite_numeric(history$denudation, "history$denudation")
   if (any(history$duration <= 0)) {
-    stop("`history$duration` must be > 0 (yr).", call. = FALSE)
+    stop("`history$duration` must be > 0 (a).", call. = FALSE)
   }
   if (any(history$denudation < 0)) {
-    stop("`history$denudation` must be >= 0 (g/cm2/yr).", call. = FALSE)
+    stop("`history$denudation` must be >= 0 (g/cm2/a).", call. = FALSE)
   }
   data.frame(duration = history$duration, denudation = history$denudation)
 }
@@ -113,7 +113,7 @@ output_times <- function(history, time) {
   total <- bounds[length(bounds)]
   if (any(time < 0 | time > total)) {
     stop("`time` must be between 0 and the total duration of `history` (",
-         format(total), " yr).", call. = FALSE)
+         format(total), " a).", call. = FALSE)
   }
   sort(unique(time))
 }

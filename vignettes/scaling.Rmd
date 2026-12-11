@@ -17,10 +17,11 @@ library(TCNtools)
 
 Reference production rates are given at sea level and high latitude (SLHL).
 A scaling factor brings them to a given site: it is the ratio of the production rate at the site to the SLHL rate.
-It depends on the mass of air above the site, measured by the atmospheric pressure (see `vignette("atmosphere")`), and on the shielding by the geomagnetic field, which deflects the low-energy primary cosmic rays away from low latitudes.
+It depends on the mass of air above the site, measured by the atmospheric pressure (see `vignette("atmosphere")`), and on the geomagnetic field, which modulates the flux of primary cosmic rays reaching the atmosphere.
+The field deflects the primary particles of low rigidity, more strongly at low geomagnetic latitudes and when its intensity is higher.
 
 TCNtools follows the scaling schemes of @borchers2016geological.
-Two of them are available in this version:
+Two of them are available:
 
 - `"St"`: the polynomials of @lal1991cosmic as recast in terms of pressure by @stone2000air, a function of latitude and pressure only, constant in time;
 - `"Lm"`: the same scheme, with the latitude effect computed from the cutoff rigidity of the site for a geomagnetic field that varies through time.
@@ -35,12 +36,13 @@ It returns a spallation factor and a muon factor, the latter being used by the e
 
 ```{r st}
 p <- atm_pressure(c(0, 1000, 2000, 3000), latitude = 45, longitude = 6,
-                  model = "stone2000")
+                  model = "era40")
 cbind(pressure = p, scaling_st(45, p))
 ```
 
 The spallation factor increases about exponentially with elevation, and more steeply than the muon factor, because muons are less attenuated in the atmosphere.
-It also increases with latitude, up to 60° where the geomagnetic shielding vanishes:
+It also increases with latitude, up to 60°, beyond which the geomagnetic shielding decreases sharply and the factor no longer changes.
+The figure below uses the standard atmosphere (`model = "stone2000"`), the same pressure at a given elevation everywhere, so that only the latitude effect appears; for an actual site, use `model = "era40"` (see `vignette("atmosphere")`).
 
 ```{r st-latitude, fig.cap = "Spallation scaling factor of the St scheme against elevation, for several latitudes (standard atmosphere)."}
 z <- seq(0, 5000, by = 50)
@@ -58,28 +60,48 @@ legend("topleft", paste0(lat, "°"), col = cols, lwd = 2, bty = "n",
 
 ## The Lm scheme
 
-In the Lm scheme the latitude effect is expressed through the cutoff rigidity $R_c$ (GV), the minimum rigidity (momentum per unit charge) a primary particle needs to reach the atmosphere at the site.
-Three functions compute it, each doing one step.
+In the Lm scheme the latitude effect is expressed through the effective vertical cutoff rigidity $R_c$ (GV).
+The cutoff rigidity is the minimum rigidity (momentum per unit charge) that a primary cosmic-ray particle must have to reach the atmosphere at a given location; the effective vertical cutoff rigidity applies to vertically incident particles and accounts for the penumbral region, where allowed and forbidden trajectories alternate [@lifton2014scaling].
+It is highest at the geomagnetic equator (about 15 GV for the present field) and decreases towards the geomagnetic poles.
+Three functions compute the scaling factors, each doing one step.
 
 `geomag_history()` gives the dipole moment, relative to its 2010 value $M_0$, and the position of the geomagnetic pole through time.
 Times are in years before 2010:
 
-```{r geomag, fig.cap = "Dipole moment relative to 2010 over the last 200 kyr (record of Lifton et al. 2014)."}
+```{r geomag, fig.cap = "Dipole moment relative to 2010 over the last 200 ka (record of Lifton et al. 2014)."}
 t <- seq(0, 2e5, by = 500)
-h <- geomag_history(t, model = "lifton2014", scaling = "Lm")
+h <- geomag_history(t, model = "lifton2014")
 plot(t / 1e3, h$moment_ratio, type = "l", lwd = 2,
-     xlab = "Time before 2010 (kyr)", ylab = expression(M / M[0]))
+     xlab = "Time before 2010 (ka)", ylab = expression(M / M[0]))
 ```
 
-`cutoff_rigidity()` turns the moment and the pole position into the cutoff rigidity of the site [@dunai2001influence], and `scaling_lm()` gives the scaling factors from the pressure and the rigidity:
+`cutoff_rigidity()` turns the moment and the pole position into the cutoff rigidity of the site, and `scaling_lm()` gives the scaling factors from the pressure and the rigidity:
 
 ```{r rigidity}
-p2000 <- atm_pressure(2000, latitude = 45, longitude = 6, model = "stone2000")
+p2000 <- atm_pressure(2000, latitude = 45, longitude = 6, model = "era40")
 rc <- cutoff_rigidity(45, 6, h$moment_ratio, h$pole_latitude,
-                      h$pole_longitude, scaling = "Lm")
+                      h$pole_longitude, model = "elsasser")
 range(rc)
 head(scaling_lm(p2000, rc, latitude = 45))
 ```
+
+`cutoff_rigidity()` offers two relations between the dipole moment, the geomagnetic latitude and the cutoff rigidity, chosen with `model` (there is no default):
+
+- `"elsasser"`: the dipole relation of @elsasser1956cosmicray, $R_c = 14.9 \, (M/M_0) \cos^4 \lambda_m$, in the form given by @dunai2001influence. This is the relation of the Lm scheme as calibrated by @borchers2016geological, and the one `scaling_factor()` uses for it.
+- `"lifton"`: a sixth-order polynomial in $\cos \lambda_m$ fitted by @lifton2014scaling to cutoff rigidities computed by trajectory tracing in a geocentric axial dipole field, used by the Sf and Sa schemes beyond 7 ka.
+
+```{r rigidity-models, fig.cap = "Cutoff rigidity of a geocentric axial dipole field with the present dipole moment, from the two relations of cutoff_rigidity()."}
+lat_rc <- seq(0, 90, by = 0.5)
+rc_e <- cutoff_rigidity(lat_rc, 0, moment_ratio = 1, model = "elsasser")
+rc_l <- cutoff_rigidity(lat_rc, 0, moment_ratio = 1, model = "lifton")
+plot(lat_rc, rc_e, type = "l", lwd = 2, xlab = "Geomagnetic latitude (°)",
+     ylab = "Cutoff rigidity (GV)")
+lines(lat_rc, rc_l, lwd = 2, col = "#d95f02")
+legend("topright", c("elsasser", "lifton"), col = c("black", "#d95f02"),
+       lwd = 2, bty = "n")
+```
+
+The Lifton relation gives cutoff rigidities up to about 17% higher than the Elsasser relation between 20 and 40°; above 60° the relative difference is larger, on rigidities below 1 GV.
 
 A weaker field means a lower cutoff rigidity and higher production.
 
@@ -104,7 +126,7 @@ s_lm <- scaling_factor(45, 6, p2000, time = t, params = be_lm,
                        geomag_model = "lifton2014")
 s_st <- scaling_factor(45, 6, p2000, params = be_st)
 plot(t / 1e3, s_lm$spallation, type = "l", lwd = 2,
-     xlab = "Time before 2010 (kyr)", ylab = "Spallation scaling factor")
+     xlab = "Time before 2010 (ka)", ylab = "Spallation scaling factor")
 abline(h = s_st$spallation, lty = 2, lwd = 2)
 ```
 

@@ -52,7 +52,7 @@ names(be)
 ## Decay
 
 `$nuclide` holds the half-life (in years) and the decay constant
-$\lambda = \ln 2 / T_{1/2}$ (in 1/yr), each with its standard deviation:
+$\lambda = \ln 2 / T_{1/2}$ (in 1/a), each with its standard deviation:
 
 ```{r}
 be$nuclide
@@ -60,7 +60,7 @@ be$nuclide
 
 The half-lives are 1.387 ± 0.012 Ma for ^10^Be
 [@chmeleff2010determination; @korschinek2010new], 0.705 ± 0.017 Ma for
-^26^Al [@nishiizumi2004preparation] and 5700 ± 30 yr for
+^26^Al [@nishiizumi2004preparation] and 5700 ± 30 a for
 ^14^C [@kutschera2019halflife].
 ^21^Ne is stable: its half-life is `Inf` and its decay constant
 is exactly zero, so formulas written with $\lambda$ stay valid for it.
@@ -77,7 +77,7 @@ t <- 10^seq(2, 7.5, length.out = 300)   # years
 cols <- c(Be10 = "#F74A4A", Al26 = "#4090E6", C14 = "#FFA826", Ne21 = "#EFFF40")
 line_cols <- replace(cols, "Ne21", "#788020")
 plot(NA, xlim = range(t), ylim = c(0, 1), log = "x",
-     xlab = "Time (yr)", ylab = expression(N / N[0]))
+     xlab = "Time (a)", ylab = expression(N / N[0]))
 for (n in nuclides) lines(t, exp(-lambda[[n]] * t), col = line_cols[[n]], lwd = 2)
 legend("bottomleft", legend = nuclides, col = line_cols, lwd = 2, bty = "n")
 ```
@@ -86,7 +86,7 @@ legend("bottomleft", legend = nuclides, col = line_cols, lwd = 2, bty = "n")
 
 `$production` has one row per production pathway: spallation, and the two
 muon pathways (stopped, or negative, muons and fast muons).
-Rates are given at sea level and high latitude (SLHL), in at/g/yr:
+Rates are given at sea level and high latitude (SLHL), in at/g/a:
 
 ```{r}
 be$production
@@ -115,7 +115,7 @@ rates[nuclides, c("St", "Lm", "Sf", "Sa")]
 r <- rates[nuclides, c("St", "Lm", "Sf", "Sa")]
 s <- xtabs(sd ~ nuclide + scaling, data = sp, addNA = TRUE)[nuclides, colnames(r)]
 x <- barplot(r, beside = TRUE, col = cols[nuclides], border = "grey30",
-             ylim = c(0, 40), ylab = "Production rate (at/g/yr)",
+             ylim = c(0, 40), ylab = "Production rate (at/g/a)",
              xlab = "Scaling scheme", legend.text = nuclides,
              args.legend = list(x = "topright", bty = "n", ncol = 4))
 ok <- !is.na(s) & s > 0
@@ -148,32 +148,69 @@ They do not depend on the nuclide:
 be$attenuation
 ```
 
+The spallation attenuation length, 160 g/cm², is the value commonly used
+for fast nucleons in rock within the upper metre or so below the surface,
+where measured values range from about 145 to 190 g/cm² and values of
+150 to 170 g/cm² are generally used [@gosse2001terrestrial, their
+Table 3].
+The attenuation length is not a universal constant.
+In the atmosphere, absorption of the primary particles and their
+secondaries depends on their energy, so the attenuation length varies
+with the cutoff rigidity, and hence with geomagnetic latitude
+[@dunai2000scaling]: the spectrum is harder at low latitudes, where the
+cutoff rigidity is higher, and the attenuation length is greater
+[@gosse2001terrestrial].
+Their compilation of measurements in rock and in the atmosphere shows the
+attenuation length increasing towards low latitudes, and no longer
+changing above 60° [@gosse2001terrestrial, their Fig. 6].
+TCNtools uses a single value for all sites; it can be replaced through
+`tcn_params()` (see below).
+
 The muon rates are those of @braucher2011production for ^10^Be
 and ^26^Al, of @lupker2015depthdependence for ^14^C, and
 of @balco2019cosmogenic for ^21^Ne (fast muons only).
-The figure below evaluates the three terms for ^10^Be.
+The function below evaluates the three terms for one nuclide, and the
+tabs show the result for each of them.
 
-```{r profile, fig.cap = "SLHL production of ^10^Be in quartz as a function of mass depth, St scheme, with the exponential approximation of the muon pathways."}
-z <- seq(0, 5000, by = 10)   # g/cm2
-P <- setNames(be$production$value, be$production$pathway)
-L <- setNames(be$attenuation$value, be$attenuation$pathway)
-terms <- sapply(names(P), function(p) P[[p]] * exp(-z / L[[p]]))
-total <- rowSums(terms)
-
-matplot(terms, z, type = "l", lty = 1, lwd = 2, log = "x",
-        col = c("#1b6ca8", "#e67e22", "#8e44ad"),
-        xlim = c(1e-4, 5), ylim = rev(range(z)),
-        xlab = "Production rate (at/g/yr)", ylab = expression("Mass depth (g/cm"^2*")"))
-lines(total, z, lwd = 2, lty = 2)
-legend("bottomright", c("spallation", "stopped muons", "fast muons", "total"),
-       col = c("#1b6ca8", "#e67e22", "#8e44ad", "black"), lty = c(1, 1, 1, 2),
-       lwd = 2, bty = "n")
+```{r profile-fun}
+plot_slhl_profile <- function(nuclide, scaling = "St") {
+  prm <- tcn_params(nuclide, scaling = scaling)
+  z <- seq(0, 5000, by = 10)   # g/cm2
+  P <- setNames(prm$production$value, prm$production$pathway)
+  L <- setNames(prm$attenuation$value, prm$attenuation$pathway)
+  P <- P[P > 0]                # 21Ne: no production by stopped muons
+  terms <- sapply(names(P), function(p) P[[p]] * exp(-z / L[[p]]))
+  total <- rowSums(terms)
+  pathway_cols <- c(spallation = "#1b6ca8", muon_stop = "#e67e22",
+                    muon_fast = "#8e44ad")
+  labels <- c(spallation = "spallation", muon_stop = "stopped muons",
+              muon_fast = "fast muons")
+  matplot(terms, z, type = "l", lty = 1, lwd = 2, log = "x",
+          col = pathway_cols[names(P)],
+          xlim = c(1e-4, 50), ylim = rev(range(z)),
+          xlab = "Production rate (at/g/a)",
+          ylab = expression("Mass depth (g/cm"^2*")"))
+  lines(total, z, lwd = 2, lty = 2)
+  legend("bottomright", c(labels[names(P)], "total"),
+         col = c(pathway_cols[names(P)], "black"),
+         lty = c(rep(1, length(P)), 2), lwd = 2, bty = "n")
+}
 ```
 
-Spallation dominates in the first few hundred g/cm² (about 2 m of rock),
-below which muons take over.
-This matters for samples that were shielded, eroded quickly or exhumed
+For ^10^Be, spallation dominates in the first few hundred g/cm² (about
+2 m of rock), below which muons take over.
+This matters for samples that were shielded, eroded rapidly or exhumed
 from depth.
+
+### SLHL production profiles {.tabset}
+
+```{r profile, results = "asis", echo = FALSE, fig.cap = paste0("SLHL production of ", c("^10^Be", "^26^Al", "^14^C", "^21^Ne"), " in quartz as a function of mass depth, St scheme, with the exponential approximation of the muon pathways.")}
+for (n in nuclides) {
+  cat("\n\n#### ", n, "\n\n", sep = "")
+  plot_slhl_profile(n)
+  cat("\n\n")
+}
+```
 
 ## Replacing a value
 
@@ -207,7 +244,7 @@ returns a named list:
 ```{r}
 p <- tcn_params_list(c("Be10", "Al26"), scaling = "St")
 names(p)
-sapply(p, function(x) x$production$value[1])   # spallation, at/g/yr
+sapply(p, function(x) x$production$value[1])   # spallation, at/g/a
 ```
 
 Its named arguments only accept parameters shared by all nuclides, that

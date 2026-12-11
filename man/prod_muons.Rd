@@ -25,7 +25,7 @@ from \code{\link[=atm_pressure]{atm_pressure()}}. Required by \code{"balco2017_1
 }
 \value{
 Data frame with one row per depth and columns \code{depth} (g/cm2),
-\code{muon_stop} and \code{muon_fast} (production rates, at/g/yr).
+\code{muon_stop} and \code{muon_fast} (production rates, at/g/a).
 }
 \description{
 Production rate of a nuclide by negative muon capture (\code{muon_stop}) and

@@ -9,12 +9,12 @@
 #'
 #' @param concentration Numeric vector. Concentration at the start of the
 #'   period (at/g), 0 or more.
-#' @param time Numeric vector. Duration of the period (yr), 0 or more.
+#' @param time Numeric vector. Duration of the period (a), 0 or more.
 #' @param params A [tcn_params()] object or a production profile from
 #'   [prod_profile()]: only the decay constant of the nuclide is used.
 #'
 #' @return Data frame with one row per element and columns `initial`
-#'   (at/g), `time` (yr) and `concentration` (at/g).
+#'   (at/g), `time` (a) and `concentration` (at/g).
 #'
 #' @section Vectorisation:
 #' `concentration` and `time` are recycled to a common length.
@@ -43,7 +43,7 @@ conc_decay <- function(concentration, time, params) {
     stop("`concentration` must be >= 0 (at/g).", call. = FALSE)
   }
   if (any(time < 0)) {
-    stop("`time` must be >= 0 (yr).", call. = FALSE)
+    stop("`time` must be >= 0 (a).", call. = FALSE)
   }
   n <- recycled_length(concentration = concentration, time = time)
   concentration <- rep_len(concentration, n)

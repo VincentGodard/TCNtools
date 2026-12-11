@@ -14,7 +14,7 @@ conc_lagrangian(
 }
 \arguments{
 \item{history}{Data frame of the denudation history: columns \code{duration}
-(yr, > 0) and \code{denudation} (g/cm2/yr, 0 or more), oldest interval
+(a, > 0) and \code{denudation} (g/cm2/a, 0 or more), oldest interval
 first.}
 
 \item{profile}{A production profile from \code{\link[=prod_profile]{prod_profile()}}.}
@@ -28,13 +28,13 @@ denudation rate of the first interval (as if it had lasted forever,
 see \code{\link[=conc_steady_state]{conc_steady_state()}}), or a number (at/g), for instance 0 for a
 particle with no inheritance.}
 
-\item{time}{Numeric vector. Model times (yr, between 0 and the total
+\item{time}{Numeric vector. Model times (a, between 0 and the total
 duration) at which the concentration is returned. \code{NULL} (default)
 for the bounds of the intervals.}
 }
 \value{
 Data frame with one row per time and columns \code{time} (model
-time, yr), \code{depth} (depth of the particle, g/cm2), \code{spallation},
+time, a), \code{depth} (depth of the particle, g/cm2), \code{spallation},
 \code{muon_stop}, \code{muon_fast} (concentration produced by each pathway,
 at/g), \code{inherited} (what is left of a numeric \code{initial}, at/g) and
 \code{concentration} (their sum, at/g). With \code{initial = "steady_state"} the
@@ -59,7 +59,7 @@ intervals, and no time step has to be chosen.
 
 See \code{\link[=particle_path]{particle_path()}} for the format of \code{history} and the time
 convention (model time, the end of the history being the sampling time,
-0 yr before 2010 for time-dependent scaling).
+taken as the year 2010 for time-dependent scaling).
 }
 \section{Vectorisation}{
 
@@ -73,7 +73,7 @@ p <- atm_pressure(1000, latitude = 45, longitude = 6, model = "stone2000")
 s <- scaling_factor(45, 6, p, params = be)
 prof <- prod_profile(be, s, muon_model = "balco2017_1a", pressure = p)
 
-# steady state at 20 m/Ma, then 100 kyr at 100 m/Ma (density 2.65 g/cm3)
+# steady state at 20 m/Ma, then 100 ka at 100 m/Ma (density 2.65 g/cm3)
 history <- data.frame(duration = c(1e6, 1e5),
                       denudation = c(20, 100) * 1e-4 * 2.65)
 conc_lagrangian(history, prof, time = seq(9e5, 1.1e6, by = 2e4))

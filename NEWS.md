@@ -16,7 +16,7 @@
   every value. Spallation rates from Borchers et al. (2016), muon rates
   from Braucher et al. (2011) and Lupker et al. (2015). Half-lives: <sup>10</sup>Be
   1.387 Ma (Chmeleff et al. 2010, Korschinek et al. 2010), <sup>26</sup>Al 0.705 Ma
-  (Nishiizumi 2004), <sup>14</sup>C 5700 yr (Kutschera 2019). <sup>21</sup>Ne spallation rates
+  (Nishiizumi 2004), <sup>14</sup>C 5700 a (Kutschera 2019). <sup>21</sup>Ne spallation rates
   from CRONUScalc (Marrero et al. 2016, ratio of Balco and Shuster 2009),
   <sup>21</sup>Ne fast-muon rate from Balco et al. (2019). Uncertainties of the <sup>10</sup>Be and <sup>26</sup>Al rates from
   Phillips et al. (2016).
@@ -88,10 +88,17 @@
   scaling time (years before 2010) set side by side, local attenuation
   length and `representation = "fit"` explained, closed-form schemes of
   `conc_steady_state()` and `conc_eulerian()` described in more detail.
+* Documentation revised after the review of 2026-12-09: time unit `a`
+  everywhere (`ka`, `Ma`; units `at/g/a`, `g/cm2/a`, and `denudation_rate()`
+  units `"cm/a"`, `"mm/a"`, `"g/cm2/a"`), vignette figures for the four
+  nuclides in tabs, ERA-40 pressure for the example site, the spallation
+  attenuation length and its variation with latitude explained, the
+  accuracy of `representation = "fit"` against elevation, a step change of
+  denudation rate in the examples of `conc_eulerian()`.
 * `print()` of a `tcn_params` object shows the full citation keys (those of
   `inst/REFERENCES.bib`) instead of shortened ones.
 * New `denudation_rate()`: conversion of denudation rates between m/Ma,
-  mm/ka, cm/yr, mm/yr and mass fluxes in g/cm2/yr (the unit of the
+  mm/ka, cm/a, mm/a and mass fluxes in g/cm2/a (the unit of the
   concentration models), replacing the conversions scattered in v0.1.0.
 * New `atm_pressure()`: mean atmospheric pressure from site elevation, with
   the standard atmosphere of Stone (2000) (`model = "stone2000"`) or the
@@ -103,11 +110,15 @@
 * New `geomag_history()`: dipole moment and geomagnetic pole position
   through time (years before 2010), from the record used by CRONUScalc for
   the Lm scaling scheme (Lifton et al. 2014 framework: DGRF, CALS3k.3,
-  CALS7k.2, GLOPIS-75, PADM2M). `model` (`"lifton2014"`) and `scaling`
-  (`"Lm"`) have no default.
-* New `cutoff_rigidity()`: cutoff rigidity of a dipole field (Dunai 2001,
-  equation 1) with the geomagnetic latitude from the pole position. Checked
-  against `get_tdsf.m` of CRONUScalc. The CREp geomagnetic records and
+  CALS7k.2, GLOPIS-75, PADM2M). `model` (`"lifton2014"`) has no default.
+* New `cutoff_rigidity()`: effective vertical cutoff rigidity of a dipole
+  field, with the geomagnetic latitude from the pole position. Two
+  relations, chosen with `model` (no default): `"elsasser"` (Elsasser et
+  al. 1956, in the form of Dunai 2001, equation 1, the relation of the Lm
+  scheme, checked against `get_tdsf.m` of CRONUScalc) and `"lifton"` (the
+  polynomial fit of Lifton et al. 2014, equation 2, negative values set to
+  0 as in CRONUScalc). `scaling_factor()` uses `"elsasser"` for the Lm
+  scheme. The CREp geomagnetic records and
   v0.1.0 `get_vdm()` / `vdm2rc()` are not part of v1.0.
 * New `scaling_st()`: spallation and muon scaling factors of the St scheme
   (Lal 1991, Stone 2000 eqs. 2 and 3), vectorised over sites. Checked

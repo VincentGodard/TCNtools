@@ -16,15 +16,15 @@ scaling factors of the profile vary with time, ignored otherwise. The
 factors are piecewise constant: each row of the scaling table applies
 from its own time back to the time of the next row. At time t, the
 factors used are those of the row with the largest time that does not
-exceed t (for rows at 0, 1000 and 2000 yr, t = 1500 yr takes the row at
-1000 yr).}
+exceed t (for rows at 0, 1000 and 2000 a, t = 1500 a takes the row at
+1000 a).}
 
 \item{...}{Not used.}
 }
 \value{
 Data frame with one row per element and columns \code{depth}, \code{time}
 (\code{NA} for time-independent profiles), \code{spallation}, \code{muon_stop},
-\code{muon_fast} and \code{total} (production rates, at/g/yr).
+\code{muon_fast} and \code{total} (production rates, at/g/a).
 }
 \description{
 Evaluates a \code{\link[=prod_profile]{prod_profile()}} at given depths (and times), per pathway.

@@ -99,9 +99,9 @@ test_that("scaling_factor Lm chains the geomagnetic functions", {
   t <- c(0, 3000, 12000, 1e6)
   s <- scaling_factor(-33.9, 18.4, 900, time = t, params = p,
                       geomag_model = "lifton2014")
-  h <- geomag_history(t, model = "lifton2014", scaling = "Lm")
+  h <- geomag_history(t, model = "lifton2014")
   rc <- cutoff_rigidity(-33.9, 18.4, h$moment_ratio, h$pole_latitude,
-                        h$pole_longitude, scaling = "Lm")
+                        h$pole_longitude, model = "elsasser")
   expect_equal(s$rigidity, rc)
   expect_equal(s[c("spallation", "muons")], scaling_lm(900, rc, -33.9))
   expect_equal(s$time, t)

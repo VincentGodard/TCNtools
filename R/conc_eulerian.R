@@ -5,7 +5,11 @@
 #' at depth `depth` would have measured at each time. With a single
 #' interval and `initial = 0`, this is the classical exposure (or
 #' exposure with denudation) build-up. With `initial = "steady_state"`, it
-#' is the transient response to the changes of denudation rate.
+#' is the transient response to the changes of denudation rate. A step
+#' change of denudation rate is a two-interval history: the first interval
+#' sets the initial steady state (its duration does not matter), the second
+#' one holds the new rate for the time over which the response is
+#' followed.
 #'
 #' The concentration field obeys
 #' \deqn{\frac{\partial C}{\partial t} = P(z, t) - \lambda C + \varepsilon(t) \frac{\partial C}{\partial z}}{dC/dt = P(z, t) - lambda C + e(t) dC/dz}
@@ -37,7 +41,7 @@
 #'
 #' See [particle_path()] for the format of `history` and the time
 #' convention (model time, the end of the history being the sampling time,
-#' 0 yr before 2010 for time-dependent scaling).
+#' taken as the year 2010 for time-dependent scaling).
 #'
 #' @inheritParams conc_lagrangian
 #' @param depth Numeric vector. Mass depths below the surface (g/cm2), 0
@@ -49,7 +53,7 @@
 #'   no inheritance.
 #'
 #' @return Data frame with one row per time and depth (depths varying
-#'   fastest) and columns `time` (model time, yr), `depth` (g/cm2),
+#'   fastest) and columns `time` (model time, a), `depth` (g/cm2),
 #'   `spallation`, `muon_stop`, `muon_fast` (concentration produced by each
 #'   pathway, at/g), `inherited` (what is left of a numeric `initial`,
 #'   at/g) and `concentration` (their sum, at/g).
@@ -70,11 +74,12 @@
 #' exposure <- data.frame(duration = 1e5, denudation = 0)
 #' conc_eulerian(exposure, prof, initial = 0, time = c(0, 1e4, 5e4, 1e5))
 #'
-#' # increase of the denudation rate from 20 to 100 m/Ma (density 2.65)
-#' history <- data.frame(duration = c(1e6, 1e5),
-#'                       denudation = c(20, 100) * 1e-4 * 2.65)
-#' out <- conc_eulerian(history, prof, depth = c(0, 200),
-#'                      time = seq(1e6, 1.1e6, by = 2e4))
+#' # step change of the denudation rate from 20 to 100 m/Ma (density 2.65),
+#' # starting from the steady state at 20 m/Ma, followed over 100 ka
+#' step <- data.frame(duration = c(1, 1e5),
+#'                    denudation = denudation_rate(c(20, 100), density = 2.65))
+#' out <- conc_eulerian(step, prof, depth = c(0, 200),
+#'                      time = seq(1, 1e5 + 1, by = 2e4))
 #' out[out$depth == 0, ]
 #' @export
 conc_eulerian <- function(history, profile, depth = 0,

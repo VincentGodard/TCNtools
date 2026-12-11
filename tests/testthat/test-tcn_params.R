@@ -74,7 +74,7 @@ test_that("21Ne rates: CRONUScalc spallation, Balco et al. (2019) muons", {
 test_that("21Ne St rate agrees with independent calibrations", {
   p <- tcn_params("Ne21", scaling = "St")$production
   st <- p$value[p$pathway == "spallation"]
-  # SPICE (Fenton et al. 2019): 17.0 +/- 1.1 at/g/yr, 2 sigma
+  # SPICE (Fenton et al. 2019): 17.0 +/- 1.1 at/g/a, 2 sigma
   expect_lte(abs(st - 17.0), 1.1)
   # Balco v3 online calculator (make_consts_v3.m): 16.896 +/- 1.033
   expect_lte(abs(st - 16.896), 1.033)

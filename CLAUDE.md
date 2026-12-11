@@ -53,8 +53,12 @@ issues, this file): English.
 - Explicit exports via roxygen (`@export`); internal functions are marked
   `@noRd` or `@keywords internal`.
 - Units fixed and restated in every `@param`: mass depth in g/cm², time in
-  years, concentrations in at/g, denudation rate in g/cm²/yr (state it if
-  cm/yr is accepted).
+  years written `a` (`ka`, `Ma`; never `yr`, decided 2026-12-11),
+  concentrations in at/g, denudation rate in g/cm²/a (unit strings
+  `"g/cm2/a"`, `"cm/a"`, `"mm/a"`, `"m/Ma"`, `"mm/ka"`).
+- User documentation (vignettes, Rd) never refers to the rewrite, the
+  layers, the internal structure or the tests. Physical concepts use the
+  accepted vocabulary, checked in at least two sources.
 - Naming: snake_case, prefixed families (`prod_*`, `scaling_*`, `conc_*`,
   `solve_*`, `tnp_*`), full argument names, same name for the same quantity
   everywhere.
@@ -158,7 +162,12 @@ tests.
   pole_latitude = 90, pole_longitude = 0, scaling)`: Dunai (2001) eq. 1,
   geomagnetic latitude from internal `angdist`. `scaling` without default
   in both: `"Lm"` only, `"St"` rejected, `"Sf"`/`"Sa"` give the v1.1
-  message. Tests compare with `get_tdsf.m` `Rc_Lm` run under Octave
+  message. **Revised 2026-12-11 (review of 2026-12-09):** `scaling` dropped
+  from both; `geomag_history(time, model)`, `cutoff_rigidity(..., model)`
+  with `model` `"elsasser"` (Elsasser et al. 1956 via Dunai 2001 eq. 1) or
+  `"lifton"` (Lifton et al. 2014 eq. 2, negative values clamped to 0 as in
+  CRONUScalc `get_tdsf.m`), no default; `scaling_factor()` Lm always uses
+  `"elsasser"`. Tests compare with `get_tdsf.m` `Rc_Lm` run under Octave
   (fixture and script in `tests/testthat/fixtures/`). CREp records (GMDB),
   `vdm2rc` and `get_vdm`: issue #4 (v1.x); `rc_ndp` goes to 4b.
 - **Layer 4a** (2026-12-01): follows CRONUScalc `stone2000.m` (St, used

@@ -113,7 +113,7 @@ test_that("Eulerian and Lagrangian frames agree", {
   for (nm in names(profiles)) {
     prof <- profiles[[nm]]
     for (init in list("steady_state", 2e4)) {
-      # a truncated history ends at sampling (0 yr before 2010): with
+      # a truncated history ends at sampling (the year 2010): with
       # time-dependent scaling the two frames match at the end only
       times <- if (nrow(prof$scaling) > 1L) 3.5e5 else c(1.5e5, 2.6e5, 3.5e5)
       for (t in times) {

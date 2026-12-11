@@ -4,7 +4,7 @@
 \alias{geomag_history}
 \title{Geomagnetic field history}
 \usage{
-geomag_history(time, model, scaling)
+geomag_history(time, model)
 }
 \arguments{
 \item{time}{Numeric vector. Time before 2010 CE (years, >= 0), counted
@@ -16,11 +16,6 @@ instead, counted forwards from the start of the history (see
 
 \item{model}{Character scalar. Geomagnetic record, \code{"lifton2014"} only
 for now. No default: the model must be chosen explicitly.}
-
-\item{scaling}{Character scalar. Scaling scheme, \code{"Lm"} only for now.
-No default. \code{"St"} does not depend on the geomagnetic field, and the
-\code{"Sf"} and \code{"Sa"} schemes (with their own history of the cutoff
-rigidity and solar modulation) arrive in version 1.1.}
 }
 \value{
 Data frame with one row per element of \code{time} and columns
@@ -47,9 +42,9 @@ One model is available for now, \code{"lifton2014"}: the framework of
 \insertCite{lifton2014scaling;textual}{TCNtools}, based on the file
 \code{pmag_consts.mat} of CRONUScalc (times in years before 2010):
 \itemize{
-\item 0 to 60 yr (2010 to 1950 CE): DGRF / IGRF-11
+\item 0 to 60 a (2010 to 1950 CE): DGRF / IGRF-11
 \insertCite{finlay2010international}{TCNtools};
-\item 60 yr to 3 ka: CALS3k.3 \insertCite{korte2009geomagnetic}{TCNtools};
+\item 60 a to 3 ka: CALS3k.3 \insertCite{korte2009geomagnetic}{TCNtools};
 \item 3 to 7 ka: CALS7k.2 \insertCite{korte2005continuous}{TCNtools};
 \item 7 to 18 ka: GLOPIS-75 \insertCite{laj2004high}{TCNtools};
 \item 18 ka to 2 Ma: PADM2M \insertCite{ziegler2011padm2m}{TCNtools};
@@ -57,12 +52,12 @@ One model is available for now, \code{"lifton2014"}: the framework of
 CRONUScalc (its origin is not documented, it is not the mean of the
 record).
 }
-Up to 6960 yr before 2010 the pole is that of the geocentric dipole
-fitted to the field models. From 7060 yr before 2010 the field is taken
+Up to 6960 a before 2010 the pole is that of the geocentric dipole
+fitted to the field models. From 7060 a before 2010 the field is taken
 as a geocentric axial dipole and the pole is the geographic north pole.
 
-Between the nodes of the record (10 yr apart before 60 yr, 100 yr to
-50 ka, then 1 kyr to 2 Ma), the moment ratio is interpolated linearly
+Between the nodes of the record (10 a apart before 60 a, 100 a to
+50 ka, then 1 ka to 2 Ma), the moment ratio is interpolated linearly
 and the pole along the great circle (linear interpolation of the unit
 vectors, then normalisation). Beyond 10 Ma, the moment ratio and the
 pole of the last node (10 Ma: 0.7048 and the geographic north pole) are
@@ -79,19 +74,17 @@ the pole position as plain vectors.
 \section{Vectorisation}{
 
 \code{time} is a vector of any length, the result has one row per element.
-\code{model} and \code{scaling} are scalars.
+\code{model} is a scalar.
 }
 
 \examples{
-# Last 20 kyr
-h <- geomag_history(seq(0, 20000, by = 2000), model = "lifton2014",
-                   scaling = "Lm")
+# Last 20 ka
+h <- geomag_history(seq(0, 20000, by = 2000), model = "lifton2014")
 h
 
-# Dipole moment over the last 2 Myr
+# Dipole moment over the last 2 Ma
 t <- seq(0, 2e6, by = 1000)
-plot(t / 1000, geomag_history(t, model = "lifton2014",
-                                   scaling = "Lm")$moment_ratio,
+plot(t / 1000, geomag_history(t, model = "lifton2014")$moment_ratio,
      type = "l", xlab = "Time before 2010 (ka)", ylab = "M / M0")
 }
 \references{

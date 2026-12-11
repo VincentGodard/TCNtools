@@ -17,7 +17,7 @@ more).}
 }
 \value{
 Data frame with one row per depth and columns \code{depth} (g/cm2)
-and \code{spallation} (production rate, at/g/yr).
+and \code{spallation} (production rate, at/g/a).
 }
 \description{
 Production rate of a nuclide by spallation of target nuclei at mass

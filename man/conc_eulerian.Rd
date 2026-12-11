@@ -14,7 +14,7 @@ conc_eulerian(
 }
 \arguments{
 \item{history}{Data frame of the denudation history: columns \code{duration}
-(yr, > 0) and \code{denudation} (g/cm2/yr, 0 or more), oldest interval
+(a, > 0) and \code{denudation} (g/cm2/a, 0 or more), oldest interval
 first.}
 
 \item{profile}{A production profile from \code{\link[=prod_profile]{prod_profile()}}.}
@@ -28,13 +28,13 @@ denudation rate of the first interval (see \code{\link[=conc_steady_state]{conc_
 a number (at/g), uniform with depth, for instance 0 for a surface with
 no inheritance.}
 
-\item{time}{Numeric vector. Model times (yr, between 0 and the total
+\item{time}{Numeric vector. Model times (a, between 0 and the total
 duration) at which the concentration is returned. \code{NULL} (default)
 for the bounds of the intervals.}
 }
 \value{
 Data frame with one row per time and depth (depths varying
-fastest) and columns \code{time} (model time, yr), \code{depth} (g/cm2),
+fastest) and columns \code{time} (model time, a), \code{depth} (g/cm2),
 \code{spallation}, \code{muon_stop}, \code{muon_fast} (concentration produced by each
 pathway, at/g), \code{inherited} (what is left of a numeric \code{initial},
 at/g) and \code{concentration} (their sum, at/g).
@@ -45,7 +45,11 @@ depths below the ground surface (Eulerian frame): what a sample taken
 at depth \code{depth} would have measured at each time. With a single
 interval and \code{initial = 0}, this is the classical exposure (or
 exposure with denudation) build-up. With \code{initial = "steady_state"}, it
-is the transient response to the changes of denudation rate.
+is the transient response to the changes of denudation rate. A step
+change of denudation rate is a two-interval history: the first interval
+sets the initial steady state (its duration does not matter), the second
+one holds the new rate for the time over which the response is
+followed.
 }
 \details{
 The concentration field obeys
@@ -78,7 +82,7 @@ the history cut at t with final depth z.
 
 See \code{\link[=particle_path]{particle_path()}} for the format of \code{history} and the time
 convention (model time, the end of the history being the sampling time,
-0 yr before 2010 for time-dependent scaling).
+taken as the year 2010 for time-dependent scaling).
 }
 \section{Vectorisation}{
 
@@ -96,11 +100,12 @@ prof <- prod_profile(be, s, muon_model = "exponential")
 exposure <- data.frame(duration = 1e5, denudation = 0)
 conc_eulerian(exposure, prof, initial = 0, time = c(0, 1e4, 5e4, 1e5))
 
-# increase of the denudation rate from 20 to 100 m/Ma (density 2.65)
-history <- data.frame(duration = c(1e6, 1e5),
-                      denudation = c(20, 100) * 1e-4 * 2.65)
-out <- conc_eulerian(history, prof, depth = c(0, 200),
-                     time = seq(1e6, 1.1e6, by = 2e4))
+# step change of the denudation rate from 20 to 100 m/Ma (density 2.65),
+# starting from the steady state at 20 m/Ma, followed over 100 ka
+step <- data.frame(duration = c(1, 1e5),
+                   denudation = denudation_rate(c(20, 100), density = 2.65))
+out <- conc_eulerian(step, prof, depth = c(0, 200),
+                     time = seq(1, 1e5 + 1, by = 2e4))
 out[out$depth == 0, ]
 }
 \seealso{

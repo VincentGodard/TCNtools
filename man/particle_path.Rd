@@ -8,18 +8,18 @@ particle_path(history, depth = 0, time = NULL)
 }
 \arguments{
 \item{history}{Data frame of the denudation history: columns \code{duration}
-(yr, > 0) and \code{denudation} (g/cm2/yr, 0 or more), oldest interval
+(a, > 0) and \code{denudation} (g/cm2/a, 0 or more), oldest interval
 first.}
 
 \item{depth}{Numeric scalar. Mass depth of the particle at the end of
 the history (g/cm2), 0 (default) for a surface sample.}
 
-\item{time}{Numeric vector. Model times (yr, between 0 and the total
+\item{time}{Numeric vector. Model times (a, between 0 and the total
 duration) at which the depth is returned. \code{NULL} (default) for the
 bounds of the intervals.}
 }
 \value{
-Data frame with columns \code{time} (model time, yr) and \code{depth}
+Data frame with columns \code{time} (model time, a) and \code{depth}
 (g/cm2).
 }
 \description{
@@ -32,7 +32,7 @@ same convention.
 \details{
 \strong{Denudation history.} \code{history} is a data frame with one row per
 interval of constant denudation, in chronological order (oldest first),
-and columns \code{duration} (yr) and \code{denudation} (g/cm2/yr). Time is model
+and columns \code{duration} (a) and \code{denudation} (g/cm2/a). Time is model
 time: 0 at the start of the history, increasing up to the total
 duration, which is the sampling time. When the production profile has
 time-dependent scaling factors, the end of the history is time 0 of
@@ -50,7 +50,7 @@ One history and one final depth per call. \code{time} may have any length.
 }
 
 \examples{
-# 1 Myr at 20 m/Ma then 100 kyr at 100 m/Ma (density 2.65 g/cm3)
+# 1 Ma at 20 m/Ma then 100 ka at 100 m/Ma (density 2.65 g/cm3)
 history <- data.frame(duration = c(1e6, 1e5),
                       denudation = c(20, 100) * 1e-4 * 2.65)
 particle_path(history)

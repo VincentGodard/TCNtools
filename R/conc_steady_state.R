@@ -47,8 +47,8 @@
 #'
 #' @param depth Numeric vector. Mass depth below the surface (g/cm2), 0 or
 #'   more.
-#' @param denudation Numeric vector. Denudation rate (g/cm2/yr), 0 or more.
-#'   Multiply a rate in cm/yr by the density (g/cm3) to convert it.
+#' @param denudation Numeric vector. Denudation rate (g/cm2/a), 0 or more.
+#'   Multiply a rate in cm/a by the density (g/cm3) to convert it.
 #' @param profile A production profile from [prod_profile()]. It gives the
 #'   nuclide, its decay constant and the scaling of the site.
 #'
@@ -72,7 +72,7 @@
 #' prof <- prod_profile(be, s, muon_model = "balco2017_1a", pressure = p)
 #'
 #' # surface concentration for denudation rates of 10 and 100 m/Ma,
-#' # density 2.65 g/cm3 (1 m/Ma = 1e-4 cm/yr)
+#' # density 2.65 g/cm3 (1 m/Ma = 1e-4 cm/a)
 #' conc_steady_state(0, c(10, 100) * 1e-4 * 2.65, prof)
 #'
 #' # depth profile at 20 m/Ma
@@ -86,7 +86,7 @@ conc_steady_state <- function(depth, denudation, profile) {
     stop("`depth` must be >= 0 (g/cm2).", call. = FALSE)
   }
   if (any(denudation < 0)) {
-    stop("`denudation` must be >= 0 (g/cm2/yr).", call. = FALSE)
+    stop("`denudation` must be >= 0 (g/cm2/a).", call. = FALSE)
   }
   n <- recycled_length(depth = depth, denudation = denudation)
   depth <- rep_len(depth, n)

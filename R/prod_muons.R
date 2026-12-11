@@ -56,7 +56,7 @@
 #'   `"balco2017_1a"`, whose scaling comes from `pressure`.
 #'
 #' @return Data frame with one row per depth and columns `depth` (g/cm2),
-#'   `muon_stop` and `muon_fast` (production rates, at/g/yr).
+#'   `muon_stop` and `muon_fast` (production rates, at/g/a).
 #'
 #' @section Vectorisation:
 #' `depth` is a vector. `params`, `model`, `pressure` and `scaling` describe
@@ -205,8 +205,8 @@ muon_atm_attenuation <- function(z) {
 #' @param bottom_flux Add the flux at 2e5 g/cm2 to the integral (default).
 #'   `FALSE` reproduces the reference MATLAB code, whose constant is
 #'   practically zero (see [prod_muons()]). Used in tests only.
-#' @return Data frame with `phi` (total flux, muons/cm2/yr), `R` (negative
-#'   muon stopping rate, muons/g/yr) and `Ebar` (mean energy, GeV).
+#' @return Data frame with `phi` (total flux, muons/cm2/a), `R` (negative
+#'   muon stopping rate, muons/g/a) and `Ebar` (mean energy, GeV).
 #' @noRd
 muon_model1a_flux <- function(depth, pressure, bottom_flux = TRUE) {
   h <- (1013.25 - pressure) * 1.019716   # atmospheric depth below SL, g/cm2

@@ -4,30 +4,32 @@
 \alias{denudation_rate}
 \title{Convert denudation rates between units}
 \usage{
-denudation_rate(x, density = NULL, from = "m/Ma", to = "g/cm2/yr")
+denudation_rate(x, density = NULL, from = "m/Ma", to = "g/cm2/a")
 }
 \arguments{
 \item{x}{Numeric vector. Denudation rates in unit \code{from}, 0 or more.}
 
-\item{density}{Numeric vector. Density of the eroded material (g/cm3),Required when exactly one of from and to is "g/cm2/yr",ignored otherwise.}
+\item{density}{Numeric vector. Density of the eroded material (g/cm3,
+strictly positive). Required when exactly one of \code{from} and \code{to} is \code{"g/cm2/a"},
+ignored otherwise.}
 
 \item{from, to}{Character scalars. Units of \code{x} and of the result:
-\code{"m/Ma"}, \code{"mm/ka"}, \code{"cm/yr"}, \code{"mm/yr"} or \code{"g/cm2/yr"}. Default from
-m/Ma to g/cm2/yr.}
+\code{"m/Ma"}, \code{"mm/ka"}, \code{"cm/a"}, \code{"mm/a"} or \code{"g/cm2/a"}. Default from
+m/Ma to g/cm2/a.}
 }
 \value{
 Numeric vector of rates in unit \code{to}.
 }
 \description{
 The concentration models of the package take denudation rates as mass
-fluxes, in g/cm2/yr. Rates are often given as velocities, in m/Ma
-(identical to mm/ka) or cm/yr. \code{denudation_rate()} converts between
+fluxes, in g/cm2/a. Rates are often given as velocities, in m/Ma
+(identical to mm/ka) or cm/a. \code{denudation_rate()} converts between
 these units: a velocity is turned into a mass flux by multiplying it by
 the density of the eroded material, and back by dividing by it.
 }
 \details{
-Units: \code{"m/Ma"} and \code{"mm/ka"} (1e-4 cm/yr), \code{"cm/yr"}, \code{"mm/yr"}
-(0.1 cm/yr) and \code{"g/cm2/yr"} (mass flux).
+Units: \code{"m/Ma"} and \code{"mm/ka"} (1e-4 cm/a), \code{"cm/a"}, \code{"mm/a"}
+(0.1 cm/a) and \code{"g/cm2/a"} (mass flux).
 }
 \section{Vectorisation}{
 
@@ -38,9 +40,9 @@ Units: \code{"m/Ma"} and \code{"mm/ka"} (1e-4 cm/yr), \code{"cm/yr"}, \code{"mm/
 # 20 m/Ma in granite (2.65 g/cm3), as used by the concentration models
 denudation_rate(20, density = 2.65)
 # and back
-denudation_rate(0.0053, density = 2.65, from = "g/cm2/yr", to = "m/Ma")
+denudation_rate(0.0053, density = 2.65, from = "g/cm2/a", to = "m/Ma")
 # between velocities, no density needed
-denudation_rate(0.1, from = "mm/yr", to = "m/Ma")
+denudation_rate(0.1, from = "mm/a", to = "m/Ma")
 }
 \seealso{
 \code{\link[=conc_steady_state]{conc_steady_state()}}, \code{\link[=conc_eulerian]{conc_eulerian()}}, \code{\link[=conc_lagrangian]{conc_lagrangian()}}.

@@ -17,7 +17,7 @@ library(TCNtools)
 
 Below the surface, cosmogenic nuclides are produced by three pathways: spallation by secondary neutrons, capture of stopped negative muons, and interactions of fast muons.
 Spallation dominates at the surface but fades within a few metres of rock, while muons penetrate much deeper.
-Burial dating, depth profiles and slowly eroding surfaces all depend on how production decreases with depth, and muons are often the main source there.
+Burial dating, depth profiles and rapidly eroding surfaces all depend on how production decreases with depth, and muons are often the main source there.
 
 This vignette describes the three functions of TCNtools that compute production at depth:
 
@@ -33,7 +33,7 @@ The site pressure and scaling factors are computed as in `vignette("atmosphere")
 
 ```{r site}
 be <- tcn_params("Be10", scaling = "St")
-p <- atm_pressure(2000, latitude = 45, longitude = 6, model = "stone2000")
+p <- atm_pressure(2000, latitude = 45, longitude = 6, model = "era40")
 s <- scaling_factor(45, 6, p, params = be)
 p
 s
@@ -41,7 +41,7 @@ s
 
 ## Spallation
 
-Spallation decreases exponentially with depth [@lal1991cosmic], with an attenuation length $\Lambda$ of 160 g/cm²:
+Spallation decreases exponentially with depth [@lal1991cosmic], with an attenuation length $\Lambda$ of 160 g/cm² (see `vignette("parameters")` for the origin of this value and its variation with latitude):
 $$
 P_{sp}(z) = S_{sp} \, P_{sp,0} \, e^{-z / \Lambda}
 $$
@@ -93,7 +93,6 @@ be$muon_model1a
 For ^10^Be and ^26^Al, $f^*$ and $\sigma_0$ are the values fitted by @balco2017production to the Beacon Heights core with $\alpha = 1$.
 For ^14^C they come from the Leymon High core [@lupker2015depthdependence], which does not resolve fast muons ($\sigma_0 = 0$).
 For ^21^Ne, production by stopped muons is negligible and the fast-muon cross-section is that adopted by @balco2019cosmogenic.
-$\sigma_0$ and $\alpha$ are fitted together, so they must always be changed together.
 
 Model 1A needs the site pressure rather than a scaling factor:
 
@@ -103,30 +102,59 @@ prod_muons(c(0, 1000, 5000), be, model = "balco2017_1a", pressure = p)
 
 ### Comparing the pathways and the models
 
-```{r pathways, fig.cap = "Production of ^10^Be by pathway below a site at 2000 m. Muons: exponential approximation (dashed) and model 1A (solid)."}
-z <- c(0, exp(seq(log(1), log(2e4), length.out = 200)))
-sp <- prod_spallation(z, be, scaling = s$spallation)
-mu_exp <- prod_muons(z, be, model = "exponential", scaling = s$muons)
-mu_1a <- prod_muons(z, be, model = "balco2017_1a", pressure = p)
+The function below computes the three pathways at our site for one nuclide, with both muon models, and the tabs show the result for each nuclide.
+A pathway with no production in a model (stopped muons for ^21^Ne, fast muons in model 1A for ^14^C) is not drawn.
 
-plot(sp$spallation, z, type = "l", log = "x", ylim = c(5000, 0),
-     xlim = c(1e-4, 30), xlab = "Production rate (at/g/yr)",
-     ylab = "Mass depth (g/cm²)", lwd = 2)
-lines(mu_1a$muon_stop, z, col = "#1b9e77", lwd = 2)
-lines(mu_1a$muon_fast, z, col = "#d95f02", lwd = 2)
-lines(mu_exp$muon_stop, z, col = "#1b9e77", lwd = 2, lty = 2)
-lines(mu_exp$muon_fast, z, col = "#d95f02", lwd = 2, lty = 2)
-legend("bottomright", c("spallation", "stopped muons", "fast muons",
-                       "model 1A", "exponential"),
-       col = c("black", "#1b9e77", "#d95f02", "grey40", "grey40"),
-       lwd = 2, lty = c(1, 1, 1, 1, 2), bty = "n")
+```{r pathways-fun}
+z <- c(0, exp(seq(log(1), log(2e4), length.out = 200)))
+pathways <- function(nuclide) {
+  prm <- tcn_params(nuclide, scaling = "St")
+  list(sp = prod_spallation(z, prm, scaling = s$spallation),
+       mu_exp = prod_muons(z, prm, model = "exponential", scaling = s$muons),
+       mu_1a = prod_muons(z, prm, model = "balco2017_1a", pressure = p))
+}
+plot_pathways <- function(nuclide) {
+  pw <- pathways(nuclide)
+  plot(pw$sp$spallation, z, type = "l", log = "x", ylim = c(5000, 0),
+       xlim = c(1e-4, 200), xlab = "Production rate (at/g/a)",
+       ylab = "Mass depth (g/cm²)", lwd = 2)
+  draw <- function(x, ...) if (any(x > 0)) lines(x, z, lwd = 2, ...)
+  draw(pw$mu_1a$muon_stop, col = "#1b9e77")
+  draw(pw$mu_1a$muon_fast, col = "#d95f02")
+  draw(pw$mu_exp$muon_stop, col = "#1b9e77", lty = 2)
+  draw(pw$mu_exp$muon_fast, col = "#d95f02", lty = 2)
+  legend("bottomright", c("spallation", "stopped muons", "fast muons",
+                         "model 1A", "exponential"),
+         col = c("black", "#1b9e77", "#d95f02", "grey40", "grey40"),
+         lwd = 2, lty = c(1, 1, 1, 1, 2), bty = "n")
+}
 ```
 
-Spallation dominates down to about 900 g/cm² (3.4 m of rock) at this site, and muons below.
-The two muon models agree on the order of magnitude but not in detail.
-Their ratio changes with depth:
+#### Production by pathway {.tabset}
 
-```{r ratio, fig.cap = "Ratio of total muon production, exponential approximation over model 1A."}
+```{r pathways, results = "asis", echo = FALSE, fig.cap = paste0("Production of ", c("^10^Be", "^26^Al", "^14^C", "^21^Ne"), " by pathway below a site at 2000 m. Muons: exponential approximation (dashed) and model 1A (solid).")}
+for (n in c("Be10", "Al26", "C14", "Ne21")) {
+  cat("\n\n##### ", n, "\n\n", sep = "")
+  plot_pathways(n)
+  cat("\n\n")
+}
+```
+
+#### Two muon models
+
+```{r crossover, include = FALSE}
+pw_be <- pathways("Be10")
+mu_exp <- pw_be$mu_exp
+mu_1a <- pw_be$mu_1a
+excess <- pw_be$sp$spallation - (mu_1a$muon_stop + mu_1a$muon_fast)
+z_cross <- uniroot(function(x) approx(z, excess, x)$y, c(10, 1e4))$root
+```
+
+For ^10^Be, spallation dominates down to about `r signif(z_cross, 2)` g/cm² (`r round(z_cross / 265, 1)` m of rock) at this site, and muons below.
+The two muon models agree on the order of magnitude but not in detail.
+For ^10^Be, their ratio changes with depth:
+
+```{r ratio, fig.cap = "Ratio of total muon production of ^10^Be, exponential approximation over model 1A."}
 ratio <- (mu_exp$muon_stop + mu_exp$muon_fast) /
   (mu_1a$muon_stop + mu_1a$muon_fast)
 plot(z[-1], ratio[-1], type = "l", log = "x", lwd = 2,
@@ -137,7 +165,7 @@ data.frame(depth = d, ratio = round(approx(z, ratio, d, rule = 2)$y, 2))
 ```
 
 The two models were calibrated on different data with different assumptions: deep cores at La Ciotat for the exponential rates [@braucher2011production], the Beacon Heights core for model 1A [@balco2017production].
-They also split production differently between the pathways: at the surface, the exponential approximation has about 4 times less production by stopped muons and 2 times more by fast muons than model 1A.
+They also split production differently between the pathways: for ^10^Be at the surface, the exponential approximation has about 4 times less production by stopped muons and 2 times more by fast muons than model 1A.
 In total, it gives 20% less muon production at the surface, where spallation dominates anyway, about 1.5 times more at 1000 g/cm² (4 m of rock), almost 3 times more at 5000 g/cm², and half as much at 2 × 10^4^ g/cm², where its single fast-muon exponential has decreased faster than model 1A.
 For burial ages, depth profiles or very low erosion rates, the choice of muon model is therefore a real source of uncertainty, and comparing results with both models is a simple way to assess it.
 
@@ -168,9 +196,9 @@ $$
 \Lambda_\mathrm{loc}(z) = -\frac{P(z)}{dP/dz} = -\left(\frac{d \ln P}{dz}\right)^{-1}.
 $$
 It is constant, and equal to $\Lambda$, for a single exponential $P_0 e^{-z/\Lambda}$; for a profile that is not exponential it tells how fast production decreases at each depth (a small value means a steep decrease).
-The figure plots it for stopped muons:
+The figure plots it for stopped muons at sea level, at our site and at 500 hPa (about `r round(uniroot(function(x) atm_pressure(x, model = "stone2000") - 500, c(0, 9000))$root, -2)` m in the standard atmosphere):
 
-```{r local-length, fig.cap = "Local attenuation length of ^10^Be production by stopped muons (model 1A) at sea level and at 500 hPa."}
+```{r local-length, fig.cap = "Local attenuation length of ^10^Be production by stopped muons (model 1A) at three pressures. The small oscillations at 500 hPa come from the interpolation of the range-momentum table of muons in the model."}
 zz <- exp(seq(log(1), log(2e4), length.out = 300))
 local_length <- function(pressure) {
   m <- prod_muons(zz, be, model = "balco2017_1a", pressure = pressure)
@@ -180,15 +208,18 @@ zm <- sqrt(zz[-1] * zz[-length(zz)])
 plot(zm, local_length(1013.25), type = "l", log = "xy", lwd = 2,
      ylim = c(50, 1e4), xlab = "Mass depth (g/cm²)",
      ylab = "Local attenuation length (g/cm²)")
+lines(zm, local_length(p), lwd = 2, col = "#1b9e77")
 lines(zm, local_length(500), lwd = 2, col = "#7570b3")
-legend("topleft", c("1013.25 hPa", "500 hPa"), col = c("black", "#7570b3"),
-       lwd = 2, bty = "n")
+legend("topleft", c("sea level, 1013.25 hPa",
+                    sprintf("2000 m, %.0f hPa", p),
+                    "about 5600 m, 500 hPa"),
+       col = c("black", "#1b9e77", "#7570b3"), lwd = 2, bty = "n")
 ```
 
 A sum of exponentials with positive amplitudes always has a local attenuation length that increases with depth.
 At sea level, that of stopped muons first decreases, from about 1600 to 1260 g/cm² over the upper 600 g/cm².
 No such sum can follow this, and the fit misses by a few percent there, at depths where muons are no longer negligible (15% of total production at 600 g/cm² at our site).
-(The small oscillations at 500 hPa come from the interpolation of the range-momentum table of muons in the model.)
+At high elevation the problem is different: the local attenuation length increases with depth, as for a sum of exponentials, but it is short near the surface (about 80 g/cm² in the first g/cm² at 500 hPa), shorter than the shortest term of the default fit (100 g/cm², argument `fit_lengths`).
 `prod_profile()` reports the errors of the fit and warns above a tolerance (1% by default):
 
 ```{r fit}
@@ -197,7 +228,37 @@ fit <- prod_profile(be, s, muon_model = "balco2017_1a", pressure = p,
 fit$fit
 ```
 
-The fit is accurate for fast muons and acceptable for stopped muons at this elevation, but the tabulated form is safer in general.
+The fit is accurate for fast muons and acceptable for stopped muons at 2000 m, but the tabulated form is safer in general.
+The maximum error of the fit for stopped muons depends on the elevation of the site (here at 45°N, 6°E, ERA-40 pressure):
+
+```{r fit-elevation}
+fit_error <- function(elevation) {
+  pe <- atm_pressure(elevation, latitude = 45, longitude = 6, model = "era40")
+  se <- scaling_factor(45, 6, pe, params = be)
+  f <- prod_profile(be, se, muon_model = "balco2017_1a", pressure = pe,
+                    representation = "fit", tolerance = 1)
+  c(elevation = elevation, pressure = round(pe),
+    muon_stop = round(100 * f$fit$max_error[1], 2),
+    muon_fast = round(100 * f$fit$max_error[2], 2))
+}
+as.data.frame(t(sapply(seq(0, 5000, by = 500), fit_error)))
+```
+
+Errors are in percent.
+With the default settings, the fit of stopped muons never falls below the 1% tolerance: its error is smallest, close to 1%, between 1000 and 1500 m, and reaches 3% at sea level, where the local attenuation length decreases with depth, and more than 2% above 4000 m, where it is short near the surface.
+At high elevation, adding shorter terms to the fit brings the error below 1%; at sea level nothing can:
+
+```{r fit-lengths}
+short <- exp(seq(log(20), log(1e5), length.out = 12))
+sapply(c(0, 2000, 5000), function(elevation) {
+  pe <- atm_pressure(elevation, latitude = 45, longitude = 6, model = "era40")
+  se <- scaling_factor(45, 6, pe, params = be)
+  f <- prod_profile(be, se, muon_model = "balco2017_1a", pressure = pe,
+                    representation = "fit", tolerance = 1,
+                    fit_lengths = short)
+  round(100 * f$fit$max_error[1], 2)
+})
+```
 
 ### Scaling that varies with time
 

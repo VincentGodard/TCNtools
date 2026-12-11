@@ -16,7 +16,7 @@
 #'
 #' See [particle_path()] for the format of `history` and the time
 #' convention (model time, the end of the history being the sampling time,
-#' 0 yr before 2010 for time-dependent scaling).
+#' taken as the year 2010 for time-dependent scaling).
 #'
 #' @inheritParams particle_path
 #' @param profile A production profile from [prod_profile()].
@@ -27,12 +27,12 @@
 #'   denudation rate of the first interval (as if it had lasted forever,
 #'   see [conc_steady_state()]), or a number (at/g), for instance 0 for a
 #'   particle with no inheritance.
-#' @param time Numeric vector. Model times (yr, between 0 and the total
+#' @param time Numeric vector. Model times (a, between 0 and the total
 #'   duration) at which the concentration is returned. `NULL` (default)
 #'   for the bounds of the intervals.
 #'
 #' @return Data frame with one row per time and columns `time` (model
-#'   time, yr), `depth` (depth of the particle, g/cm2), `spallation`,
+#'   time, a), `depth` (depth of the particle, g/cm2), `spallation`,
 #'   `muon_stop`, `muon_fast` (concentration produced by each pathway,
 #'   at/g), `inherited` (what is left of a numeric `initial`, at/g) and
 #'   `concentration` (their sum, at/g). With `initial = "steady_state"` the
@@ -52,7 +52,7 @@
 #' s <- scaling_factor(45, 6, p, params = be)
 #' prof <- prod_profile(be, s, muon_model = "balco2017_1a", pressure = p)
 #'
-#' # steady state at 20 m/Ma, then 100 kyr at 100 m/Ma (density 2.65 g/cm3)
+#' # steady state at 20 m/Ma, then 100 ka at 100 m/Ma (density 2.65 g/cm3)
 #' history <- data.frame(duration = c(1e6, 1e5),
 #'                       denudation = c(20, 100) * 1e-4 * 2.65)
 #' conc_lagrangian(history, prof, time = seq(9e5, 1.1e6, by = 2e4))

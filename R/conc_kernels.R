@@ -7,7 +7,7 @@
 #   I = integral over r in [r0, r1] of P(z1 + eps r, tau0 + r) exp(-lambda r) dr
 #
 # where P(depth, time) is the production profile (time in years before
-# 2010), eps the denudation rate (g/cm2/yr, constant over [r0, r1]) and
+# 2010), eps the denudation rate (g/cm2/a, constant over [r0, r1]) and
 # z1 + eps r the depth of the particle at look-back time r. tau0 is the
 # time before 2010 of the end of the path (r = 0).
 #
@@ -19,11 +19,11 @@
 
 #' Exact integral of an exponential over a duration
 #'
-#' phi(a, d) = integral over [0, d] of exp(-a s) ds = (1 - exp(-a d)) / a,
+#' phi(a, d) = integral from 0 to d of exp(-a s) ds = (1 - exp(-a d)) / a,
 #' equal to d when a = 0, 1/a when d = Inf and a > 0, Inf when d = Inf and
 #' a <= 0.
-#' @param a Numeric vector, rate (1/yr).
-#' @param d Numeric vector, duration (yr), 0 or more, possibly Inf.
+#' @param a Numeric vector, rate (1/a).
+#' @param d Numeric vector, duration (a), 0 or more, possibly Inf.
 #' @noRd
 phi <- function(a, d) {
   n <- max(length(a), length(d))
@@ -52,9 +52,9 @@ check_production <- function(profile) {
 #' @param z1 Depth (g/cm2) the path would have at r = 0 if extended: the
 #'   depth at look-back time r is z1 + eps r. It may be negative when the
 #'   path segment starts at r0 > 0, but z1 + eps r0 must be >= 0.
-#' @param eps Denudation rate (g/cm2/yr), 0 or more.
-#' @param tau0 Time before 2010 (yr) at r = 0.
-#' @param r0,r1 Look-back time interval (yr), 0 <= r0 <= r1, r1 may be Inf.
+#' @param eps Denudation rate (g/cm2/a), 0 or more.
+#' @param tau0 Time before 2010 (a) at r = 0.
+#' @param r0,r1 Look-back time interval (a), 0 <= r0 <= r1, r1 may be Inf.
 #' @return Named numeric vector: `spallation`, `muon_stop`, `muon_fast`
 #'   (at/g).
 #' @noRd

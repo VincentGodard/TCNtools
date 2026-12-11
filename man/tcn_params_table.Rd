@@ -24,8 +24,8 @@ see \code{\link[=tcn_params]{tcn_params()}}), \code{pathway} (\code{spallation},
 \code{muon_fast}), \code{element} (target element), \code{scaling}, \code{value}, \code{sd} (one standard
 deviation, \code{NA} when none is available), \code{unit}, \code{reference} (keys of
 \code{inst/REFERENCES.bib}, separated by \verb{;}), \code{checked} (value checked
-against its source during the v1 rewrite) and \code{note}. Units: half-lives
-in yr, production rates in at/g/yr (sea level, high latitude),
+against its source) and \code{note}. Units: half-lives
+in a, production rates in at/g/a (sea level, high latitude),
 attenuation lengths in g/cm2, \code{sigma0} in microbarn, \code{target_atoms} in
 atoms/g.
 }

@@ -101,7 +101,7 @@ test_that("time-dependent scaling: step history matches integration in time", {
         predict(prof_t, depth = z + e * ri, time = ri)$total
       }, numeric(1)) * exp(-prof_t$lambda * r)
     }
-    # beyond 2e4 yr the scaling is constant: closed form for the tail
+    # beyond 2e4 a the scaling is constant: closed form for the tail
     tm <- prof_t$terms
     fac <- c(spallation = 2, muons = 1.2)[tm$scaled_by]
     tail <- sum(fac * tm$amplitude * exp(-(z + e * 2e4) / tm$length) *

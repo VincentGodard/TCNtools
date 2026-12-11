@@ -10,14 +10,14 @@ conc_decay(concentration, time, params)
 \item{concentration}{Numeric vector. Concentration at the start of the
 period (at/g), 0 or more.}
 
-\item{time}{Numeric vector. Duration of the period (yr), 0 or more.}
+\item{time}{Numeric vector. Duration of the period (a), 0 or more.}
 
 \item{params}{A \code{\link[=tcn_params]{tcn_params()}} object or a production profile from
 \code{\link[=prod_profile]{prod_profile()}}: only the decay constant of the nuclide is used.}
 }
 \value{
 Data frame with one row per element and columns \code{initial}
-(at/g), \code{time} (yr) and \code{concentration} (at/g).
+(at/g), \code{time} (a) and \code{concentration} (at/g).
 }
 \description{
 Radioactive decay of a concentration over a period during which the

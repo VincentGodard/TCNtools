@@ -10,8 +10,8 @@ conc_steady_state(depth, denudation, profile)
 \item{depth}{Numeric vector. Mass depth below the surface (g/cm2), 0 or
 more.}
 
-\item{denudation}{Numeric vector. Denudation rate (g/cm2/yr), 0 or more.
-Multiply a rate in cm/yr by the density (g/cm3) to convert it.}
+\item{denudation}{Numeric vector. Denudation rate (g/cm2/a), 0 or more.
+Multiply a rate in cm/a by the density (g/cm3) to convert it.}
 
 \item{profile}{A production profile from \code{\link[=prod_profile]{prod_profile()}}. It gives the
 nuclide, its decay constant and the scaling of the site.}
@@ -81,7 +81,7 @@ s <- scaling_factor(45, 6, p, params = be)
 prof <- prod_profile(be, s, muon_model = "balco2017_1a", pressure = p)
 
 # surface concentration for denudation rates of 10 and 100 m/Ma,
-# density 2.65 g/cm3 (1 m/Ma = 1e-4 cm/yr)
+# density 2.65 g/cm3 (1 m/Ma = 1e-4 cm/a)
 conc_steady_state(0, c(10, 100) * 1e-4 * 2.65, prof)
 
 # depth profile at 20 m/Ma
