@@ -145,3 +145,17 @@
   only for now) has no default.
   The Lm factors through time are checked against `get_tdsf.m` of
   CRONUScalc.
+* New `solve_denudation()`: steady-state denudation rate from a measured
+  concentration, the inverse of `conc_steady_state()`. New
+  `solve_exposure()`: exposure age, with optional denudation and
+  inheritance, and the second possible age when there are two. Both work
+  with every production profile, take one row per sample, account for the
+  thickness and topographic shielding of the sample, and give internal and
+  external uncertainties, to first order (default) or by Monte Carlo.
+  Samples without solution get `NA` and a `status`. Compared with the online
+  calculator v3 (Balco et al. 2008) on synthetic <sup>10</sup>Be samples.
+  They replace `solv_ss_eros_eul()` of v0.1.0. Its MCMC mode is not part of
+  v1.0.
+* `prod_profile()` keeps the parameters of the nuclide in the new element
+  `params`.
+* New vignette "Denudation rates and exposure ages".

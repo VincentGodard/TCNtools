@@ -87,6 +87,8 @@
 #'       diagnostics per muon pathway: number of terms, maximum relative
 #'       error, relative error on the integral over 0 to 2e4 g/cm2.
 #'       Otherwise `NULL`.}
+#'     \item{`params`}{the [tcn_params()] object of the nuclide, which holds
+#'       the standard deviations and the sources of the parameters.}
 #'   }
 #'   Production rates are obtained with `predict()`, see
 #'   [predict.tcn_production()].
@@ -220,7 +222,8 @@ prod_profile <- function(params, scaling, muon_model, pressure = NULL,
       terms = terms,
       table = table,
       scaling = scaling,
-      fit = fit
+      fit = fit,
+      params = params
     ),
     class = "tcn_production"
   )

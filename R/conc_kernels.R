@@ -61,6 +61,9 @@ check_production <- function(profile) {
 path_integral <- function(profile, z1, eps, tau0, r0, r1) {
   lambda <- profile$lambda
   out <- c(spallation = 0, muon_stop = 0, muon_fast = 0)
+  if (r1 <= r0) {
+    return(out)
+  }
 
   # exponential terms, split where the scaling factors change
   sc <- profile$scaling

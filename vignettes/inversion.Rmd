@@ -1,0 +1,203 @@
+---
+title: "Denudation rates and exposure ages"
+output: rmarkdown::html_vignette
+bibliography: ../inst/REFERENCES.bib
+link-citations: true
+vignette: >
+  %\VignetteIndexEntry{Denudation rates and exposure ages}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>",
+                      fig.width = 6.5, fig.height = 4.5, dpi = 96)
+library(TCNtools)
+```
+
+A measured concentration can be turned into a denudation rate or an exposure age, each under its own assumption about the history of the surface:
+
+- `solve_denudation()`: the surface has been eroding at a constant rate for long enough to reach a steady state,
+- `solve_exposure()`: the surface was exposed at a given time, and has possibly been eroding at a known rate since then.
+
+Both look for the value at which the concentration models of the vignette "Concentration below an eroding surface" give the measured concentration.
+A single concentration cannot tell which assumption is right: this choice relies on the field context.
+
+## Site and samples
+
+The site is that of the other vignettes: 2000 m, 45°N, 6°E, ^10^Be in quartz, St scaling scheme.
+We use the exponential approximation for muons, whose parameters have published standard deviations.
+
+```{r site}
+be <- tcn_params("Be10", scaling = "St")
+p <- atm_pressure(2000, latitude = 45, longitude = 6, model = "era40")
+s <- scaling_factor(45, 6, p, params = be)
+prof <- prod_profile(be, s, muon_model = "exponential")
+rho <- 2.65  # g/cm3
+```
+
+The samples are synthetic: their concentrations are computed for known denudation rates, so that the results can be compared with the true values.
+
+```{r samples}
+true_rates <- c(1, 10, 100)  # m/Ma
+conc <- conc_steady_state(0, denudation_rate(true_rates, density = rho),
+                          prof)$concentration
+conc
+```
+
+## Denudation rates
+
+```{r denudation}
+res <- solve_denudation(conc, prof, sd = 0.03 * conc)
+res
+```
+
+There is one row per sample.
+Rates and their uncertainties are mass fluxes (g/cm²/a), converted to m/Ma by `denudation_rate()`:
+
+```{r convert}
+sapply(res[c("denudation", "sd_internal", "sd_external")], denudation_rate,
+       density = rho, from = "g/cm2/a", to = "m/Ma")
+```
+
+### Internal and external uncertainties
+
+- `sd_internal` comes from the measurement only. It is the one to use to compare samples of the same area, measured with the same nuclide.
+- `sd_external` adds the uncertainties of the reference production rates and of the half-life. It is the one to use to compare with other methods or other nuclides.
+
+Some parameters have no published standard deviation: the production rates of ^14^C, or the parameters of muon model 1A.
+They cannot be included in the external uncertainty, and a warning lists them:
+
+```{r missing, warning = TRUE}
+prof_1a <- prod_profile(be, s, muon_model = "balco2017_1a", pressure = p)
+res_1a <- solve_denudation(conc, prof_1a, sd = 0.03 * conc)
+```
+
+The scaling factors and the choice of a muon model are other sources of uncertainty, which are not included.
+Comparing the rates obtained with the two muon models gives an idea of the second one:
+
+```{r muons}
+res_1a$denudation / res$denudation
+```
+
+### Saturation
+
+A concentration above that of a surface without denudation has no solution.
+The result is `NA`, `status` gives the reason, and the other samples are not affected:
+
+```{r saturation}
+highest <- conc_steady_state(0, 0, prof)$concentration
+solve_denudation(c(conc[1], 1.1 * highest), prof)
+```
+
+### Monte Carlo
+
+By default, uncertainties are propagated to first order, which assumes that the response to a small change of the concentration is linear.
+This does not hold close to saturation, where the distribution of the rates is asymmetric.
+A warning is then given, and `uncertainty = "monte_carlo"` is preferable: measurements and parameters are drawn at random, and the 16% and 84% quantiles of the rates are returned.
+
+```{r mc}
+set.seed(1)
+near <- 0.9 * highest
+mc <- solve_denudation(near, prof, sd = 0.03 * near,
+                       uncertainty = "monte_carlo", keep_draws = TRUE)
+mc[c("denudation", "lower_internal", "upper_internal", "lower_external",
+     "upper_external", "n_failed")]
+```
+
+`n_failed` counts the draws above saturation, for which there is no rate.
+When there are many of them, the quantiles describe only the draws that have a solution, and the measurement is best read as an upper limit on the denudation rate.
+With `keep_draws = TRUE`, all the draws are returned in list columns:
+
+```{r mc-fig, fig.cap = "Denudation rates drawn for a sample close to saturation, with the measurement uncertainty only (internal) and with all uncertainties (external). Dashed line: rate without uncertainty."}
+to_m_Ma <- function(x) denudation_rate(x[!is.na(x)], density = rho,
+                                       from = "g/cm2/a", to = "m/Ma")
+int <- density(to_m_Ma(mc$draws_internal[[1]]), from = 0)
+ext <- density(to_m_Ma(mc$draws_external[[1]]), from = 0)
+plot(ext, lwd = 2, main = "", xlab = "Denudation rate (m/Ma)",
+     ylim = range(0, int$y, ext$y))
+lines(int, lwd = 2, col = "#d95f02")
+abline(v = to_m_Ma(mc$denudation), lty = 2)
+legend("topright", c("external", "internal"), col = c("black", "#d95f02"),
+       lwd = 2, bty = "n")
+```
+
+## Exposure ages
+
+Without denudation nor inheritance, `solve_exposure()` only needs the concentration:
+
+```{r exposure}
+ages <- solve_exposure(c(1e5, 1e6), prof, sd = c(3e3, 3e4))
+ages[c("concentration", "age", "sd_internal", "sd_external", "status")]
+```
+
+If the surface has been eroding since it was exposed, ignoring it gives an age that is too young, all the more so as the surface is old:
+
+```{r exposure-denudation}
+rates <- c(0, 1, 2, 5)
+old <- solve_exposure(1e6, prof, denudation = denudation_rate(rates, density = rho))
+data.frame(rate = rates, age_ka = old$age / 1e3, status = old$status)
+```
+
+### Inheritance
+
+A sample may already hold nuclides when its exposure begins.
+Their concentration at that time is given by `inheritance`, and ignoring it gives an age that is too old:
+
+```{r inheritance}
+solve_exposure(1e5, prof, inheritance = c(0, 2e4, 5e4))$age
+```
+
+With both inheritance and denudation, the concentration can rise to a maximum, then decrease: the production levels off while the inheritance keeps decaying.
+Concentrations between the long-term value and the maximum are then reached twice.
+
+```{r two-ages, fig.cap = "Concentration of ^10^Be with an inheritance of 5e5 at/g and a denudation rate of 10 m/Ma. The dotted line is a measured concentration that has two possible ages (points)."}
+eps <- denudation_rate(10, density = rho)
+measured <- 1.4e6
+two <- solve_exposure(measured, prof, denudation = eps, inheritance = 5e5)
+two[c("age", "age_2", "status")]
+
+t <- seq(0, 5e6, by = 1e4)
+conc_t <- conc_eulerian(data.frame(duration = 5e6, denudation = eps), prof,
+                        initial = 5e5, time = t)$concentration
+plot(t / 1e6, conc_t, type = "l", lwd = 2, xlab = "Exposure time (Ma)",
+     ylab = "Concentration (at/g)")
+abline(h = measured, lty = 3)
+points(c(two$age, two$age_2) / 1e6, rep(measured, 2), pch = 19,
+       col = "#d95f02")
+```
+
+`age` is the younger one and `age_2` the older one.
+The uncertainties are those of `age`.
+
+## Sample thickness, depth and shielding
+
+`depth` is the depth of the top of the sample, and `thickness` its thickness, both as mass depths (g/cm²).
+The concentration is averaged over the thickness.
+`shielding` is the topographic shielding factor.
+It multiplies production by spallation only: following @balco2008complete, production by muons is taken to be unaffected by the surrounding topography, which does not hold for heavily shielded sites.
+
+```{r corrections}
+solve_denudation(conc[2], prof, thickness = c(0, 5) * rho,
+                 shielding = c(1, 0.95))
+```
+
+## Several sites
+
+Samples from different sites each have their own production profile.
+The profiles are given as a list, one per sample:
+
+```{r sites}
+elevations <- c(500, 1500, 2500)
+profiles <- lapply(elevations, function(z) {
+  pz <- atm_pressure(z, latitude = 45, longitude = 6, model = "era40")
+  prod_profile(be, scaling_factor(45, 6, pz, params = be),
+               muon_model = "exponential")
+})
+sites <- solve_denudation(rep(1e5, 3), profiles, sd = 3e3)
+data.frame(elevation = elevations,
+           rate = denudation_rate(sites$denudation, density = rho,
+                                  from = "g/cm2/a", to = "m/Ma"))
+```
+
+## References

@@ -67,6 +67,8 @@ otherwise \code{NULL}.}
 diagnostics per muon pathway: number of terms, maximum relative
 error, relative error on the integral over 0 to 2e4 g/cm2.
 Otherwise \code{NULL}.}
+\item{\code{params}}{the \code{\link[=tcn_params]{tcn_params()}} object of the nuclide, which holds
+the standard deviations and the sources of the parameters.}
 }
 Production rates are obtained with \code{predict()}, see
 \code{\link[=predict.tcn_production]{predict.tcn_production()}}.

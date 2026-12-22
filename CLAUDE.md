@@ -313,6 +313,24 @@ tests.
   context. Model 1A matches CRONUScalc (Sato fluxes) at sea level to 5e-4
   (fixture `cronuscalc_cl36_muons.csv`), but Sato gives about 23% more
   stopped muons at 800 hPa: the 1A/1B difference.
+- **Layer 7** (decided 2026-12-22, branch `layer-07-inversion`, design in
+  the Obsidian note `1-projects/declic/tcntools/layers/layer-7-inversion.md`):
+  `solve_denudation()` and `solve_exposure()` (then `solve_burial()` in
+  layer 8), one row per sample, `status` instead of errors when there is no
+  solution. Uncertainties: linear by default, Monte Carlo as an option,
+  internal and external. With inheritance and denudation two ages may exist:
+  `age` (youngest) and `age_2`. The maximum is where P(depth + eps t, t) =
+  lambda C0 (`exposure_peak()`), no numerical maximisation.
+  `prod_profile()` keeps the `tcn_params` object (`$params`) for the
+  standard deviations. `thickness` and `shielding` are arguments, applied to
+  the production profile by the internal `sample_profile()`: muons at
+  mid-thickness when tabulated. **Open point, to settle before
+  v1.0.0: shielding** multiplies spallation only for now (Balco et al. 2008). CRONUScalc multiplies muons too (`prodz1026.m`): the
+  rate differs by 0.6% at 0.95 and 2.7% at 0.8 (10Be, 1000 m, 2e5 at/g).
+  Validation: online calculator v3 on five synthetic 10Be samples (fixture
+  `cronus_v3_be10.csv`), spallation rate adjusted on one age: St ages within
+  0.04% and rates within 0.3%, Lm within 1.2% and 0.9% (different
+  geomagnetic history, not investigated further).
 - **Example data:** the v0.1.0 exported dataset `tcn_depth_profiles` (from
   `dev/data/data_external/profiles.ods`) can serve as example data for
   layer 7, even with `depth_profile_mc` deferred.
