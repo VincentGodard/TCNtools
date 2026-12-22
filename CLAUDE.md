@@ -295,6 +295,24 @@ tests.
     the end of `history` is the sampling time, i.e. t = 0 in years before
     2010. Scaling constant beyond the last row (as `geomag_history()`
     beyond 10 Ma).
+- **36Cl in pure calcite** (issue #11, branch `cl36-calcite`, decided
+  2026-12-11): target `"calcite"`, Ca only (no Cl, K, Ti, Fe), so it fits
+  `tcn_params()` / `prod_profile()` / `conc_*` unchanged. `target` defaults
+  to `NULL` (mineral of the nuclide). Half-life 301 +/- 2 ka (CRONUScalc
+  calibration value, NUBASE2020 301.3 +/- 1.5 ka). Spallation: CRONUScalc
+  2.1 PsCa0 per scheme (`<scheme>/production/physpars.m`, commit cdbc8f2)
+  times the Ca mass fraction 0.40044. Muon model 1A: f* 0.01336541 and
+  sigma0 8.234008 microbarn of the **St set used for every scheme** (user
+  decision), f_D 0.8486 (k_negpartial36Ca), f_C 0.3612 (CRONUScalc
+  capture-probability table), N = Avogadro/100.086. Exponential rates are
+  **derived** from model 1A at sea level (0.7788 and 0.2454 at/g/a, user
+  decision "option 1"), kept in step by a test. Heisinger laboratory values
+  (Schimmelpfennig 2009, f* = 0.045) overestimate production at depth by
+  more than 3x (Marrero 2016); Braucher 2011 Table 6 (1.437, 0.982) and
+  CREp 36Cl dev (Schimmelpfennig 2022, no exponential) are cited as
+  context. Model 1A matches CRONUScalc (Sato fluxes) at sea level to 5e-4
+  (fixture `cronuscalc_cl36_muons.csv`), but Sato gives about 23% more
+  stopped muons at 800 hPa: the 1A/1B difference.
 - **Example data:** the v0.1.0 exported dataset `tcn_depth_profiles` (from
   `dev/data/data_external/profiles.ods`) can serve as example data for
   layer 7, even with `depth_profile_mc` deferred.

@@ -72,3 +72,11 @@ test_that("the replacement pattern for a nuclide-specific value works", {
   expect_equal(sp(p$Be10), 4.2)
   expect_equal(sp(p$Al26), 27.93)
 })
+
+test_that("with the default target, each nuclide gets its own mineral", {
+  p <- tcn_params_list(c("Be10", "Cl36"), scaling = "St")
+  expect_identical(p$Be10$target, "quartz")
+  expect_identical(p$Cl36$target, "calcite")
+  expect_error(tcn_params_list(c("Be10", "Cl36"), scaling = "St",
+                               target = "quartz"), "Cl36")
+})

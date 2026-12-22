@@ -8,13 +8,13 @@ tcn_params_table(nuclides = NULL, scaling = NULL, target = NULL)
 }
 \arguments{
 \item{nuclides}{Character vector of nuclide names (\code{"Be10"}, \code{"Al26"},
-\code{"C14"}, \code{"Ne21"}), or \code{NULL} (default) for all.}
+\code{"C14"}, \code{"Ne21"}, \code{"Cl36"}), or \code{NULL} (default) for all.}
 
 \item{scaling}{Character vector of scaling schemes (\code{"St"}, \code{"Lm"},
 \code{"Sf"}, \code{"Sa"}), or \code{NULL} (default) for all.}
 
 \item{target}{Character vector of target minerals, or \code{NULL} (default)
-for all. Only \code{"quartz"} is available.}
+for all (\code{"quartz"}, \code{"calcite"}).}
 }
 \value{
 A data frame with columns \code{nuclide}, \code{target}, \code{parameter}

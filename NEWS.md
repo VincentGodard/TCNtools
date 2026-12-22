@@ -25,6 +25,16 @@
   shared by all nuclides (attenuation lengths).
 * New `tcn_params_table()`: the full table of parameters with their sources,
   optionally filtered by nuclide, scaling scheme and target.
+* <sup>36</sup>Cl in pure calcite (target `"calcite"`, Ca the only target
+  element, no Cl): `tcn_params("Cl36", ...)`. Half-life 301 ka (NUBASE2020,
+  Kondev et al. 2021, and the CRONUScalc calibration). Spallation rates from
+  Ca of CRONUScalc 2.1 (Marrero et al. 2016) times the Ca mass fraction of
+  calcite. Muon model 1A parameters f\* and sigma0 calibrated by Marrero et
+  al. (2016) for the St scheme, used with every scheme. The exponential muon
+  rates are the sea-level surface rates of model 1A with these parameters
+  (no published value for Ca). Muon production matches CRONUScalc at sea
+  level. `target` now defaults to `NULL`, the mineral of the nuclide, in
+  `tcn_params()` and `tcn_params_list()`.
 * `tcn_params()` gains the parameters of muon model 1A of Balco (2017)
   (Heisinger framework, energy exponent alpha = 1 for every nuclide), in
   the new element `muon_model1a`: capture probability f\*, compound and

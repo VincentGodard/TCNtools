@@ -93,6 +93,7 @@ be$muon_model1a
 For ^10^Be and ^26^Al, $f^*$ and $\sigma_0$ are the values fitted by @balco2017production to the Beacon Heights core with $\alpha = 1$.
 For ^14^C they come from the Leymon High core [@lupker2015depthdependence], which does not resolve fast muons ($\sigma_0 = 0$).
 For ^21^Ne, production by stopped muons is negligible and the fast-muon cross-section is that adopted by @balco2019cosmogenic.
+For ^36^Cl in calcite, the target is Ca and the parameters are those calibrated by @marrero2016cronusearth on a ^36^Cl profile in nearly pure carbonate.
 
 Model 1A needs the site pressure rather than a scaling factor:
 
@@ -132,8 +133,8 @@ plot_pathways <- function(nuclide) {
 
 #### Production by pathway {.tabset}
 
-```{r pathways, results = "asis", echo = FALSE, fig.cap = paste0("Production of ", c("^10^Be", "^26^Al", "^14^C", "^21^Ne"), " by pathway below a site at 2000 m. Muons: exponential approximation (dashed) and model 1A (solid).")}
-for (n in c("Be10", "Al26", "C14", "Ne21")) {
+```{r pathways, results = "asis", echo = FALSE, fig.cap = paste0("Production of ", c("^10^Be in quartz", "^26^Al in quartz", "^14^C in quartz", "^21^Ne in quartz", "^36^Cl in calcite"), " by pathway below a site at 2000 m. Muons: exponential approximation (dashed) and model 1A (solid).")}
+for (n in c("Be10", "Al26", "C14", "Ne21", "Cl36")) {
   cat("\n\n##### ", n, "\n\n", sep = "")
   plot_pathways(n)
   cat("\n\n")
