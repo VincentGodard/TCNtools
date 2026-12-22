@@ -4,7 +4,7 @@
 \alias{tcn_params_list}
 \title{Parameters for several nuclides}
 \usage{
-tcn_params_list(nuclides, scaling, ..., target = "quartz")
+tcn_params_list(nuclides, scaling, ..., target = NULL)
 }
 \arguments{
 \item{nuclides}{Character vector of distinct nuclide names, each one of
@@ -20,7 +20,9 @@ lengths \code{attenuation_spallation}, \code{attenuation_muon_stop},
 every nuclide. For a nuclide-specific override, call \code{\link[=tcn_params]{tcn_params()}} for
 that nuclide and replace the list element (see examples).}
 
-\item{target}{Character scalar. Target mineral, as in \code{\link[=tcn_params]{tcn_params()}}.}
+\item{target}{Character scalar or \code{NULL} (default). Target mineral, as
+in \code{\link[=tcn_params]{tcn_params()}}. With \code{NULL}, each nuclide gets its own mineral
+(e.g. quartz for \nuclide{10}{Be}, calcite for \nuclide{36}{Cl}).}
 }
 \value{
 A named list of \code{tcn_params} objects, one per nuclide, in the

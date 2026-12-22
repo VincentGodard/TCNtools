@@ -126,3 +126,32 @@ test_that("arguments are validated", {
   expect_error(prod_muons(0, bad, model = "balco2017_1a", pressure = 1000),
                "alpha")
 })
+
+test_that("36Cl exponential surface rates are those of model 1A at sea level", {
+  cl <- tcn_params("Cl36", scaling = "St")
+  ref <- prod_muons(0, cl, model = "balco2017_1a", pressure = 1013.25)
+  ex <- prod_muons(0, cl, model = "exponential", scaling = 1)
+  expect_equal(ex$muon_stop, ref$muon_stop, tolerance = 5e-4)
+  expect_equal(ex$muon_fast, ref$muon_fast, tolerance = 5e-4)
+  # muons are about 5% of surface production in calcite
+  sp <- cl$production$value[cl$production$pathway == "spallation"]
+  frac <- (ref$muon_stop + ref$muon_fast) / (sp + ref$muon_stop + ref$muon_fast)
+  expect_gt(frac, 0.03)
+  expect_lt(frac, 0.07)
+})
+
+test_that("36Cl in calcite matches CRONUScalc at sea level", {
+  # At sea level and zero cutoff rigidity the Sato fluxes of CRONUScalc are
+  # normalised to the same sea-level flux as model 1A: production agrees
+  # with the same parameters, which checks f_c, f_d and the target atoms.
+  ref <- utils::read.csv(test_path("fixtures", "cronuscalc_cl36_muons.csv"),
+                         comment.char = "#")
+  # Deeper than 2e4 g/cm2 the fast-muon rates differ because TCNtools adds the flux
+  # at 2e5 g/cm2 that the reference code drops (+1.5% at 5e4 g/cm2).
+  ref <- ref[ref$depth <= 2e4, ]
+  cl <- tcn_params("Cl36", scaling = "St")
+  out <- prod_muons(ref$depth, cl, model = "balco2017_1a", pressure = 1013.25)
+  rel <- function(a, b) max(abs(a / b - 1))
+  expect_lt(rel(out$muon_stop, ref$muon_stop), 1e-3)
+  expect_lt(rel(out$muon_fast, ref$muon_fast), 2e-3)
+})

@@ -1,0 +1,16 @@
+# 36Cl production rates by muons on Ca in pure calcite (at/g/a) at sea level
+# (1013.25 hPa, cutoff rigidity 0), from comppars36.m / muonfluxsato.m of CRONUScalc
+# (https://bitbucket.org/cronusearth/cronus-calc, commit cdbc8f2) with the St
+# parameters of st/production/physpars.m, run under GNU Octave 11.1 by
+# cronuscalc_cl36_muons.m (same folder). depth in g/cm2.
+depth,muon_stop,muon_fast
+0,0.7784031996,0.2453032878
+10,0.7739073574,0.2446581515
+100,0.7291427414,0.2375985449
+500,0.5401068006,0.2072908969
+1000,0.3634411767,0.1750359894
+2000,0.1748718692,0.1295828349
+5000,0.03557523257,0.06833168285
+10000,0.007079118959,0.03518584921
+20000,0.001067899181,0.01518520528
+50000,5.814391277e-05,0.003353395724

@@ -52,7 +52,7 @@ test_that("a stable nuclide has a zero decay constant", {
 })
 
 test_that("every supported nuclide and scheme has complete parameters", {
-  for (n in c("Be10", "Al26", "C14", "Ne21")) {
+  for (n in c("Be10", "Al26", "C14", "Ne21", "Cl36")) {
     for (s in c("St", "Lm", "Sf", "Sa")) {
       expect_no_warning(tcn_params(n, scaling = s))
     }
@@ -98,6 +98,10 @@ test_that("invalid input is rejected with an informative error", {
   expect_error(tcn_params("Be10", scaling = "LSDn"), "scaling")
   expect_error(tcn_params(c("Be10", "Al26"), scaling = "St"), "nuclide")
   expect_error(tcn_params("Be10", scaling = "St", target = "olivine"), "target")
+  expect_error(tcn_params("Be10", scaling = "St", target = "calcite"),
+               "not available in target \"calcite\"")
+  expect_error(tcn_params("Cl36", scaling = "St", target = "quartz"),
+               "Available: \"calcite\"")
   expect_error(tcn_params("Be10", scaling = "St", 4.2), "named")
   expect_error(tcn_params("Be10", scaling = "St", foo = 1), "Unknown")
   expect_error(tcn_params("Be10", scaling = "St", half_life = -1), "non-negative")
@@ -178,4 +182,51 @@ test_that("muon model 1A parameters can be overridden", {
   expect_equal(m$value[m$parameter == "target_atoms"], 2e22)
   s <- as.data.frame(p)
   expect_equal(s$reference[s$parameter == "sigma0_muon_fast"], "user")
+})
+
+test_that("the default target is the mineral of the nuclide", {
+  expect_identical(tcn_params("Be10", scaling = "St")$target, "quartz")
+  expect_identical(tcn_params("Cl36", scaling = "St")$target, "calcite")
+  expect_identical(tcn_params("Cl36", scaling = "St"),
+                   tcn_params("Cl36", scaling = "St", target = "calcite"))
+})
+
+test_that("36Cl in calcite: CRONUScalc 2.1 Ca rates times the Ca mass fraction", {
+  # PsCa0 and sigmaPsCa0 in CRONUScalc physpars.m (commit cdbc8f2), at/(g Ca)/a
+  ps <- list(St = c(52.166086, 3.7), Lm = c(51.686106, 3.3),
+             Sf = c(55.855669, 4.5), Sa = c(55.599237, 4.27))
+  w_ca <- 40.078 / (40.078 + 12.011 + 3 * 15.999)
+  for (s in names(ps)) {
+    sp <- tcn_params("Cl36", scaling = s)$production
+    sp <- sp[sp$pathway == "spallation", ]
+    expect_equal(sp$value, ps[[s]][1] * w_ca, tolerance = 1e-5)
+    expect_equal(sp$sd, ps[[s]][2] * w_ca, tolerance = 1e-4)
+  }
+  # published CRONUScalc 2.0 values (Marrero et al. 2016, Table 3) within 1%
+  st <- tcn_params("Cl36", scaling = "St")$production$value[1]
+  expect_equal(st / w_ca, 52.2, tolerance = 0.01)
+})
+
+test_that("36Cl half-life agrees with NUBASE2020 and CRONUScalc", {
+  cl <- tcn_params("Cl36", scaling = "St")
+  expect_equal(cl$nuclide$half_life[["value"]], 301.3e3, tolerance = 2e-3)
+  expect_equal(cl$nuclide$lambda[["value"]], 2.3028e-6, tolerance = 1e-4)
+})
+
+test_that("36Cl muon model 1A parameters are those of the St calibration", {
+  mu <- tcn_params("Cl36", scaling = "Sa")$muon_model1a
+  v <- stats::setNames(mu$value, mu$parameter)
+  expect_equal(v[["f_star"]], 0.01336541)
+  expect_equal(v[["sigma0"]], 8.234008)
+  expect_equal(v[["f_d"]], 0.8486)
+  expect_equal(v[["alpha"]], 1)
+  # compound factor of Ca in CaCO3 from the capture probabilities of
+  # CRONUScalc (Ca 1.90, C 0.36, O 1.00), atoms per formula unit
+  expect_equal(v[["f_c"]], 1.90 / (1.90 + 0.36 + 3), tolerance = 1e-4)
+  expect_equal(v[["target_atoms"]], 6.02214076e23 / 100.086, tolerance = 1e-4)
+  expect_true(all(mu$element[mu$parameter != "alpha"] == "Ca"))
+  # one set for every scheme
+  for (s in c("St", "Lm", "Sf")) {
+    expect_identical(tcn_params("Cl36", scaling = s)$muon_model1a, mu)
+  }
 })

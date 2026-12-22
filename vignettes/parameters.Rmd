@@ -41,7 +41,10 @@ rate calibrated with one scheme is wrong with another.
 The four schemes are those of @borchers2016geological: `"St"`
 [@stone2000air], `"Lm"` (St with a time-dependent geomagnetic field),
 `"Sf"` and `"Sa"` [@lifton2014scaling].
-The quartz target is the only one available in this version.
+The target is quartz for ^10^Be, ^26^Al, ^14^C and ^21^Ne, and pure
+calcite (CaCO~3~) for ^36^Cl.
+It is chosen automatically from the nuclide, so `target` only needs to be
+given to make it explicit.
 
 The object is a list with one element per kind of parameter:
 
@@ -61,20 +64,24 @@ be$nuclide
 The half-lives are 1.387 ± 0.012 Ma for ^10^Be
 [@chmeleff2010determination; @korschinek2010new], 0.705 ± 0.017 Ma for
 ^26^Al [@nishiizumi2004preparation] and 5700 ± 30 a for
-^14^C [@kutschera2019halflife].
+^14^C [@kutschera2019halflife] and 301 ± 2 ka for ^36^Cl, the value
+used in the calibration of @marrero2016cronusearth, which agrees with the
+301.3 ± 1.5 ka of the NUBASE2020 evaluation [@kondev2021nubase2020].
 ^21^Ne is stable: its half-life is `Inf` and its decay constant
 is exactly zero, so formulas written with $\lambda$ stay valid for it.
 
-```{r decay, fig.cap = "Fraction of the initial inventory left after a time t, for the four nuclides of the package."}
-nuclides <- c("Be10", "Al26", "C14", "Ne21")
+```{r decay, fig.cap = "Fraction of the initial inventory left after a time t, for the five nuclides of the package."}
+nuclides <- c("Be10", "Al26", "C14", "Ne21", "Cl36")
 lambda <- sapply(nuclides, function(n)
   tcn_params(n, scaling = "St")$nuclide$lambda[["value"]])
 lambda
 
 t <- 10^seq(2, 7.5, length.out = 300)   # years
 # nuclide colours of Balco (2018), https://cosmognosis.wordpress.com/2018/10/08/what-color-is-beryllium-10/
-# (GMT HSV face colours; outline colour for 21Ne lines, too pale on white)
-cols <- c(Be10 = "#F74A4A", Al26 = "#4090E6", C14 = "#FFA826", Ne21 = "#EFFF40")
+# (GMT HSV face colours; outline colour for 21Ne lines, too pale on white),
+# and a green chosen here for 36Cl
+cols <- c(Be10 = "#F74A4A", Al26 = "#4090E6", C14 = "#FFA826", Ne21 = "#EFFF40",
+          Cl36 = "#3CA05A")
 line_cols <- replace(cols, "Ne21", "#788020")
 plot(NA, xlim = range(t), ylim = c(0, 1), log = "x",
      xlab = "Time (a)", ylab = expression(N / N[0]))
@@ -100,6 +107,18 @@ Its rates are those of the CRONUScalc program [@marrero2016cosmogenic],
 which applies the ^21^Ne/^10^Be production ratio of
 @balco200926al10be21ne to the ^10^Be rates.
 
+In pure calcite, ^36^Cl is produced from Ca only.
+With no Cl in the mineral there is no production by capture of low-energy
+neutrons on ^35^Cl, and with no K, Ti or Fe the other spallation targets
+are absent.
+The ^36^Cl spallation rates are the rates from Ca calibrated by
+@marrero2016cronusearth, in the version of the CRONUScalc program
+(about 52 at/(g Ca)/a for St), multiplied by the Ca mass fraction of
+calcite, 0.400.
+Rocks with other elements (limestone with clay or dolomite, feldspar,
+basalt) need the full chemistry-dependent calculation, which TCNtools does
+not provide yet.
+
 `tcn_params_table()` returns the whole parameter table, which makes it
 easy to compare the spallation rates of all nuclides across the four
 schemes:
@@ -111,13 +130,13 @@ rates <- xtabs(value ~ nuclide + scaling, data = sp)
 rates[nuclides, c("St", "Lm", "Sf", "Sa")]
 ```
 
-```{r rates, fig.cap = "SLHL spallation production rates in quartz for the four scaling schemes (Borchers et al. 2016; CRONUScalc for ^21^Ne). Error bars: one standard deviation, when available."}
+```{r rates, fig.cap = "SLHL spallation production rates in quartz (calcite for ^36^Cl) for the four scaling schemes (Borchers et al. 2016; CRONUScalc for ^21^Ne and ^36^Cl). Error bars: one standard deviation, when available."}
 r <- rates[nuclides, c("St", "Lm", "Sf", "Sa")]
 s <- xtabs(sd ~ nuclide + scaling, data = sp, addNA = TRUE)[nuclides, colnames(r)]
 x <- barplot(r, beside = TRUE, col = cols[nuclides], border = "grey30",
              ylim = c(0, 40), ylab = "Production rate (at/g/a)",
              xlab = "Scaling scheme", legend.text = nuclides,
-             args.legend = list(x = "topright", bty = "n", ncol = 4))
+             args.legend = list(x = "topright", bty = "n", ncol = 5))
 ok <- !is.na(s) & s > 0
 arrows(x[ok], (r - s)[ok], x[ok], (r + s)[ok],
        angle = 90, code = 3, length = 0.03)
@@ -169,6 +188,18 @@ TCNtools uses a single value for all sites; it can be replaced through
 The muon rates are those of @braucher2011production for ^10^Be
 and ^26^Al, of @lupker2015depthdependence for ^14^C, and
 of @balco2019cosmogenic for ^21^Ne (fast muons only).
+For ^36^Cl from Ca they are not published values.
+The muon parameters calibrated by @marrero2016cronusearth on a ^36^Cl
+profile in nearly pure carbonate belong to the model of @balco2017production
+(see `vignette("production")`), and the exponential rates are the
+sea-level surface rates of that model.
+Other estimates differ by up to a factor of three: the laboratory
+parameters used by @schimmelpfennig2009sources give more production by
+stopped muons, and the La Ciotat core of @braucher2011production also
+gives more (1.44 at/g/a for stopped muons and 0.98 at/g/a for fast muons,
+fitted together with a lower spallation rate).
+@marrero2016cronusearth found that the laboratory parameters
+overestimate production at depth by a factor of more than three.
 The function below evaluates the three terms for one nuclide, and the
 tabs show the result for each of them.
 
@@ -204,7 +235,7 @@ from depth.
 
 ### SLHL production profiles {.tabset}
 
-```{r profile, results = "asis", echo = FALSE, fig.cap = paste0("SLHL production of ", c("^10^Be", "^26^Al", "^14^C", "^21^Ne"), " in quartz as a function of mass depth, St scheme, with the exponential approximation of the muon pathways.")}
+```{r profile, results = "asis", echo = FALSE, fig.cap = paste0("SLHL production of ", c("^10^Be", "^26^Al", "^14^C", "^21^Ne", "^36^Cl"), c(rep(" in quartz", 4), " in calcite"), " as a function of mass depth, St scheme, with the exponential approximation of the muon pathways.")}
 for (n in nuclides) {
   cat("\n\n#### ", n, "\n\n", sep = "")
   plot_slhl_profile(n)

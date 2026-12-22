@@ -13,11 +13,11 @@
 #' they apply to every nuclide and scheme.
 #'
 #' @param nuclides Character vector of nuclide names (`"Be10"`, `"Al26"`,
-#'   `"C14"`, `"Ne21"`), or `NULL` (default) for all.
+#'   `"C14"`, `"Ne21"`, `"Cl36"`), or `NULL` (default) for all.
 #' @param scaling Character vector of scaling schemes (`"St"`, `"Lm"`,
 #'   `"Sf"`, `"Sa"`), or `NULL` (default) for all.
 #' @param target Character vector of target minerals, or `NULL` (default)
-#'   for all. Only `"quartz"` is available.
+#'   for all (`"quartz"`, `"calcite"`).
 #'
 #' @return A data frame with columns `nuclide`, `target`, `parameter`
 #'   (`half_life`, `production`, `attenuation`, or one of the muon model 1A

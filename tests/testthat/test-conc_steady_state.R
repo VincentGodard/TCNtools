@@ -158,3 +158,15 @@ test_that("arguments are validated", {
                "length 1 or 3")
   expect_error(conc_steady_state(NA, 1e-3, prof_exp), "depth")
 })
+
+test_that("36Cl in calcite: zero denudation gives saturation, P / lambda", {
+  cl <- tcn_params("Cl36", scaling = "St")
+  site <- data.frame(spallation = 2.1, muons = 1.4)
+  for (m in c("exponential", "balco2017_1a")) {
+    prof <- prod_profile(cl, site, muon_model = m, pressure = 850)
+    z <- c(0, 150, 2000)
+    out <- conc_steady_state(z, denudation = 0, profile = prof)
+    expect_equal(out$concentration, predict(prof, depth = z)$total / cl$nuclide$lambda[["value"]],
+                 tolerance = 1e-8)
+  }
+})

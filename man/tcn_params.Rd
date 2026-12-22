@@ -4,11 +4,11 @@
 \alias{tcn_params}
 \title{Parameters for a nuclide, target and scaling scheme}
 \usage{
-tcn_params(nuclide, scaling, ..., target = "quartz")
+tcn_params(nuclide, scaling, ..., target = NULL)
 }
 \arguments{
 \item{nuclide}{Character scalar. One of \code{"Be10"}, \code{"Al26"}, \code{"C14"},
-\code{"Ne21"}.}
+\code{"Ne21"} (in quartz), \code{"Cl36"} (in calcite).}
 
 \item{scaling}{Character scalar. Scaling scheme of the spallation
 production rate, following the notation of
@@ -24,8 +24,10 @@ listed in the \code{parameter} column of \code{as.data.frame()} on the result
 or 2 (value and standard deviation), in the units of that parameter.
 An overridden parameter gets the reference \code{"user"}.}
 
-\item{target}{Character scalar. Target mineral. Only \code{"quartz"} is
-available.}
+\item{target}{Character scalar. Target mineral, \code{"quartz"} or
+\code{"calcite"}, or \code{NULL} (default) for the mineral available for the
+nuclide: quartz for \nuclide{10}{Be}, \nuclide{26}{Al},
+\nuclide{14}{C} and \nuclide{21}{Ne}, calcite for \nuclide{36}{Cl}.}
 }
 \value{
 An object of class \code{tcn_params}, a list with elements
@@ -90,6 +92,28 @@ no stopped-muon production) is that of
 \insertCite{balco2019cosmogenic;textual}{TCNtools}, needed for long
 exposure or exhumation histories where production at depth matters.
 
+\nuclide{36}{Cl} is available in pure calcite (CaCO3, target
+\code{"calcite"}), where the only target element is Ca: with no Cl there is
+no production by low-energy neutron capture, and with no K, Ti or Fe
+all spallation and muon production is on Ca. Its spallation rates are
+the Ca rates of the CRONUScalc program (version 2.1 of the calibration
+of \insertCite{marrero2016cronusearth;textual}{TCNtools}), multiplied
+by the Ca mass fraction of calcite (0.400). Its muon model 1A
+parameters \eqn{f^*}{f*} and \eqn{\sigma_0}{sigma0} were fitted by
+Marrero et al. (2016) to a \nuclide{36}{Cl} profile in nearly pure
+carbonate, as the laboratory values of Heisinger et al. (2002a, b)
+overestimate production at depth by a factor of more than three. They
+were fitted with the spallation rate of the St scheme and are used with
+every scheme. The exponential muon rates of \nuclide{36}{Cl} are not
+published values: they are the sea level surface rates of model 1A with
+these parameters, so that both muon models agree at the surface.
+Published alternatives (\insertCite{braucher2011production;textual}{TCNtools},
+\insertCite{schimmelpfennig2009sources;textual}{TCNtools}) are listed
+in the notes of \code{\link[=tcn_params_table]{tcn_params_table()}}. The \nuclide{36}{Cl} calculator of
+\insertCite{schimmelpfennig2022crep;textual}{TCNtools} also computes
+muon production with the Heisinger framework rather than an exponential
+approximation.
+
 If a value is missing (\code{NA}), the function warns. Values can be
 supplied or replaced through \code{...}.
 }
@@ -109,6 +133,11 @@ tcn_params("Be10", scaling = "St", production_spallation = c(4.2, 0.2))
 
 # all parameters with their sources
 as.data.frame(tcn_params("C14", scaling = "Sa"))
+
+# 36Cl in pure calcite (target chosen automatically)
+cl <- tcn_params("Cl36", scaling = "St")
+cl$target
+cl$production
 }
 \references{
 \insertAllCited{}
@@ -116,10 +145,12 @@ as.data.frame(tcn_params("C14", scaling = "Sa"))
 Half-lives: \insertRef{chmeleff2010determination}{TCNtools},
 \insertRef{korschinek2010new}{TCNtools},
 \insertRef{nishiizumi2004preparation}{TCNtools},
-\insertRef{kutschera2019halflife}{TCNtools}.
+\insertRef{kutschera2019halflife}{TCNtools},
+\insertRef{kondev2021nubase2020}{TCNtools}.
 
 Muon model 1A parameters: \insertRef{lupker2015depthdependence}{TCNtools},
-\insertRef{balco2019cosmogenic}{TCNtools}.
+\insertRef{balco2019cosmogenic}{TCNtools},
+\insertRef{marrero2016cosmogenic}{TCNtools}.
 }
 \seealso{
 \code{\link[=tcn_params_list]{tcn_params_list()}} for several nuclides with one scheme,

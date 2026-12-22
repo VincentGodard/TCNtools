@@ -64,6 +64,7 @@ Each production pathway is reported separately.
 The faster the denudation, the smaller the concentration, and the larger the share of muons, which act at greater depths and are therefore felt longer by a particle on its way up:
 
 The function below computes the steady-state surface concentration at our site against the denudation rate, for one nuclide, and the tabs show the result for each nuclide.
+The density is 2.65 g/cm³ for quartz-bearing rock and 2.71 g/cm³ for calcite (^36^Cl).
 
 ```{r steady-fun}
 rates <- 10^seq(-1, 3, length.out = 100)  # m/Ma
@@ -71,7 +72,8 @@ plot_steady <- function(nuclide) {
   prm <- tcn_params(nuclide, scaling = "St")
   sn <- scaling_factor(45, 6, p, params = prm)
   pn <- prod_profile(prm, sn, muon_model = "balco2017_1a", pressure = p)
-  ss <- conc_steady_state(0, denudation_rate(rates, density = rho), pn)
+  dens <- if (prm$target == "calcite") 2.71 else rho
+  ss <- conc_steady_state(0, denudation_rate(rates, density = dens), pn)
   muons <- ss$muon_stop + ss$muon_fast
   op <- par(mar = c(5, 4, 1, 4) + 0.1)
   on.exit(par(op))
@@ -93,8 +95,8 @@ plot_steady <- function(nuclide) {
 
 ### Steady-state concentration against denudation rate {.tabset}
 
-```{r steady-curve, results = "asis", echo = FALSE, fig.cap = paste0("Steady-state surface concentration of ", c("^10^Be", "^26^Al", "^14^C", "^21^Ne"), " against denudation rate, total and muon contribution (left axis), and share of muons in the total (dashed, right axis).")}
-for (n in c("Be10", "Al26", "C14", "Ne21")) {
+```{r steady-curve, results = "asis", echo = FALSE, fig.cap = paste0("Steady-state surface concentration of ", c("^10^Be in quartz", "^26^Al in quartz", "^14^C in quartz", "^21^Ne in quartz", "^36^Cl in calcite"), " against denudation rate, total and muon contribution (left axis), and share of muons in the total (dashed, right axis).")}
+for (n in c("Be10", "Al26", "C14", "Ne21", "Cl36")) {
   cat("\n\n#### ", n, "\n\n", sep = "")
   plot_steady(n)
   cat("\n\n")
