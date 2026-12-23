@@ -124,9 +124,10 @@ test_that("draws are read accurately on the curve", {
 test_that("draws without solution are counted and kept as NA", {
   top <- conc_steady_state(0, 0, be_exp)$concentration
   set.seed(1)
-  out <- solve_denudation(c(0.97 * top, 2 * top), be_exp, sd = 0.05 * top,
-                          uncertainty = "monte_carlo", n = 1000,
-                          keep_draws = TRUE)
+  expect_warning(
+    out <- solve_denudation(c(0.97 * top, 2 * top), be_exp, sd = 0.05 * top,
+                            uncertainty = "monte_carlo", n = 1000,
+                            keep_draws = TRUE), "without solution")
   expect_gt(out$n_failed[1], 100)
   expect_equal(sum(is.na(out$draws_external[[1]])), out$n_failed[1])
   expect_length(out$draws_external[[1]], 1000)

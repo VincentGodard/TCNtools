@@ -53,7 +53,8 @@
 #'   no inheritance.
 #'
 #' @return Data frame with one row per time and depth (depths varying
-#'   fastest) and columns `time` (model time, a), `depth` (g/cm2),
+#'   fastest, times in increasing order and without duplicates, whatever
+#'   their order in `time`) and columns `time` (model time, a), `depth` (g/cm2),
 #'   `spallation`, `muon_stop`, `muon_fast` (concentration produced by each
 #'   pathway, at/g), `inherited` (what is left of a numeric `initial`,
 #'   at/g) and `concentration` (their sum, at/g).

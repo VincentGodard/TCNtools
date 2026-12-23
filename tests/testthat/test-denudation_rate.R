@@ -20,6 +20,28 @@ test_that("velocity to velocity needs no density", {
   expect_equal(denudation_rate(3, from = "g/cm2/a", to = "g/cm2/a"), 3)
 })
 
+test_that("missing rates stay missing", {
+  expect_equal(denudation_rate(c(5.3e-3, NA), 2.65, from = "g/cm2/a",
+                               to = "m/Ma"), c(20, NA))
+  expect_equal(denudation_rate(c(NA, 1), from = "mm/a", to = "m/Ma"),
+               c(NA, 1000))
+  expect_equal(denudation_rate(NA_real_, 2.65), NA_real_)
+  expect_equal(denudation_rate(c(1, NA), from = "g/cm2/a", to = "g/cm2/a"),
+               c(1, NA))
+  expect_error(denudation_rate(c(1, Inf), 2.65), "`x`")
+  expect_error(denudation_rate(NaN, 2.65), "`x`")
+  expect_error(denudation_rate(numeric(0), 2.65), "`x`")
+  expect_error(denudation_rate(1, NA_real_), "density")
+  # rates of solve_denudation(), one sample being saturated
+  be <- tcn_params("Be10", scaling = "St")
+  prof <- prod_profile(be, data.frame(spallation = 1, muons = 1),
+                       muon_model = "exponential")
+  res <- solve_denudation(c(1e5, 1e9), prof, sd = 1e3)
+  rate <- denudation_rate(res$denudation, density = 2.65, from = "g/cm2/a",
+                          to = "m/Ma")
+  expect_equal(is.na(rate), c(FALSE, TRUE))
+})
+
 test_that("arguments are validated", {
   expect_error(denudation_rate(1), "density")
   expect_error(denudation_rate(1, 0), "density")

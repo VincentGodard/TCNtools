@@ -20,7 +20,8 @@ bounds of the intervals.}
 }
 \value{
 Data frame with columns \code{time} (model time, a) and \code{depth}
-(g/cm2).
+(g/cm2). Times are in increasing order, without duplicates, whatever
+their order in \code{time}.
 }
 \description{
 Depth of a rock particle brought towards the surface by a denudation

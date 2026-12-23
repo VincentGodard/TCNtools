@@ -41,8 +41,8 @@
 #' quantiles of the solutions are returned. The draws of the production
 #' rates and of the half-life are the same for all samples of a nuclide and
 #' scaling scheme. Draws without solution are counted in `n_failed`, and the
-#' quantiles are those of the other draws. Use [set.seed()] for reproducible
-#' results.
+#' quantiles are those of the other draws, with a warning when more than 5%
+#' of the draws have no solution. Use [set.seed()] for reproducible results.
 #'
 #' Some parameters have no published standard deviation in
 #' [tcn_params_table()] (for instance the production rates of

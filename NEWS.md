@@ -171,3 +171,9 @@
   field would then apply to the whole past), and for the Sf and Sa schemes.
   `solve_exposure()` warns when an age exceeds the last time of the scaling
   factors.
+* `denudation_rate()` keeps `NA`, so that the rates of `solve_denudation()`
+  can be converted when some samples have no solution.
+* Monte Carlo uncertainties: warning when more than 5% of the draws of a
+  sample have no solution.
+* `particle_path()`, `conc_lagrangian()` and `conc_eulerian()` accept a
+  `time` equal to the total duration of the history up to a rounding error.

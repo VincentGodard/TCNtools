@@ -30,7 +30,8 @@
 #'   bounds of the intervals.
 #'
 #' @return Data frame with columns `time` (model time, a) and `depth`
-#'   (g/cm2).
+#'   (g/cm2). Times are in increasing order, without duplicates, whatever
+#'   their order in `time`.
 #'
 #' @section Vectorisation:
 #' One history and one final depth per call. `time` may have any length.
@@ -103,6 +104,9 @@ check_initial <- function(initial) {
 history_bounds <- function(history) c(0, cumsum(history$duration))
 
 #' Output times: interval bounds by default, else checked and sorted
+#'
+#' The total duration is a sum: a time equal to it as typed by the user may
+#' exceed it by a rounding error, and is then set to it.
 #' @noRd
 output_times <- function(history, time) {
   bounds <- history_bounds(history)
@@ -111,11 +115,11 @@ output_times <- function(history, time) {
   }
   check_finite_numeric(time, "time")
   total <- bounds[length(bounds)]
-  if (any(time < 0 | time > total)) {
+  if (any(time < 0 | time > total * (1 + 1e-9))) {
     stop("`time` must be between 0 and the total duration of `history` (",
          format(total), " a).", call. = FALSE)
   }
-  sort(unique(time))
+  sort(unique(pmin(time, total)))
 }
 
 #' Remaining denudation (g/cm2) from model time t to the end of the history

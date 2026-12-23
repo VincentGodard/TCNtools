@@ -130,9 +130,10 @@ test_that("linear and Monte Carlo uncertainties agree for small errors", {
 
 test_that("Monte Carlo stays on the side of the maximum of the solution", {
   set.seed(1)
-  out <- solve_exposure(6.5e5, be_exp, sd = 1e4, denudation = 5e-3,
-                        inheritance = 1e5, uncertainty = "monte_carlo",
-                        n = 1000, keep_draws = TRUE)
+  expect_warning(
+    out <- solve_exposure(6.5e5, be_exp, sd = 1e4, denudation = 5e-3,
+                          inheritance = 1e5, uncertainty = "monte_carlo",
+                          n = 1000, keep_draws = TRUE), "without solution")
   peak <- exposure_peak(be_exp, 0, 5e-3, 1e5)
   expect_equal(out$n_failed, sum(is.na(out$draws_external[[1]])))
   expect_lt(max(out$draws_internal[[1]], na.rm = TRUE), 1.05 * peak)
@@ -165,6 +166,22 @@ test_that("ages beyond the table of scaling factors give a warning", {
   # the St factors do not vary: the length of the table does not matter
   st <- tcn_params("Be10", scaling = "St")
   expect_no_warning(solve_exposure(conc, profile_to(2e4, st)))
+})
+
+test_that("many draws without solution give a warning", {
+  peak <- exposure_peak(be_exp, 0, 5e-3, 1e5)
+  top <- forward(peak, be_exp, 5e-3, 1e5)
+  mc <- function(conc) {
+    solve_exposure(conc, be_exp, sd = 0.02 * conc, denudation = 5e-3,
+                   inheritance = 1e5, uncertainty = "monte_carlo", n = 1000)
+  }
+  set.seed(1)
+  # just below the maximum, about half of the draws have no solution and
+  # the interval may leave the age out
+  expect_warning(out <- mc(c(2e5, 0.999 * top)),
+                 "sample\\(s\\) 2 \\([45][0-9]%\\)")
+  expect_gt(out$n_failed[2], 400)
+  expect_no_warning(mc(2e5))
 })
 
 test_that("output and invalid arguments", {

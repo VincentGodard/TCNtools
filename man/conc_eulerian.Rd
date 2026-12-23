@@ -34,7 +34,8 @@ for the bounds of the intervals.}
 }
 \value{
 Data frame with one row per time and depth (depths varying
-fastest) and columns \code{time} (model time, a), \code{depth} (g/cm2),
+fastest, times in increasing order and without duplicates, whatever
+their order in \code{time}) and columns \code{time} (model time, a), \code{depth} (g/cm2),
 \code{spallation}, \code{muon_stop}, \code{muon_fast} (concentration produced by each
 pathway, at/g), \code{inherited} (what is left of a numeric \code{initial},
 at/g) and \code{concentration} (their sum, at/g).

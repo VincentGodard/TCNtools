@@ -7,11 +7,13 @@
 denudation_rate(x, density = NULL, from = "m/Ma", to = "g/cm2/a")
 }
 \arguments{
-\item{x}{Numeric vector. Denudation rates in unit \code{from}, 0 or more.}
+\item{x}{Numeric vector. Denudation rates in unit \code{from}, 0 or more. \code{NA}
+is accepted and gives \code{NA}, so that the rates of \code{\link[=solve_denudation]{solve_denudation()}}
+can be converted when some samples have no solution.}
 
 \item{density}{Numeric vector. Density of the eroded material (g/cm3,
-strictly positive). Required when exactly one of \code{from} and \code{to} is \code{"g/cm2/a"},
-ignored otherwise.}
+strictly positive). Required when exactly one of \code{from} and \code{to} is
+\code{"g/cm2/a"}, ignored otherwise.}
 
 \item{from, to}{Character scalars. Units of \code{x} and of the result:
 \code{"m/Ma"}, \code{"mm/ka"}, \code{"cm/a"}, \code{"mm/a"} or \code{"g/cm2/a"}. Default from
@@ -45,5 +47,6 @@ denudation_rate(0.0053, density = 2.65, from = "g/cm2/a", to = "m/Ma")
 denudation_rate(0.1, from = "mm/a", to = "m/Ma")
 }
 \seealso{
-\code{\link[=conc_steady_state]{conc_steady_state()}}, \code{\link[=conc_eulerian]{conc_eulerian()}}, \code{\link[=conc_lagrangian]{conc_lagrangian()}}.
+\code{\link[=conc_steady_state]{conc_steady_state()}}, \code{\link[=conc_eulerian]{conc_eulerian()}}, \code{\link[=conc_lagrangian]{conc_lagrangian()}},
+\code{\link[=solve_denudation]{solve_denudation()}}.
 }

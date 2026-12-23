@@ -31,7 +31,8 @@
 #'   duration) at which the concentration is returned. `NULL` (default)
 #'   for the bounds of the intervals.
 #'
-#' @return Data frame with one row per time and columns `time` (model
+#' @return Data frame with one row per time (in increasing order, without
+#'   duplicates, whatever their order in `time`) and columns `time` (model
 #'   time, a), `depth` (depth of the particle, g/cm2), `spallation`,
 #'   `muon_stop`, `muon_fast` (concentration produced by each pathway,
 #'   at/g), `inherited` (what is left of a numeric `initial`, at/g) and

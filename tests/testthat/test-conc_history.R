@@ -171,6 +171,26 @@ test_that("concentration relaxes to the steady state of the new rate", {
   }
 })
 
+test_that("the total duration is accepted whatever its rounding", {
+  # the sum of these durations is 98939.1 minus a rounding error
+  h <- data.frame(duration = c(21215, 65167.7, 12556.4), denudation = 1e-3)
+  total <- cumsum(h$duration)[3]
+  expect_true(98939.1 > total)
+  expect_equal(particle_path(h, time = 98939.1)$depth, 0)
+  eul <- conc_eulerian(h, prof_exp, time = c(0, 98939.1))
+  lag <- conc_lagrangian(h, prof_exp, time = c(0, 98939.1))
+  expect_equal(eul$time, c(0, total))
+  expect_equal(eul$concentration[2], conc_eulerian(h, prof_exp)$concentration[4])
+  expect_equal(lag$concentration[2], eul$concentration[2])
+  expect_error(particle_path(h, time = 98939.2), "between 0")
+  expect_error(particle_path(h, time = -1e-3), "between 0")
+})
+
+test_that("output times are sorted, without duplicates", {
+  h <- data.frame(duration = 100, denudation = 1)
+  expect_equal(particle_path(h, time = c(100, 0, 50, 0))$time, c(0, 50, 100))
+})
+
 test_that("output layout: depths vary fastest, default times are bounds", {
   out <- conc_eulerian(history, prof_exp, depth = c(0, 10))
   expect_equal(out$time, rep(c(0, 2e5, 2.5e5, 3.5e5), each = 2))

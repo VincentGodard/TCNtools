@@ -1,6 +1,6 @@
 # Uncertainties of solve_denudation() and solve_exposure(). Both functions
-# describe a sample by the same elements (see invert_samples()), x being the
-# unknown: denudation rate (g/cm2/a) or exposure age (a).
+# describe a sample by the same elements (see uncertainty_columns()), x being
+# the unknown: denudation rate (g/cm2/a) or exposure age (a).
 
 #' Relative standard deviations of the production rates and of the half-life
 #'
@@ -114,7 +114,7 @@ draw_key <- function(profile) paste(profile$nuclide, profile$scaling_scheme)
 #' draw rescales the components, and x is read where the resulting curve
 #' crosses the drawn concentration, on the same side (rising or falling) as
 #' the solution without uncertainty.
-#' @param s Sample description, see invert_samples().
+#' @param s Sample description, see uncertainty_columns().
 #' @param draws Matrix of `common_draws()` for the nuclide of the sample.
 #' @return List with `summary` (data frame of one row), `internal` and
 #'   `external` (draws of x, NA without solution).
@@ -239,6 +239,15 @@ uncertainty_columns <- function(samples, uncertainty, n, keep_draws) {
     propagate_mc(s, draws[[draw_key(s$profile)]])
   })
   out <- do.call(rbind, lapply(res, `[[`, "summary"))
+  failed <- out$n_failed / n
+  many <- which(failed > 0.05)
+  if (length(many) > 0L) {
+    warning("Many draws without solution for sample(s) ",
+            paste(sprintf("%d (%.0f%%)", many, 100 * failed[many]),
+                  collapse = ", "),
+            ": the quantiles only describe the other draws and may leave ",
+            "the solution out.", call. = FALSE)
+  }
   if (keep_draws) {
     out$draws_internal <- lapply(res, `[[`, "internal")
     out$draws_external <- lapply(res, `[[`, "external")

@@ -33,7 +33,8 @@ duration) at which the concentration is returned. \code{NULL} (default)
 for the bounds of the intervals.}
 }
 \value{
-Data frame with one row per time and columns \code{time} (model
+Data frame with one row per time (in increasing order, without
+duplicates, whatever their order in \code{time}) and columns \code{time} (model
 time, a), \code{depth} (depth of the particle, g/cm2), \code{spallation},
 \code{muon_stop}, \code{muon_fast} (concentration produced by each pathway,
 at/g), \code{inherited} (what is left of a numeric \code{initial}, at/g) and
