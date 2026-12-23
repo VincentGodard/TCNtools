@@ -166,3 +166,8 @@
   infinite or repeated parameters in `tcn_params()`. Changing
   `alpha_muon_fast` without `sigma0_muon_fast` gives a warning, since the two
   are fitted together.
+* `prod_profile()` warns when the scaling factors do not match the scheme of
+  the parameters, when Lm factors are given at a single time (the present
+  field would then apply to the whole past), and for the Sf and Sa schemes.
+  `solve_exposure()` warns when an age exceeds the last time of the scaling
+  factors.

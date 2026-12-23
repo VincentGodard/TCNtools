@@ -118,6 +118,13 @@ first exceeds \code{tolerance}.
 there are several rows). With several rows, the factors are taken as
 constant from each time to the next (piecewise constant in time), and
 the profile depends on time.
+
+The factors must be those of the scheme of \code{params}. A warning is given
+when they are known to come from another one (column \code{rigidity} of
+\code{\link[=scaling_factor]{scaling_factor()}}), when the scheme is Lm and there is a single row,
+which would apply the factors of one time to the whole past, and for the
+Sf and Sa schemes, whose factors are not computed by TCNtools before
+version 1.1.
 }
 \section{Vectorisation}{
 

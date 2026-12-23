@@ -23,7 +23,9 @@
 #' `age` is the younger age and `age_2` the older one.
 #'
 #' Ages are counted from the sampling, taken as the year 2010 for scaling
-#' factors that vary with time (see [scaling_factor()]).
+#' factors that vary with time (see [scaling_factor()]). The table of factors
+#' given to [prod_profile()] should cover the exposure: beyond its last time
+#' the last factors are used, with a warning if an age is concerned.
 #'
 #' @inheritSection solve_denudation Thickness and shielding
 #'
@@ -120,12 +122,33 @@ solve_exposure <- function(concentration, profile, sd = NULL, denudation = 0,
   })
   out$age <- vapply(samples, `[[`, numeric(1), "x")
   out$age_2 <- vapply(samples, `[[`, numeric(1), "x_2")
+  warn_short_scaling(pmax(out$age, out$age_2, na.rm = TRUE), input$profiles)
   if (!is.null(sd)) {
     out <- cbind(out, uncertainty_columns(samples, uncertainty, n,
                                           keep_draws))
   }
   out$status <- vapply(samples, `[[`, character(1), "status")
   out
+}
+
+#' Warn when an age exceeds the table of scaling factors of its profile
+#' @param age Oldest solution of each sample (a), possibly `NA`.
+#' @noRd
+warn_short_scaling <- function(age, profiles) {
+  last <- vapply(profiles, function(p) {
+    sc <- p$scaling
+    varies <- any(sc$spallation != sc$spallation[1L]) ||
+      any(sc$muons != sc$muons[1L])
+    if (varies) sc$time[nrow(sc)] else Inf
+  }, numeric(1))
+  short <- which(age > last)
+  if (length(short) > 0L) {
+    warning("Age beyond the last time of the scaling factors (",
+            paste(unique(format(last[short], trim = TRUE)), collapse = ", "),
+            " a) for sample(s) ", paste(short, collapse = ", "),
+            ": the last factors are used beyond it. Build the profile with ",
+            "a longer series of times.", call. = FALSE)
+  }
 }
 
 #' Grid of exposure times around a solution

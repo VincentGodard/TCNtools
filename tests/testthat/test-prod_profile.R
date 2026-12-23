@@ -100,6 +100,32 @@ test_that("Lm scaling_factor output can be used directly", {
   expect_equal(out$spallation, 4.00 * s$spallation)
 })
 
+test_that("factors that do not match the scheme give a warning", {
+  lm <- tcn_params("Be10", scaling = "Lm")
+  s_st <- scaling_factor(20, 6, 800, params = be)
+  s_lm <- scaling_factor(20, 6, 800, time = c(0, 1000), params = lm,
+                         geomag_model = "lifton2014")
+  profile <- function(params, scaling) {
+    prod_profile(params, scaling, muon_model = "exponential")
+  }
+  expect_no_warning(profile(be, s_st))
+  expect_no_warning(profile(lm, s_lm))
+  expect_warning(profile(lm, s_st), "St")
+  expect_warning(profile(be, s_lm), "Lm")
+  # a table made by hand has no `rigidity`: nothing to compare
+  expect_no_warning(profile(be, site))
+  expect_no_warning(profile(lm, s_lm[c("time", "spallation", "muons")]))
+  # Lm with the present-day factors only
+  expect_warning(profile(lm, s_lm[1, ]), "single time")
+  # the calculation goes on with the given factors
+  for (scheme in c("Sf", "Sa")) {
+    prm <- tcn_params("Be10", scaling = scheme)
+    expect_warning(prof <- profile(prm, site), "v1.1")
+    expect_equal(predict(prof, 0)$spallation,
+                 3.2 * prm$production$value[1])
+  }
+})
+
 test_that("nnls solves small known problems", {
   a <- diag(3)
   expect_equal(nnls(a, c(1, -2, 3)), c(1, 0, 3))

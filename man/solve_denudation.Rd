@@ -75,6 +75,11 @@ is not the case, the result is an apparent rate.
 The concentration decreases when the denudation rate increases, so there
 is one solution, or none when the measured concentration is above that of
 a surface without denudation (saturation).
+
+When the scaling factors vary with time (Lm scheme), those of the last
+time given to \code{\link[=prod_profile]{prod_profile()}} are used for all older times. The table
+should cover several times the time needed to erode one attenuation length
+of spallation (160 g/cm2), i.e. 60 ka at 10 m/Ma.
 }
 \section{Thickness and shielding}{
 

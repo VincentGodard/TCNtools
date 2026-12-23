@@ -98,7 +98,9 @@ production has levelled off. Some concentrations are then reached twice:
 \code{age} is the younger age and \code{age_2} the older one.
 
 Ages are counted from the sampling, taken as the year 2010 for scaling
-factors that vary with time (see \code{\link[=scaling_factor]{scaling_factor()}}).
+factors that vary with time (see \code{\link[=scaling_factor]{scaling_factor()}}). The table of factors
+given to \code{\link[=prod_profile]{prod_profile()}} should cover the exposure: beyond its last time
+the last factors are used, with a warning if an age is concerned.
 }
 \section{Uncertainties}{
 

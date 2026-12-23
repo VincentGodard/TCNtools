@@ -44,6 +44,13 @@
 #' constant from each time to the next (piecewise constant in time), and
 #' the profile depends on time.
 #'
+#' The factors must be those of the scheme of `params`. A warning is given
+#' when they are known to come from another one (column `rigidity` of
+#' [scaling_factor()]), when the scheme is Lm and there is a single row,
+#' which would apply the factors of one time to the whole past, and for the
+#' Sf and Sa schemes, whose factors are not computed by TCNtools before
+#' version 1.1.
+#'
 #' @param params A [tcn_params()] object for the nuclide.
 #' @param scaling Data frame of scaling factors of the site, from
 #'   [scaling_factor()] with the scheme of `params`: one row (constant
@@ -128,6 +135,7 @@ prod_profile <- function(params, scaling, muon_model, pressure = NULL,
                          representation = "tabulated", nodes = NULL,
                          fit_lengths = NULL, tolerance = 0.01) {
   check_tcn_params(params)
+  warn_scaling_scheme(params$scaling, scaling)
   scaling <- check_scaling_table(scaling)
   if (identical(muon_model, "balco2017_1b")) {
     stop("Muon model 1B of Balco (2017) not available before v1.1.",
@@ -355,6 +363,40 @@ print.tcn_production <- function(x, ...) {
 default_profile_nodes <- function() {
   sort(unique(c(0, exp(seq(0, log(1.999e5), length.out = 200)),
                 seq(0, 2e4, length.out = 50))))
+}
+
+#' Warn when scaling factors do not fit the scheme of the parameters
+#'
+#' The `rigidity` column of `scaling_factor()` tells the scheme: `NA` for St,
+#' a value for Lm. Tables made by hand may not have it.
+#' @noRd
+warn_scaling_scheme <- function(scheme, scaling) {
+  if (!is.data.frame(scaling)) {
+    return(invisible())
+  }
+  if (scheme %in% c("Sf", "Sa")) {
+    warning("The scaling factors of the ", scheme, " scheme are not ",
+            "available before v1.1: those given in `scaling` are used ",
+            "without any check.", call. = FALSE)
+    return(invisible())
+  }
+  rigidity <- scaling[["rigidity"]]
+  if (!is.null(rigidity)) {
+    found <- if (all(is.na(rigidity))) "St" else "Lm"
+    if (found != scheme) {
+      warning("The parameters are those of the ", scheme, " scheme, but the ",
+              "scaling factors are those of the ", found, " scheme. ",
+              "Production rates are only valid with the factors of their ",
+              "own scheme.", call. = FALSE)
+      return(invisible())
+    }
+  }
+  if (scheme == "Lm" && nrow(scaling) == 1L) {
+    warning("Lm scheme with scaling factors at a single time: they are ",
+            "applied to the whole past. Give scaling_factor() a vector of ",
+            "times that covers the exposure.", call. = FALSE)
+  }
+  invisible()
 }
 
 #' Check a table of scaling factors

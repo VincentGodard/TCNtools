@@ -4,8 +4,9 @@ profile_of <- function(nuclide, scaling = "St", muons = "balco2017_1a") {
   s <- if (scaling == "St") {
     scaling_factor(45, 6, p, params = prm)
   } else {
-    scaling_factor(45, 6, p, time = seq(0, 1e6, by = 5e3), params = prm,
-                   geomag_model = "lifton2014")
+    # up to 5 Ma: older than the second age of the two-age tests
+    scaling_factor(45, 6, p, time = c(seq(0, 1e6, by = 5e3), 5e6),
+                   params = prm, geomag_model = "lifton2014")
   }
   prod_profile(prm, s, muon_model = muons, pressure = p)
 }
@@ -145,6 +146,25 @@ test_that("Monte Carlo stays on the side of the maximum of the solution", {
   expect_equal(out$n_failed, 0L)
   expect_equal((out$upper_external - out$lower_external) / 2,
                lin$sd_external, tolerance = 0.1)
+})
+
+test_that("ages beyond the table of scaling factors give a warning", {
+  lm <- tcn_params("Be10", scaling = "Lm")
+  profile_to <- function(last, params = lm) {
+    s <- scaling_factor(20, 6, p, time = seq(0, last, by = 1000),
+                        params = params, geomag_model = "lifton2014")
+    prod_profile(params, s, muon_model = "exponential")
+  }
+  conc <- c(1e5, 2e6)
+  expect_warning(short <- solve_exposure(conc, profile_to(2e4)),
+                 "sample(s) 2", fixed = TRUE)
+  expect_no_warning(full <- solve_exposure(conc, profile_to(1e6)))
+  # the last factors are used beyond the table: 9% too young here
+  expect_equal(short$age[1], full$age[1])
+  expect_equal(short$age[2] / full$age[2], 0.91, tolerance = 0.01)
+  # the St factors do not vary: the length of the table does not matter
+  st <- tcn_params("Be10", scaling = "St")
+  expect_no_warning(solve_exposure(conc, profile_to(2e4, st)))
 })
 
 test_that("output and invalid arguments", {
