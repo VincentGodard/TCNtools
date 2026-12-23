@@ -12,11 +12,11 @@
 #' `pmag_consts.mat` of CRONUScalc (times in years before 2010):
 #' \itemize{
 #'   \item 0 to 60 a (2010 to 1950 CE): DGRF / IGRF-11
-#'     \insertCite{finlay2010international}{TCNtools};
-#'   \item 60 a to 3 ka: CALS3k.3 \insertCite{korte2009geomagnetic}{TCNtools};
-#'   \item 3 to 7 ka: CALS7k.2 \insertCite{korte2005continuous}{TCNtools};
-#'   \item 7 to 18 ka: GLOPIS-75 \insertCite{laj2004high}{TCNtools};
-#'   \item 18 ka to 2 Ma: PADM2M \insertCite{ziegler2011padm2m}{TCNtools};
+#'     \insertCite{finlay2010international}{TCNtools},
+#'   \item 60 a to 3 ka: CALS3k.3 \insertCite{korte2009geomagnetic}{TCNtools},
+#'   \item 3 to 7 ka: CALS7k.2 \insertCite{korte2005continuous}{TCNtools},
+#'   \item 7 to 18 ka: GLOPIS-75 \insertCite{laj2004high}{TCNtools},
+#'   \item 18 ka to 2 Ma: PADM2M \insertCite{ziegler2011padm2m}{TCNtools},
 #'   \item 2 to 10 Ma: constant moment ratio 0.7048, the value used by
 #'     CRONUScalc (its origin is not documented, it is not the mean of the
 #'     record).
@@ -118,7 +118,7 @@ geomag_history <- function(time, model) {
 #' Effective vertical cutoff rigidity \eqn{R_c}{Rc} of a site for a
 #' geocentric dipole field. The cutoff rigidity is the minimum rigidity
 #' (momentum per unit charge, in GV) that a primary cosmic-ray particle
-#' must have to reach the atmosphere at a given location; the effective
+#' must have to reach the atmosphere at a given location. The effective
 #' vertical cutoff rigidity applies to vertically incident particles and
 #' accounts for the penumbral region of alternating allowed and forbidden
 #' trajectories \insertCite{lifton2014scaling}{TCNtools}. Particles of
@@ -236,7 +236,7 @@ cutoff_rigidity <- function(latitude, longitude, moment_ratio,
     d <- c(6.89901, -103.241, 522.061, -1152.15, 1189.18, -448.004)
     rc <- moment_ratio * (d[1] * c_lat + d[2] * c_lat^2 + d[3] * c_lat^3 +
                             d[4] * c_lat^4 + d[5] * c_lat^5 + d[6] * c_lat^6)
-    # The fit goes slightly negative near 78 degrees: clamp, as CRONUScalc.
+    # The fit is slightly negative from 75 to 82 degrees: clamp, as CRONUScalc.
     pmax(rc, 0)
   }
 }

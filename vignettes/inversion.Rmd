@@ -106,14 +106,15 @@ mc[c("denudation", "lower_internal", "upper_internal", "lower_external",
 ```
 
 `n_failed` counts the draws above saturation, for which there is no rate.
-When there are many of them, the quantiles describe only the draws that have a solution, and the measurement is best read as an upper limit on the denudation rate.
+The quantiles describe only the draws that have a solution.
+When more than 5% of the draws have none, as here, a warning is given, and the measurement is best read as an upper limit on the denudation rate.
 With `keep_draws = TRUE`, all the draws are returned in list columns:
 
 ```{r mc-fig, fig.cap = "Denudation rates drawn for a sample close to saturation, with the measurement uncertainty only (internal) and with all uncertainties (external). Dashed line: rate without uncertainty."}
-to_m_Ma <- function(x) denudation_rate(x[!is.na(x)], density = rho,
-                                       from = "g/cm2/a", to = "m/Ma")
-int <- density(to_m_Ma(mc$draws_internal[[1]]), from = 0)
-ext <- density(to_m_Ma(mc$draws_external[[1]]), from = 0)
+to_m_Ma <- function(x) denudation_rate(x, density = rho, from = "g/cm2/a",
+                                       to = "m/Ma")
+int <- density(to_m_Ma(mc$draws_internal[[1]]), from = 0, na.rm = TRUE)
+ext <- density(to_m_Ma(mc$draws_external[[1]]), from = 0, na.rm = TRUE)
 plot(ext, lwd = 2, main = "", xlab = "Denudation rate (m/Ma)",
      ylim = range(0, int$y, ext$y))
 lines(int, lwd = 2, col = "#d95f02")
@@ -149,7 +150,7 @@ solve_exposure(1e5, prof, inheritance = c(0, 2e4, 5e4))$age
 ```
 
 With both inheritance and denudation, the concentration can rise to a maximum, then decrease: the production levels off while the inheritance keeps decaying.
-Concentrations between the long-term value and the maximum are then reached twice.
+Concentrations between the long-term value (or the inheritance, if it is higher) and the maximum are then reached twice.
 
 ```{r two-ages, fig.cap = "Concentration of ^10^Be with an inheritance of 5e5 at/g and a denudation rate of 10 m/Ma. The dotted line is a measured concentration that has two possible ages (points)."}
 eps <- denudation_rate(10, density = rho)

@@ -117,9 +117,10 @@ without reworking layers 5 to 8:
   it: Sa is nuclide-specific.
 - Muon handling in layer 5 is a choice separate from the spallation
   scheme (LSD can scale muons from the Sato muon fluxes).
-- Layer 1 keeps the Sf and Sa rates (done and checked). Downstream
-  functions given `scaling = "Sf"` or `"Sa"` stop with an explicit message
-  ("Sf/Sa scaling not available before v1.1") until 4b exists.
+- Layer 1 keeps the Sf and Sa rates (done and checked). Until 4b exists,
+  `scaling_factor()` stops for these schemes ("Sf/Sa scaling not available
+  before v1.1"), and `prod_profile()` warns but uses the factors it is given
+  (decided 2026-12-22).
 - v0.1.0 has `scaling_lsd`: TCNbook and the student lab lose it in v1.0
   until v1.1 (they stay on v0.1.0 until then anyway).
 
@@ -225,7 +226,7 @@ tests.
     < 0.2%, last segment extended beyond the last node. Fast muons fit
     to < 1%. Implemented in `prod_profile()` (class `tcn_production`,
     `predict()` method, elements `terms` with `scaled_by`, `table`,
-    `scaling` piecewise constant in time, `fit` diagnostics). Original
+    `scaling_factors` piecewise constant in time, `fit` diagnostics). Original
     decision, kept for the record:
   - **Representation of the 1A profile (first decision):** `"fit"` by default, a sum of
     exponentials fitted per site and per pathway (capture, fast) on the
@@ -271,7 +272,7 @@ tests.
   note `1-projects/declic/tcntools/layer6_solvers_report.md`):
   - **Time:** `history` uses forward model time (durations of intervals of
     constant denudation), not ages before present. The conversion to the
-    years before 2010 of `scaling_factor()` / `profile$scaling` is done
+    years before 2010 of `scaling_factor()` / `profile$scaling_factors` is done
     once, internally, and tested.
   - **Return shape:** long data frame (`time, z, C`, extensible with
     columns such as nuclide or scenario), for every `conc_*` function, not
@@ -290,7 +291,7 @@ tests.
     returns `Inf` with a warning (no saturation without decay), not an
     error.
   - **Time-dependent scaling in `conc_eulerian`** (Lm, later Sf/Sa): yes.
-    `profile$scaling` drives both solvers: the intervals of `history` are
+    `profile$scaling_factors` drives both solvers: the intervals of `history` are
     split at the scaling breakpoints, each step stays exact. Convention:
     the end of `history` is the sampling time, i.e. t = 0 in years before
     2010. Scaling constant beyond the last row (as `geomag_history()`
@@ -331,6 +332,16 @@ tests.
   `cronus_v3_be10.csv`), spallation rate adjusted on one age: St ages within
   0.04% and rates within 0.3%, Lm within 1.2% and 0.9% (different
   geomagnetic history, not investigated further).
+- **Review of layers 1 to 7** (2026-12-22, branch `layer-07-inversion`):
+  `scaling` is always a scheme name, factors are `scaling_factors`
+  (argument of `prod_muons()`, `prod_spallation()`, `prod_profile()`, and
+  element of `tcn_production`). `pressure` is limited to 1100 hPa (catches
+  Pa). `prod_profile()` warns for factors of another scheme (`rigidity`
+  column) and for Lm factors at a single time, `solve_exposure()` for ages
+  beyond the table, Monte Carlo for more than 5% of draws without solution
+  (quantiles unchanged). Recommended Lm times:
+  `c(seq(0, 5e4, by = 100), seq(51000, 2e6, by = 1000))`, ages within 1%
+  beyond 1 ka, against 10% with 1000 a steps.
 - **Example data:** the v0.1.0 exported dataset `tcn_depth_profiles` (from
   `dev/data/data_external/profiles.ods`) can serve as example data for
   layer 7, even with `depth_profile_mc` deferred.

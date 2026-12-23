@@ -41,6 +41,8 @@ rate calibrated with one scheme is wrong with another.
 The four schemes are those of @borchers2016geological: `"St"`
 [@stone2000air], `"Lm"` (St with a time-dependent geomagnetic field),
 `"Sf"` and `"Sa"` [@lifton2014scaling].
+Production rates are available for the four of them, but TCNtools only
+computes the scaling factors of `"St"` and `"Lm"` until version 1.1.
 The target is quartz for ^10^Be, ^26^Al, ^14^C and ^21^Ne, and pure
 calcite (CaCO~3~) for ^36^Cl.
 It is chosen automatically from the nuclide, so `target` only needs to be
@@ -63,10 +65,11 @@ be$nuclide
 
 The half-lives are 1.387 ± 0.012 Ma for ^10^Be
 [@chmeleff2010determination; @korschinek2010new], 0.705 ± 0.017 Ma for
-^26^Al [@nishiizumi2004preparation] and 5700 ± 30 a for
-^14^C [@kutschera2019halflife] and 301 ± 2 ka for ^36^Cl, the value
-used in the calibration of @marrero2016cronusearth, which agrees with the
-301.3 ± 1.5 ka of the NUBASE2020 evaluation [@kondev2021nubase2020].
+^26^Al [@nishiizumi2004preparation], 5700 ± 30 a for
+^14^C [@kutschera2019halflife] and 301 ± 2 ka for ^36^Cl.
+This last value is that used in the calibration of
+@marrero2016cronusearth, and agrees with the 301.3 ± 1.5 ka of the
+NUBASE2020 evaluation [@kondev2021nubase2020].
 ^21^Ne is stable: its half-life is `Inf` and its decay constant
 is exactly zero, so formulas written with $\lambda$ stay valid for it.
 
@@ -76,9 +79,9 @@ lambda <- sapply(nuclides, function(n)
   tcn_params(n, scaling = "St")$nuclide$lambda[["value"]])
 lambda
 
-t <- 10^seq(2, 7.5, length.out = 300)   # years
+t <- 10^seq(2, 7.5, length.out = 300)   # a
 # nuclide colours of Balco (2018), https://cosmognosis.wordpress.com/2018/10/08/what-color-is-beryllium-10/
-# (GMT HSV face colours; outline colour for 21Ne lines, too pale on white),
+# (GMT HSV face colours, and the outline colour for 21Ne, too pale on white),
 # and a green chosen here for 36Cl
 cols <- c(Be10 = "#F74A4A", Al26 = "#4090E6", C14 = "#FFA826", Ne21 = "#EFFF40",
           Cl36 = "#3CA05A")
@@ -182,8 +185,8 @@ cutoff rigidity is higher, and the attenuation length is greater
 Their compilation of measurements in rock and in the atmosphere shows the
 attenuation length increasing towards low latitudes, and no longer
 changing above 60° [@gosse2001terrestrial, their Fig. 6].
-TCNtools uses a single value for all sites; it can be replaced through
-`tcn_params()` (see below).
+TCNtools uses a single value for all sites.
+It can be replaced through `tcn_params()` (see below).
 
 The muon rates are those of @braucher2011production for ^10^Be
 and ^26^Al, of @lupker2015depthdependence for ^14^C, and
@@ -228,8 +231,8 @@ plot_slhl_profile <- function(nuclide, scaling = "St") {
 }
 ```
 
-For ^10^Be, spallation dominates in the first few hundred g/cm² (about
-2 m of rock), below which muons take over.
+For ^10^Be, spallation dominates down to about 740 g/cm² (almost 3 m of
+rock), below which muons take over.
 This matters for samples that were shielded, eroded rapidly or exhumed
 from depth.
 

@@ -64,6 +64,9 @@
 #' @references
 #' \insertAllCited{}
 #'
+#' @seealso [scaling_factor()], [scaling_st()] and [scaling_lm()], which take
+#'   this pressure as input.
+#'
 #' @examples
 #' # Standard atmosphere
 #' atm_pressure(c(0, 1000, 3000), model = "stone2000")

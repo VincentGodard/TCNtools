@@ -43,11 +43,11 @@ One model is available for now, \code{"lifton2014"}: the framework of
 \code{pmag_consts.mat} of CRONUScalc (times in years before 2010):
 \itemize{
 \item 0 to 60 a (2010 to 1950 CE): DGRF / IGRF-11
-\insertCite{finlay2010international}{TCNtools};
-\item 60 a to 3 ka: CALS3k.3 \insertCite{korte2009geomagnetic}{TCNtools};
-\item 3 to 7 ka: CALS7k.2 \insertCite{korte2005continuous}{TCNtools};
-\item 7 to 18 ka: GLOPIS-75 \insertCite{laj2004high}{TCNtools};
-\item 18 ka to 2 Ma: PADM2M \insertCite{ziegler2011padm2m}{TCNtools};
+\insertCite{finlay2010international}{TCNtools},
+\item 60 a to 3 ka: CALS3k.3 \insertCite{korte2009geomagnetic}{TCNtools},
+\item 3 to 7 ka: CALS7k.2 \insertCite{korte2005continuous}{TCNtools},
+\item 7 to 18 ka: GLOPIS-75 \insertCite{laj2004high}{TCNtools},
+\item 18 ka to 2 Ma: PADM2M \insertCite{ziegler2011padm2m}{TCNtools},
 \item 2 to 10 Ma: constant moment ratio 0.7048, the value used by
 CRONUScalc (its origin is not documented, it is not the mean of the
 record).

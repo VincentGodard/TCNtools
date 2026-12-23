@@ -99,7 +99,7 @@
   length and `representation = "fit"` explained, closed-form schemes of
   `conc_steady_state()` and `conc_eulerian()` described in more detail.
 * Documentation revised after the review of 2026-12-09: time unit `a`
-  everywhere (`ka`, `Ma`; units `at/g/a`, `g/cm2/a`, and `denudation_rate()`
+  everywhere (`ka`, `Ma`, units `at/g/a`, `g/cm2/a`, and `denudation_rate()`
   units `"cm/a"`, `"mm/a"`, `"g/cm2/a"`), vignette figures for the four
   nuclides in tabs, ERA-40 pressure for the example site, the spallation
   attenuation length and its variation with latitude explained, the
@@ -181,3 +181,8 @@
   sample have no solution.
 * `particle_path()`, `conc_lagrangian()` and `conc_eulerian()` accept a
   `time` equal to the total duration of the history up to a rounding error.
+* Documentation: choice of the times of the Lm scaling factors (steps of
+  100 a over the last 50 ka, used in the examples and vignettes), effect of
+  the muon model at high denudation rates (the vignette on production said
+  low rates), size of the differences between the pressure models, and
+  schemes for which scaling factors are available.

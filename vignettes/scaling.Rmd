@@ -23,7 +23,7 @@ The field deflects the primary particles of low rigidity, more strongly at low g
 TCNtools follows the scaling schemes of @borchers2016geological.
 Two of them are available:
 
-- `"St"`: the polynomials of @lal1991cosmic as recast in terms of pressure by @stone2000air, a function of latitude and pressure only, constant in time;
+- `"St"`: the polynomials of @lal1991cosmic as recast in terms of pressure by @stone2000air, a function of latitude and pressure only, constant in time.
 - `"Lm"`: the same scheme, with the latitude effect computed from the cutoff rigidity of the site for a geomagnetic field that varies through time.
 
 The `"Sf"` and `"Sa"` schemes of @lifton2014scaling arrive in version 1.1.
@@ -42,7 +42,8 @@ cbind(pressure = p, scaling_st(45, p))
 
 The spallation factor increases about exponentially with elevation, and more steeply than the muon factor, because muons are less attenuated in the atmosphere.
 It also increases with latitude, up to 60°, beyond which the geomagnetic shielding decreases sharply and the factor no longer changes.
-The figure below uses the standard atmosphere (`model = "stone2000"`), the same pressure at a given elevation everywhere, so that only the latitude effect appears; for an actual site, use `model = "era40"` (see `vignette("atmosphere")`).
+The figure below uses the standard atmosphere (`model = "stone2000"`), the same pressure at a given elevation everywhere, so that only the latitude effect appears.
+For an actual site, use `model = "era40"` (see `vignette("atmosphere")`).
 
 ```{r st-latitude, fig.cap = "Spallation scaling factor of the St scheme against elevation, for several latitudes (standard atmosphere)."}
 z <- seq(0, 5000, by = 50)
@@ -61,7 +62,8 @@ legend("topleft", paste0(lat, "°"), col = cols, lwd = 2, bty = "n",
 ## The Lm scheme
 
 In the Lm scheme the latitude effect is expressed through the effective vertical cutoff rigidity $R_c$ (GV).
-The cutoff rigidity is the minimum rigidity (momentum per unit charge) that a primary cosmic-ray particle must have to reach the atmosphere at a given location; the effective vertical cutoff rigidity applies to vertically incident particles and accounts for the penumbral region, where allowed and forbidden trajectories alternate [@lifton2014scaling].
+The cutoff rigidity is the minimum rigidity (momentum per unit charge) that a primary cosmic-ray particle must have to reach the atmosphere at a given location.
+The effective vertical cutoff rigidity applies to vertically incident particles and accounts for the penumbral region, where allowed and forbidden trajectories alternate [@lifton2014scaling].
 It is highest at the geomagnetic equator (about 15 GV for the present field) and decreases towards the geomagnetic poles.
 Three functions compute the scaling factors, each doing one step.
 
@@ -101,7 +103,8 @@ legend("topright", c("elsasser", "lifton"), col = c("black", "#d95f02"),
        lwd = 2, bty = "n")
 ```
 
-The Lifton relation gives cutoff rigidities up to about 17% higher than the Elsasser relation between 20 and 40°; above 60° the relative difference is larger, on rigidities below 1 GV.
+The Lifton relation gives cutoff rigidities up to about 17% higher than the Elsasser relation between 20 and 40°.
+Above 60° the relative difference is larger, on rigidities below 1 GV.
 
 A weaker field means a lower cutoff rigidity and higher production.
 
@@ -133,7 +136,8 @@ abline(h = s_st$spallation, lty = 2, lwd = 2)
 The two schemes are not expected to agree at any given time: each comes with its own calibrated production rates.
 In the Lm scheme the muon factor does not vary with time: it is that of the St scheme at the geographic latitude.
 
-This table of factors through time is what `prod_profile()` takes to build a production profile that varies with time (see `vignette("production")`).
-Its time axis, in years before 2010, runs backwards from the sampling; the concentration models describe denudation histories with a model time that runs forwards, and convert between the two (see `vignette("concentration")`).
+This table of factors through time is what `prod_profile()` takes to build a production profile that varies with time (see `vignette("production")`, which also explains how to choose the times).
+Its time axis, in years before 2010, runs backwards from the sampling.
+The concentration models describe denudation histories with a model time that runs forwards, and convert between the two (see `vignette("concentration")`).
 
 ## References

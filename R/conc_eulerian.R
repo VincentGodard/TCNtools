@@ -20,7 +20,7 @@
 #' carried from the start to the end of each interval by a closed-form
 #' expression.
 #' \itemize{
-#'   \item each exponential term \eqn{P_k e^{-z/\Lambda_k}}{Pk exp(-z/Lk)}
+#'   \item Each exponential term \eqn{P_k e^{-z/\Lambda_k}}{Pk exp(-z/Lk)}
 #'     of the profile produces a concentration that keeps the same
 #'     exponential shape in depth at all times,
 #'     \eqn{C_k(z, t) = B_k(t) e^{-z/\Lambda_k}}{Ck(z, t) = Bk(t) exp(-z/Lk)}:
@@ -29,8 +29,8 @@
 #'     each interval of length \eqn{\Delta t}{dt} with scaling factor
 #'     \eqn{S}, it is updated in closed form:
 #'     \eqn{B_k \leftarrow B_k e^{-a_k \Delta t} + S P_k (1 - e^{-a_k \Delta t}) / a_k}{Bk <- Bk exp(-ak dt) + S Pk (1 - exp(-ak dt)) / ak},
-#'     with \eqn{a_k = \lambda + \varepsilon / \Lambda_k}{ak = lambda + e / Lk};
-#'   \item tabulated muons (model 1A of Balco 2017) do not keep their shape
+#'     with \eqn{a_k = \lambda + \varepsilon / \Lambda_k}{ak = lambda + e / Lk}.
+#'   \item Tabulated muons (model 1A of Balco 2017) do not keep their shape
 #'     as the surface moves down. Their contribution at each depth and time
 #'     is computed along the path of the particle found there, as in
 #'     [conc_lagrangian()], which is also exact.

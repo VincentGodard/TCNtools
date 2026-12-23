@@ -192,6 +192,16 @@ scaling_lm <- function(pressure, rigidity, latitude) {
 #' The nuclide of `params` is not used by the St and Lm schemes. It is
 #' required because the Sa scheme is nuclide-specific.
 #'
+#' **Choosing the times** (Lm scheme). In a production profile each factor is
+#' used until the next time (see [prod_profile()]), so the times must follow
+#' the variations of the field. The spacing of the `"lifton2014"` record is
+#' suitable: about 100 a over the last 50 ka, then 1000 a up to 2 Ma,
+#' `c(seq(0, 5e4, by = 100), seq(51000, 2e6, by = 1000))`. Between the
+#' equator and 45 degrees, exposure ages are then within 1% beyond 1 ka, and
+#' within about 0.1% beyond 5 ka, of those obtained with much shorter steps. Steps
+#' of 1000 a throughout change ages of about 1 ka by about 10% at low
+#' latitude.
+#'
 #' @param latitude Numeric vector. Site latitude (degrees, -90 to 90).
 #' @param longitude Numeric vector. Site longitude (degrees east, -180 to
 #'   360).

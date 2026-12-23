@@ -117,7 +117,8 @@ first exceeds \code{tolerance}.
 \code{\link[=scaling_factor]{scaling_factor()}} (columns \code{spallation} and \code{muons}, and \code{time} when
 there are several rows). With several rows, the factors are taken as
 constant from each time to the next (piecewise constant in time), and
-the profile depends on time.
+the profile depends on time. See \code{\link[=scaling_factor]{scaling_factor()}} for the choice of the
+times.
 
 The factors must be those of the scheme of \code{params}. A warning is given
 when they are known to come from another one (column \code{rigidity} of
@@ -146,9 +147,11 @@ predict(prof, depth = c(0, 100, 1000))
 prof1a <- prod_profile(be, s, muon_model = "balco2017_1a", pressure = p)
 predict(prof1a, depth = c(0, 100, 1000))
 
-# time-dependent Lm scaling
+# time-dependent Lm scaling: steps of 100 a over the last 50 ka, then
+# 1000 a
 lm <- tcn_params("Be10", scaling = "Lm")
-s_lm <- scaling_factor(45, 6, p, time = seq(0, 20000, by = 1000),
+times <- c(seq(0, 5e4, by = 100), seq(51000, 2e6, by = 1000))
+s_lm <- scaling_factor(45, 6, p, time = times,
                        params = lm, geomag_model = "lifton2014")
 prof_lm <- prod_profile(lm, s_lm, muon_model = "exponential")
 predict(prof_lm, depth = 0, time = c(0, 5000, 15000))

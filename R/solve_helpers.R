@@ -86,7 +86,7 @@ solve_root <- function(f, guess, increasing, lower = 0, upper = Inf) {
                      f.upper = v[o[2L]], tol = 1e-13, maxiter = 1000)$root)
 }
 
-#' Surface production rate at the top of the sample, at sampling
+#' Total production rate at given depths and times (years before 2010)
 #' @noRd
 production_at <- function(profile, depth, time = 0) {
   if (nrow(profile$scaling_factors) == 1L) {
