@@ -482,7 +482,7 @@ git push -u origin layer-NN-<name>   # then PR into v1
 - [x] Layer 4a: scaling St, Lm
 - [x] Layer 5: production at depth
 - [x] Layer 6: forward models (PR #10 merged 2026-12-11)
-- [ ] Layer 7: inversion
+- [x] Layer 7: inversion (PR #13 merged 2026-12-23)
 - [ ] Layer 8: two nuclides
 - [ ] Switch `v1` → `main`, `v1.0.0`, Zenodo DOI, GitHub Pages, TCNbook
 - [ ] v1.1: layer 4b, scaling Sf, Sa (LSD)
