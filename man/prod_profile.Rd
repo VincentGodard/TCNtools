@@ -34,9 +34,9 @@ as in \code{\link[=prod_muons]{prod_muons()}}. No default.}
 by \code{"exponential"}.}
 
 \item{nodes}{Numeric vector. Depths (g/cm2) at which model 1A is
-computed, increasing, from 0 and below 2e5. \code{NULL} (default) for 250
-nodes: 200 log-spaced from 1 to 1.999e5 g/cm2 and 50 evenly spaced from
-0 to 2e4 g/cm2.}
+computed: at least two, increasing, from 0 and below 2e5. \code{NULL}
+(default) for 250 nodes: 200 log-spaced from 1 to 1.999e5 g/cm2 and 50
+evenly spaced from 0 to 2e4 g/cm2.}
 
 \item{fit_lengths}{Numeric vector. Attenuation lengths (g/cm2) of the
 exponential terms for \code{representation = "fit"}. \code{NULL} (default) for 10

@@ -34,6 +34,17 @@ test_that("scaling_st recycles and validates its arguments", {
   expect_error(scaling_st(45, NA_real_), "finite")
 })
 
+test_that("a pressure that cannot be in hPa is rejected", {
+  # 800 hPa given in Pa used to return a factor of -2.8e7
+  expect_error(scaling_st(45, 80000), "hPa")
+  expect_error(scaling_lm(80000, 5, 45), "hPa")
+  expect_error(scaling_st(45, c(900, 1200)), "1100")
+  # below sea level (Dead Sea shore, about -430 m) is accepted
+  p <- atm_pressure(-430, model = "stone2000")
+  expect_gt(p, 1013.25)
+  expect_gt(scaling_st(31, p)$spallation, 0)
+})
+
 # scaling_lm -------------------------------------------------------------
 
 test_that("scaling_lm matches CRONUScalc stone2000Rcsp.m", {

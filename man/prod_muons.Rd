@@ -15,12 +15,12 @@ prod_muons(depth, params, model, pressure = NULL, scaling = NULL)
 \item{model}{Character scalar, \code{"exponential"} or \code{"balco2017_1a"}. No
 default.}
 
-\item{pressure}{Numeric scalar. Atmospheric pressure at the site (hPa),
-from \code{\link[=atm_pressure]{atm_pressure()}}. Required by \code{"balco2017_1a"}, ignored by
+\item{pressure}{Numeric scalar. Atmospheric pressure at the site (hPa,
+up to 1100), from \code{\link[=atm_pressure]{atm_pressure()}}. Required by \code{"balco2017_1a"}, ignored by
 \code{"exponential"}.}
 
-\item{scaling}{Numeric scalar. Muon scaling factor of the site (column
-\code{muons} of \code{\link[=scaling_factor]{scaling_factor()}}). Required by \code{"exponential"}, ignored by
+\item{scaling}{Numeric scalar. Muon scaling factor of the site, 0 or more
+(column \code{muons} of \code{\link[=scaling_factor]{scaling_factor()}}). Required by \code{"exponential"}, ignored by
 \code{"balco2017_1a"}, whose scaling comes from \code{pressure}.}
 }
 \value{

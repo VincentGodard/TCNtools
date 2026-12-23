@@ -75,9 +75,12 @@
 #' @param ... Named overrides of individual parameters. Names are those
 #'   listed in the `parameter` column of `as.data.frame()` on the result
 #'   (e.g. `half_life`, `production_spallation`, `production_muon_stop`,
-#'   `attenuation_spallation`, `sigma0_muon_fast`, `target_atoms`). Each value is a numeric of length 1 (value)
-#'   or 2 (value and standard deviation), in the units of that parameter.
-#'   An overridden parameter gets the reference `"user"`.
+#'   `attenuation_spallation`, `sigma0_muon_fast`, `target_atoms`). Each
+#'   value is a numeric of length 1 (value) or 2 (value and standard
+#'   deviation), in the units of that parameter. Half-life and attenuation
+#'   lengths must be strictly positive. An overridden parameter gets the
+#'   reference `"user"`. `alpha_muon_fast` and `sigma0_muon_fast` are fitted
+#'   together: changing the first one alone gives a warning.
 #'
 #' @return An object of class `tcn_params`, a list with elements
 #' \describe{
@@ -345,6 +348,12 @@ apply_overrides <- function(rows, overrides) {
                  paste(rows$key, collapse = ", ")),
          call. = FALSE)
   }
+  if (anyDuplicated(nm)) {
+    stop(sprintf("Parameter(s) given more than once in `...`: %s.",
+                 paste(unique(nm[duplicated(nm)]), collapse = ", ")),
+         call. = FALSE)
+  }
+  alpha <- rows$value[rows$parameter == "alpha"]
   for (k in nm) {
     v <- overrides[[k]]
     if (!is.numeric(v) || !length(v) %in% 1:2 || anyNA(v) || any(v < 0)) {
@@ -352,12 +361,27 @@ apply_overrides <- function(rows, overrides) {
                          "(value) or 2 (value, sd)."), k),
            call. = FALSE)
     }
+    # an infinite half-life is that of a stable nuclide
+    if (any(is.infinite(if (k == "half_life") v[-1L] else v))) {
+      stop(sprintf("`%s` must be finite.", k), call. = FALSE)
+    }
     i <- match(k, rows$key)
+    if (rows$parameter[i] %in% c("half_life", "attenuation") && v[1] == 0) {
+      stop(sprintf("`%s` must be > 0 (%s).", k, rows$unit[i]), call. = FALSE)
+    }
     rows$value[i] <- v[1]
     rows$sd[i] <- if (length(v) == 2) v[2] else NA_real_
     rows$reference[i] <- "user"
     rows$checked[i] <- NA
     rows$note[i] <- "User-supplied value"
+  }
+  # alpha and sigma0 are fitted together
+  if (rows$value[rows$parameter == "alpha"] != alpha &&
+      !"sigma0_muon_fast" %in% nm &&
+      rows$value[rows$parameter == "sigma0"] > 0) {
+    warning("`alpha_muon_fast` is changed without `sigma0_muon_fast`: the ",
+            "cross-section at 1 GeV is only valid with the alpha it was ",
+            "fitted with. Give both.", call. = FALSE)
   }
   rows
 }

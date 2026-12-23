@@ -20,9 +20,12 @@ scheme must be chosen explicitly.}
 \item{...}{Named overrides of individual parameters. Names are those
 listed in the \code{parameter} column of \code{as.data.frame()} on the result
 (e.g. \code{half_life}, \code{production_spallation}, \code{production_muon_stop},
-\code{attenuation_spallation}, \code{sigma0_muon_fast}, \code{target_atoms}). Each value is a numeric of length 1 (value)
-or 2 (value and standard deviation), in the units of that parameter.
-An overridden parameter gets the reference \code{"user"}.}
+\code{attenuation_spallation}, \code{sigma0_muon_fast}, \code{target_atoms}). Each
+value is a numeric of length 1 (value) or 2 (value and standard
+deviation), in the units of that parameter. Half-life and attenuation
+lengths must be strictly positive. An overridden parameter gets the
+reference \code{"user"}. \code{alpha_muon_fast} and \code{sigma0_muon_fast} are fitted
+together: changing the first one alone gives a warning.}
 
 \item{target}{Character scalar. Target mineral, \code{"quartz"} or
 \code{"calcite"}, or \code{NULL} (default) for the mineral available for the

@@ -8,7 +8,7 @@ scaling_lm(pressure, rigidity, latitude)
 }
 \arguments{
 \item{pressure}{Numeric vector. Atmospheric pressure at the site (hPa,
-strictly positive).}
+above 0 and up to 1100).}
 
 \item{rigidity}{Numeric vector. Geomagnetic cutoff rigidity (GV, 0 to
 21), from \code{\link[=cutoff_rigidity]{cutoff_rigidity()}}.}

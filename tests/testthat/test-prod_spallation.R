@@ -16,5 +16,6 @@ test_that("spallation arguments are validated", {
   expect_error(prod_spallation(0, be), "scaling")
   expect_error(prod_spallation(0, be, scaling = c(1, 2)), "scaling")
   expect_error(prod_spallation(-1, be, scaling = 1), ">= 0")
+  expect_error(prod_spallation(0, be, scaling = -1), ">= 0")
   expect_error(prod_spallation(0, list(), scaling = 1), "tcn_params")
 })

@@ -13,7 +13,7 @@ scaling_factor(latitude, longitude, pressure, time = 0, params, geomag_model)
 360).}
 
 \item{pressure}{Numeric vector. Atmospheric pressure at the site (hPa,
-strictly positive), from \code{\link[=atm_pressure]{atm_pressure()}} for instance.}
+above 0 and up to 1100), from \code{\link[=atm_pressure]{atm_pressure()}} for instance.}
 
 \item{time}{Numeric vector. Time before 2010 CE (years, >= 0). Default
 0 (present day). Ignored by the St scheme.}

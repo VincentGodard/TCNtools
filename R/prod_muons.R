@@ -48,11 +48,11 @@
 #' @param params A [tcn_params()] object for the nuclide.
 #' @param model Character scalar, `"exponential"` or `"balco2017_1a"`. No
 #'   default.
-#' @param pressure Numeric scalar. Atmospheric pressure at the site (hPa),
-#'   from [atm_pressure()]. Required by `"balco2017_1a"`, ignored by
+#' @param pressure Numeric scalar. Atmospheric pressure at the site (hPa,
+#'   up to 1100), from [atm_pressure()]. Required by `"balco2017_1a"`, ignored by
 #'   `"exponential"`.
-#' @param scaling Numeric scalar. Muon scaling factor of the site (column
-#'   `muons` of [scaling_factor()]). Required by `"exponential"`, ignored by
+#' @param scaling Numeric scalar. Muon scaling factor of the site, 0 or more
+#'   (column `muons` of [scaling_factor()]). Required by `"exponential"`, ignored by
 #'   `"balco2017_1a"`, whose scaling comes from `pressure`.
 #'
 #' @return Data frame with one row per depth and columns `depth` (g/cm2),
@@ -99,7 +99,7 @@ prod_muons <- function(depth, params, model, pressure = NULL,
       stop("`scaling` (muon scaling factor, one value) is required by ",
            "model \"exponential\".", call. = FALSE)
     }
-    check_finite_numeric(scaling, "scaling")
+    check_scaling_value(scaling)
     rate <- function(pathway) {
       p <- params$production$value[params$production$pathway == pathway]
       l <- params$attenuation$value[params$attenuation$pathway == pathway]

@@ -12,8 +12,8 @@ more).}
 
 \item{params}{A \code{\link[=tcn_params]{tcn_params()}} object for the nuclide.}
 
-\item{scaling}{Numeric scalar. Spallation scaling factor of the site
-(column \code{spallation} of \code{\link[=scaling_factor]{scaling_factor()}}).}
+\item{scaling}{Numeric scalar. Spallation scaling factor of the site, 0
+or more (column \code{spallation} of \code{\link[=scaling_factor]{scaling_factor()}}).}
 }
 \value{
 Data frame with one row per depth and columns \code{depth} (g/cm2)

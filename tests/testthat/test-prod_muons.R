@@ -122,7 +122,11 @@ test_that("arguments are validated", {
                "2e5")
   expect_error(prod_muons(0, list(), model = "exponential", scaling = 1),
                "tcn_params")
-  bad <- tcn_params("Be10", scaling = "St", alpha_muon_fast = 0.9)
+  expect_error(prod_muons(0, be, model = "exponential", scaling = -1), ">= 0")
+  expect_error(prod_muons(0, be, model = "balco2017_1a", pressure = 80000),
+               "hPa")
+  bad <- tcn_params("Be10", scaling = "St", alpha_muon_fast = 0.9,
+                    sigma0_muon_fast = 0.4)
   expect_error(prod_muons(0, bad, model = "balco2017_1a", pressure = 1000),
                "alpha")
 })

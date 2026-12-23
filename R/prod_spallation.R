@@ -13,8 +13,8 @@
 #' @param depth Numeric vector. Mass depths below the surface (g/cm2, 0 or
 #'   more).
 #' @param params A [tcn_params()] object for the nuclide.
-#' @param scaling Numeric scalar. Spallation scaling factor of the site
-#'   (column `spallation` of [scaling_factor()]).
+#' @param scaling Numeric scalar. Spallation scaling factor of the site, 0
+#'   or more (column `spallation` of [scaling_factor()]).
 #'
 #' @return Data frame with one row per depth and columns `depth` (g/cm2)
 #'   and `spallation` (production rate, at/g/a).
@@ -46,10 +46,20 @@ prod_spallation <- function(depth, params, scaling) {
     stop("`scaling` (spallation scaling factor, one value) is required.",
          call. = FALSE)
   }
-  check_finite_numeric(scaling, "scaling")
+  check_scaling_value(scaling)
   p <- params$production$value[params$production$pathway == "spallation"]
   l <- params$attenuation$value[params$attenuation$pathway == "spallation"]
   data.frame(depth = depth, spallation = scaling * p * exp(-depth / l))
+}
+
+#' Check the value of a scaling factor
+#' @noRd
+check_scaling_value <- function(scaling) {
+  check_finite_numeric(scaling, "scaling")
+  if (any(scaling < 0)) {
+    stop("`scaling` must be >= 0.", call. = FALSE)
+  }
+  invisible(scaling)
 }
 
 #' Check a tcn_params argument

@@ -85,6 +85,7 @@ test_that("time-dependent scaling is piecewise constant", {
   expect_equal(out$spallation, 4.01 * c(1, 1, 2, 2, 3))
   expect_equal(out$muon_fast, 0.039 * c(1, 1, 1.5, 1.5, 2))
   expect_error(predict(prof, depth = 0), "time")
+  expect_error(predict(prof, depth = 0, time = -1), ">= 0")
   # recycling of depth and time
   expect_equal(nrow(predict(prof, depth = c(0, 10, 20), time = 500)), 3)
   expect_error(predict(prof, depth = c(0, 10), time = c(1, 2, 3)), "length")
@@ -118,6 +119,11 @@ test_that("profile arguments are validated", {
                             muon_model = "exponential"), "time")
   expect_error(prod_profile(be, site, muon_model = "balco2017_1a",
                             pressure = 900, nodes = c(10, 100)), "nodes")
+  expect_error(prod_profile(be, site, muon_model = "balco2017_1a",
+                            pressure = 900, nodes = 0), "two depths")
+  expect_error(prod_profile(be, site, muon_model = "balco2017_1a",
+                            pressure = 900, nodes = c(0, 1e5),
+                            representation = "fit"), "2e4")
   expect_error(prod_profile(be, site, muon_model = "exponential",
                             representation = "foo"))
   prof <- prod_profile(be, site, muon_model = "exponential")

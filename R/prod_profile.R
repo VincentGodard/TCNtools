@@ -57,9 +57,9 @@
 #'   `"fit"`. Representation of the `"balco2017_1a"` muon profile, ignored
 #'   by `"exponential"`.
 #' @param nodes Numeric vector. Depths (g/cm2) at which model 1A is
-#'   computed, increasing, from 0 and below 2e5. `NULL` (default) for 250
-#'   nodes: 200 log-spaced from 1 to 1.999e5 g/cm2 and 50 evenly spaced from
-#'   0 to 2e4 g/cm2.
+#'   computed: at least two, increasing, from 0 and below 2e5. `NULL`
+#'   (default) for 250 nodes: 200 log-spaced from 1 to 1.999e5 g/cm2 and 50
+#'   evenly spaced from 0 to 2e4 g/cm2.
 #' @param fit_lengths Numeric vector. Attenuation lengths (g/cm2) of the
 #'   exponential terms for `representation = "fit"`. `NULL` (default) for 10
 #'   values log-spaced from 100 to 1e5 g/cm2. Terms whose fitted amplitude
@@ -167,6 +167,9 @@ prod_profile <- function(params, scaling, muon_model, pressure = NULL,
       nodes <- default_profile_nodes()
     }
     check_finite_numeric(nodes, "nodes")
+    if (length(nodes) < 2L) {
+      stop("`nodes` must hold at least two depths.", call. = FALSE)
+    }
     if (nodes[1] != 0 || any(diff(nodes) <= 0) || max(nodes) >= 2e5) {
       stop("`nodes` must be increasing, start at 0 and stay below 2e5 g/cm2.",
            call. = FALSE)
@@ -185,6 +188,10 @@ prod_profile <- function(params, scaling, muon_model, pressure = NULL,
       }
       check_finite_numeric(tolerance, "tolerance")
       in_range <- mu$depth <= 2e4
+      if (sum(in_range) < 2L) {
+        stop("`nodes` must hold at least two depths up to 2e4 g/cm2 for ",
+             "representation = \"fit\".", call. = FALSE)
+      }
       fit <- NULL
       for (pw in c("muon_stop", "muon_fast")) {
         f <- fit_exponentials(mu$depth[in_range], mu[[pw]][in_range],
@@ -275,6 +282,9 @@ predict.tcn_production <- function(object, depth, time = NULL, ...) {
            "with time.", call. = FALSE)
     }
     check_finite_numeric(time, "time")
+    if (any(time < 0)) {
+      stop("`time` must be >= 0 (years before 2010).", call. = FALSE)
+    }
   } else {
     time <- NA_real_
   }

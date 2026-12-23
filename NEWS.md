@@ -159,3 +159,10 @@
 * `prod_profile()` keeps the parameters of the nuclide in the new element
   `params`.
 * New vignette "Denudation rates and exposure ages".
+* Inputs that gave wrong or missing results without a message are now
+  rejected: pressures above 1100 hPa (for instance given in Pa), negative
+  scaling factors in `prod_muons()` and `prod_spallation()`, fewer than two
+  `nodes` in `prod_profile()`, negative times in `predict()`, and zero,
+  infinite or repeated parameters in `tcn_params()`. Changing
+  `alpha_muon_fast` without `sigma0_muon_fast` gives a warning, since the two
+  are fitted together.
