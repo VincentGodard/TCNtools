@@ -13,16 +13,16 @@
 #' @param depth Numeric vector. Mass depths below the surface (g/cm2, 0 or
 #'   more).
 #' @param params A [tcn_params()] object for the nuclide.
-#' @param scaling Numeric scalar. Spallation scaling factor of the site, 0
-#'   or more (column `spallation` of [scaling_factor()]).
+#' @param scaling_factors Numeric scalar. Spallation scaling factor of the
+#'   site, 0 or more (column `spallation` of [scaling_factor()]).
 #'
 #' @return Data frame with one row per depth and columns `depth` (g/cm2)
 #'   and `spallation` (production rate, at/g/a).
 #'
 #' @section Vectorisation:
-#' `depth` is a vector. `params` and `scaling` describe one site and are
-#'   scalars. For a scaling factor that varies with time, see
-#'   [prod_profile()].
+#' `depth` is a vector. `params` and `scaling_factors` describe one site and
+#' are scalars. For a scaling factor that varies with time, see
+#' [prod_profile()].
 #'
 #' @references
 #' \insertAllCited{}
@@ -34,32 +34,32 @@
 #' be <- tcn_params("Be10", scaling = "St")
 #' p <- atm_pressure(2000, latitude = 45, longitude = 6, model = "stone2000")
 #' s <- scaling_factor(45, 6, p, params = be)
-#' prod_spallation(c(0, 50, 160, 500), be, scaling = s$spallation)
+#' prod_spallation(c(0, 50, 160, 500), be, scaling_factors = s$spallation)
 #' @export
-prod_spallation <- function(depth, params, scaling) {
+prod_spallation <- function(depth, params, scaling_factors) {
   check_finite_numeric(depth, "depth")
   if (any(depth < 0)) {
     stop("`depth` must be >= 0 (g/cm2).", call. = FALSE)
   }
   check_tcn_params(params)
-  if (missing(scaling) || length(scaling) != 1L) {
-    stop("`scaling` (spallation scaling factor, one value) is required.",
-         call. = FALSE)
+  if (missing(scaling_factors) || length(scaling_factors) != 1L) {
+    stop("`scaling_factors` (spallation scaling factor, one value) is ",
+         "required.", call. = FALSE)
   }
-  check_scaling_value(scaling)
+  check_scaling_value(scaling_factors)
   p <- params$production$value[params$production$pathway == "spallation"]
   l <- params$attenuation$value[params$attenuation$pathway == "spallation"]
-  data.frame(depth = depth, spallation = scaling * p * exp(-depth / l))
+  data.frame(depth = depth, spallation = scaling_factors * p * exp(-depth / l))
 }
 
 #' Check the value of a scaling factor
 #' @noRd
-check_scaling_value <- function(scaling) {
-  check_finite_numeric(scaling, "scaling")
-  if (any(scaling < 0)) {
-    stop("`scaling` must be >= 0.", call. = FALSE)
+check_scaling_value <- function(scaling_factors) {
+  check_finite_numeric(scaling_factors, "scaling_factors")
+  if (any(scaling_factors < 0)) {
+    stop("`scaling_factors` must be >= 0.", call. = FALSE)
   }
-  invisible(scaling)
+  invisible(scaling_factors)
 }
 
 #' Check a tcn_params argument

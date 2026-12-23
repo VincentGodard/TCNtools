@@ -66,7 +66,7 @@ path_integral <- function(profile, z1, eps, tau0, r0, r1) {
   }
 
   # exponential terms, split where the scaling factors change
-  sc <- profile$scaling
+  sc <- profile$scaling_factors
   nr <- nrow(sc)
   if (nr == 1L) {
     lo <- r0

@@ -4,7 +4,7 @@
 \alias{prod_muons}
 \title{Production rate by muons at depth}
 \usage{
-prod_muons(depth, params, model, pressure = NULL, scaling = NULL)
+prod_muons(depth, params, model, pressure = NULL, scaling_factors = NULL)
 }
 \arguments{
 \item{depth}{Numeric vector. Mass depths below the surface (g/cm2,
@@ -16,12 +16,13 @@ prod_muons(depth, params, model, pressure = NULL, scaling = NULL)
 default.}
 
 \item{pressure}{Numeric scalar. Atmospheric pressure at the site (hPa,
-up to 1100), from \code{\link[=atm_pressure]{atm_pressure()}}. Required by \code{"balco2017_1a"}, ignored by
-\code{"exponential"}.}
+up to 1100), from \code{\link[=atm_pressure]{atm_pressure()}}. Required by \code{"balco2017_1a"},
+ignored by \code{"exponential"}.}
 
-\item{scaling}{Numeric scalar. Muon scaling factor of the site, 0 or more
-(column \code{muons} of \code{\link[=scaling_factor]{scaling_factor()}}). Required by \code{"exponential"}, ignored by
-\code{"balco2017_1a"}, whose scaling comes from \code{pressure}.}
+\item{scaling_factors}{Numeric scalar. Muon scaling factor of the site, 0
+or more (column \code{muons} of \code{\link[=scaling_factor]{scaling_factor()}}). Required by
+\code{"exponential"}, ignored by \code{"balco2017_1a"}, whose scaling comes from
+\code{pressure}.}
 }
 \value{
 Data frame with one row per depth and columns \code{depth} (g/cm2),
@@ -74,8 +75,8 @@ with the Sf and Sa scaling schemes in v1.1.
 }
 \section{Vectorisation}{
 
-\code{depth} is a vector. \code{params}, \code{model}, \code{pressure} and \code{scaling} describe
-one site and are scalars.
+\code{depth} is a vector. \code{params}, \code{model}, \code{pressure} and \code{scaling_factors}
+describe one site and are scalars.
 }
 
 \examples{
@@ -88,7 +89,7 @@ prod_muons(z, be, model = "balco2017_1a", pressure = 1013.25)
 # exponential approximation at a site
 p <- atm_pressure(2000, latitude = 45, longitude = 6, model = "stone2000")
 s <- scaling_st(latitude = 45, pressure = p)
-prod_muons(z, be, model = "exponential", scaling = s$muons)
+prod_muons(z, be, model = "exponential", scaling_factors = s$muons)
 prod_muons(z, be, model = "balco2017_1a", pressure = p)
 }
 \references{

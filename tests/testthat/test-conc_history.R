@@ -52,7 +52,7 @@ test_that("constant denudation from steady state stays at steady state", {
     lag <- conc_lagrangian(h, prof, depth = 50,
                            time = seq(0, 1e5, by = 1e4))
     expect_equal(lag$inherited, rep(0, 11))
-    if (nrow(prof$scaling) == 1L) {
+    if (nrow(prof$scaling_factors) == 1L) {
       expect_equal(lag$concentration,
                    conc_steady_state(lag$depth, 2e-3, prof)$concentration,
                    tolerance = 1e-10)
@@ -115,7 +115,7 @@ test_that("Eulerian and Lagrangian frames agree", {
     for (init in list("steady_state", 2e4)) {
       # a truncated history ends at sampling (the year 2010): with
       # time-dependent scaling the two frames match at the end only
-      times <- if (nrow(prof$scaling) > 1L) 3.5e5 else c(1.5e5, 2.6e5, 3.5e5)
+      times <- if (nrow(prof$scaling_factors) > 1L) 3.5e5 else c(1.5e5, 2.6e5, 3.5e5)
       for (t in times) {
         h <- truncate_history(history, t)
         for (z in c(0, 120, 2500)) {

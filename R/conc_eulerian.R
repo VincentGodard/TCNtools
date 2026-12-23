@@ -102,7 +102,7 @@ conc_eulerian <- function(history, profile, depth = 0,
 
   bounds <- history_bounds(history)
   total <- bounds[length(bounds)]
-  sc <- profile$scaling
+  sc <- profile$scaling_factors
   breaks <- if (nrow(sc) > 1L) total - sc$time[-1L] else numeric(0)
   breaks <- breaks[breaks > 0 & breaks < total]
   grid <- sort(unique(c(bounds, out_time, breaks)))

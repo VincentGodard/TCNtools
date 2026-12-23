@@ -99,12 +99,14 @@ test_that("nuclides without a pathway give zero for it", {
 
 test_that("exponential model scales the sea-level rates and attenuates them", {
   be <- tcn_params("Be10", scaling = "St")
-  out <- prod_muons(c(0, 1500, 4320), be, model = "exponential", scaling = 2)
+  out <- prod_muons(c(0, 1500, 4320), be, model = "exponential",
+                    scaling_factors = 2)
   expect_equal(out$muon_stop, 2 * 0.012 * exp(-c(0, 1500, 4320) / 1500))
   expect_equal(out$muon_fast, 2 * 0.039 * exp(-c(0, 1500, 4320) / 4320))
   # attenuation lengths follow overrides
   be2 <- tcn_params("Be10", scaling = "St", attenuation_muon_fast = 5000)
-  expect_equal(prod_muons(5000, be2, "exponential", scaling = 1)$muon_fast,
+  expect_equal(prod_muons(5000, be2, "exponential",
+                          scaling_factors = 1)$muon_fast,
                0.039 * exp(-1))
 })
 
@@ -117,12 +119,15 @@ test_that("arguments are validated", {
   expect_error(prod_muons(0, be, model = "balco2017_1a"), "pressure")
   expect_error(prod_muons(0, be, model = "balco2017_1a", pressure = c(1, 2)),
                "pressure")
-  expect_error(prod_muons(-1, be, model = "exponential", scaling = 1), ">= 0")
+  expect_error(prod_muons(-1, be, model = "exponential",
+                          scaling_factors = 1), ">= 0")
   expect_error(prod_muons(3e5, be, model = "balco2017_1a", pressure = 1000),
                "2e5")
-  expect_error(prod_muons(0, list(), model = "exponential", scaling = 1),
+  expect_error(prod_muons(0, list(), model = "exponential",
+                          scaling_factors = 1),
                "tcn_params")
-  expect_error(prod_muons(0, be, model = "exponential", scaling = -1), ">= 0")
+  expect_error(prod_muons(0, be, model = "exponential",
+                          scaling_factors = -1), ">= 0")
   expect_error(prod_muons(0, be, model = "balco2017_1a", pressure = 80000),
                "hPa")
   bad <- tcn_params("Be10", scaling = "St", alpha_muon_fast = 0.9,
@@ -134,7 +139,8 @@ test_that("arguments are validated", {
 test_that("36Cl exponential surface rates are those of model 1A at sea level", {
   cl <- tcn_params("Cl36", scaling = "St")
   ref <- prod_muons(0, cl, model = "balco2017_1a", pressure = 1013.25)
-  ex <- prod_muons(0, cl, model = "exponential", scaling = 1)
+  ex <- prod_muons(0, cl, model = "exponential",
+                   scaling_factors = 1)
   expect_equal(ex$muon_stop, ref$muon_stop, tolerance = 5e-4)
   expect_equal(ex$muon_fast, ref$muon_fast, tolerance = 5e-4)
   # muons are about 5% of surface production in calcite

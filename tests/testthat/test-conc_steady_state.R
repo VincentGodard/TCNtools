@@ -5,8 +5,8 @@ prof_1a <- prod_profile(be, site, muon_model = "balco2017_1a", pressure = 800)
 
 # independent closed form for a sum of exponential terms, constant scaling
 closed_form <- function(profile, depth, denudation) {
-  f <- c(spallation = profile$scaling$spallation,
-         muons = profile$scaling$muons, none = 1)
+  f <- c(spallation = profile$scaling_factors$spallation,
+         muons = profile$scaling_factors$muons, none = 1)
   tm <- profile$terms
   vapply(seq_along(depth), function(i) {
     sum(f[tm$scaled_by] * tm$amplitude * exp(-depth[i] / tm$length) /

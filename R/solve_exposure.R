@@ -136,7 +136,7 @@ solve_exposure <- function(concentration, profile, sd = NULL, denudation = 0,
 #' @noRd
 warn_short_scaling <- function(age, profiles) {
   last <- vapply(profiles, function(p) {
-    sc <- p$scaling
+    sc <- p$scaling_factors
     varies <- any(sc$spallation != sc$spallation[1L]) ||
       any(sc$muons != sc$muons[1L])
     if (varies) sc$time[nrow(sc)] else Inf

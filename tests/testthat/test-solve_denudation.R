@@ -34,7 +34,7 @@ test_that("round trip with conc_steady_state()", {
 test_that("one exponential term gives the classical formula", {
   prof <- be_exp
   prof$terms <- prof$terms[1, ]
-  p0 <- prof$terms$amplitude * prof$scaling$spallation
+  p0 <- prof$terms$amplitude * prof$scaling_factors$spallation
   conc <- c(1e4, 1e6, 1e7)
   expect_equal(solve_denudation(conc, prof)$denudation,
                prof$terms$length * (p0 / conc - prof$lambda),
@@ -83,7 +83,7 @@ test_that("linear uncertainties match the analytical derivatives", {
   prof <- be_exp
   prof$terms <- prof$terms[1, ]
   len <- prof$terms$length
-  p0 <- prof$terms$amplitude * prof$scaling$spallation
+  p0 <- prof$terms$amplitude * prof$scaling_factors$spallation
   out <- solve_denudation(1e6, prof, sd = 2e4)
   prm <- prof$params
   d_conc <- len * p0 / 1e6^2 * 2e4

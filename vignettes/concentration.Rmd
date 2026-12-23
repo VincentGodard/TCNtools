@@ -215,7 +215,7 @@ Two time axes need to be considered, and they run in opposite directions:
 
 | | Model time $t$ | Scaling time |
 |---|---|---|
-| Used by | `history`, the `time` argument and output of `conc_eulerian()`, `conc_lagrangian()`, `particle_path()` | `scaling_factor()`, `geomag_history()`, the `time` column of `profile$scaling` |
+| Used by | `history`, the `time` argument and output of `conc_eulerian()`, `conc_lagrangian()`, `particle_path()` | `scaling_factor()`, `geomag_history()`, the `time` column of `profile$scaling_factors` |
 | Origin (0) | start of the history | sampling, taken as the year 2010 |
 | Direction | forward, towards the present | backward, into the past (years before 2010) |
 | End of the history | $t = T$, the total duration | 0 |

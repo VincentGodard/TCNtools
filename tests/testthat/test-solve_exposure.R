@@ -43,7 +43,7 @@ test_that("round trip with conc_eulerian()", {
 test_that("one exponential term gives the classical formula", {
   prof <- be_exp
   prof$terms <- prof$terms[1, ]
-  p0 <- prof$terms$amplitude * prof$scaling$spallation
+  p0 <- prof$terms$amplitude * prof$scaling_factors$spallation
   a <- prof$lambda + 1e-4 / prof$terms$length
   conc <- c(1e4, 1e6, 5e6)
   expect_equal(solve_exposure(conc, prof, denudation = 1e-4)$age,

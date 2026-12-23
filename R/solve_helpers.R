@@ -89,7 +89,7 @@ solve_root <- function(f, guess, increasing, lower = 0, upper = Inf) {
 #' Surface production rate at the top of the sample, at sampling
 #' @noRd
 production_at <- function(profile, depth, time = 0) {
-  if (nrow(profile$scaling) == 1L) {
+  if (nrow(profile$scaling_factors) == 1L) {
     time <- NULL
   }
   predict.tcn_production(profile, depth = depth, time = time)$total
@@ -175,8 +175,9 @@ exposure_peak <- function(profile, depth, denudation, inheritance) {
     return(numeric(0))
   }
   from <- 0
-  if (nrow(profile$scaling) > 1L) {
-    from <- c(0, profile$scaling$time[-1L][profile$scaling$time[-1L] > 0])
+  if (nrow(profile$scaling_factors) > 1L) {
+    changes <- profile$scaling_factors$time[-1L]
+    from <- c(0, changes[changes > 0])
   }
   n <- length(from)
   to <- c(from[-1L], Inf)

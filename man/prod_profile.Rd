@@ -6,7 +6,7 @@
 \usage{
 prod_profile(
   params,
-  scaling,
+  scaling_factors,
   muon_model,
   pressure = NULL,
   representation = "tabulated",
@@ -18,7 +18,7 @@ prod_profile(
 \arguments{
 \item{params}{A \code{\link[=tcn_params]{tcn_params()}} object for the nuclide.}
 
-\item{scaling}{Data frame of scaling factors of the site, from
+\item{scaling_factors}{Data frame of scaling factors of the site, from
 \code{\link[=scaling_factor]{scaling_factor()}} with the scheme of \code{params}: one row (constant
 factors), or several rows with an increasing \code{time} column (years
 before 2010).}
@@ -62,7 +62,7 @@ scaling factor applied).}
 \item{\code{table}}{for \code{representation = "tabulated"}, data frame of
 \code{depth}, \code{muon_stop} and \code{muon_fast} (at/g/a) at the nodes,
 otherwise \code{NULL}.}
-\item{\code{scaling}}{data frame of \code{time}, \code{spallation} and \code{muons}.}
+\item{\code{scaling_factors}}{data frame of \code{time}, \code{spallation} and \code{muons}.}
 \item{\code{fit}}{for \code{representation = "fit"}, data frame of the fit
 diagnostics per muon pathway: number of terms, maximum relative
 error, relative error on the integral over 0 to 2e4 g/cm2.
@@ -91,7 +91,7 @@ scaling factor. The profile is a sum of three exponentials.
 \item \code{"balco2017_1a"}: model 1A of
 \insertCite{balco2017production;textual}{TCNtools} at the pressure of
 the site, which already includes the site scaling (the \code{muons} column
-of \code{scaling} is not used). It is represented according to
+of \code{scaling_factors} is not used). It is represented according to
 \code{representation}:
 \itemize{
 \item \code{"tabulated"} (default): model 1A computed on a grid of depths
@@ -113,7 +113,7 @@ first exceeds \code{tolerance}.
 }
 }
 
-\strong{Scaling} is a data frame of scaling factors as returned by
+\strong{\code{scaling_factors}} is a data frame of scaling factors as returned by
 \code{\link[=scaling_factor]{scaling_factor()}} (columns \code{spallation} and \code{muons}, and \code{time} when
 there are several rows). With several rows, the factors are taken as
 constant from each time to the next (piecewise constant in time), and
@@ -129,7 +129,7 @@ version 1.1.
 \section{Vectorisation}{
 
 All arguments describe one nuclide at one site and are scalars, except
-\code{scaling} (one row per time), \code{nodes} and \code{fit_lengths}.
+\code{scaling_factors} (one row per time), \code{nodes} and \code{fit_lengths}.
 }
 
 \examples{

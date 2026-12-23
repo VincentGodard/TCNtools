@@ -171,6 +171,10 @@
   field would then apply to the whole past), and for the Sf and Sa schemes.
   `solve_exposure()` warns when an age exceeds the last time of the scaling
   factors.
+* `scaling` is always the name of a scaling scheme. The argument that takes
+  scaling factors is `scaling_factors` in `prod_muons()`,
+  `prod_spallation()` and `prod_profile()`, as is the element of
+  `tcn_production` objects that holds them.
 * `denudation_rate()` keeps `NA`, so that the rates of `solve_denudation()`
   can be converted when some samples have no solution.
 * Monte Carlo uncertainties: warning when more than 5% of the draws of a

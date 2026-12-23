@@ -48,7 +48,7 @@ $$
 where $P_{sp,0}$ is the sea-level high-latitude production rate of the scheme and $S_{sp}$ the spallation scaling factor of the site.
 
 ```{r spallation}
-prod_spallation(c(0, 160, 500, 1000), be, scaling = s$spallation)
+prod_spallation(c(0, 160, 500, 1000), be, scaling_factors = s$spallation)
 ```
 
 Production is divided by $e$ every 160 g/cm², about 60 cm of rock: at 3 m it is less than 1% of its surface value.
@@ -68,7 +68,7 @@ The sea-level rates $P_{i,0}$ come from `tcn_params()` and the muon scaling fact
 
 ```{r exponential}
 be$production
-prod_muons(c(0, 1000, 5000), be, model = "exponential", scaling = s$muons)
+prod_muons(c(0, 1000, 5000), be, model = "exponential", scaling_factors = s$muons)
 ```
 
 ### Model 1A of Balco (2017)
@@ -110,8 +110,8 @@ A pathway with no production in a model (stopped muons for ^21^Ne, fast muons in
 z <- c(0, exp(seq(log(1), log(2e4), length.out = 200)))
 pathways <- function(nuclide) {
   prm <- tcn_params(nuclide, scaling = "St")
-  list(sp = prod_spallation(z, prm, scaling = s$spallation),
-       mu_exp = prod_muons(z, prm, model = "exponential", scaling = s$muons),
+  list(sp = prod_spallation(z, prm, scaling_factors = s$spallation),
+       mu_exp = prod_muons(z, prm, model = "exponential", scaling_factors = s$muons),
        mu_1a = prod_muons(z, prm, model = "balco2017_1a", pressure = p))
 }
 plot_pathways <- function(nuclide) {
