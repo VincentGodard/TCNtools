@@ -23,9 +23,9 @@
 #'   (`half_life`, `production`, `attenuation`, or one of the muon model 1A
 #'   parameters `f_star`, `f_c`, `f_d`, `sigma0`, `alpha`, `target_atoms`,
 #'   see [tcn_params()]), `pathway` (`spallation`, `muon_stop`,
-#'   `muon_fast`), `element` (target element), `scaling`, `value`, `sd` (one standard
-#'   deviation, `NA` when none is available), `unit`, `reference` (keys of
-#'   `inst/REFERENCES.bib`, separated by `;`), `checked` (value checked
+#'   `muon_fast`), `element` (target element), `scaling`, `value`, `sd` (one
+#'   standard deviation, `NA` when none is available), `unit`, `reference`
+#'   (keys of `inst/REFERENCES.bib`, separated by `;`), `checked` (value checked
 #'   against its source) and `note`. Units: half-lives
 #'   in a, production rates in at/g/a (sea level, high latitude),
 #'   attenuation lengths in g/cm2, `sigma0` in microbarn, `target_atoms` in
@@ -61,9 +61,15 @@ tcn_params_table <- function(nuclides = NULL, scaling = NULL, target = NULL) {
   check_choices(target, sort(unique(stats::na.omit(tab$target))))
 
   keep <- rep(TRUE, nrow(tab))
-  if (!is.null(nuclides)) keep <- keep & (is.na(tab$nuclide) | tab$nuclide %in% nuclides)
-  if (!is.null(scaling)) keep <- keep & (is.na(tab$scaling) | tab$scaling %in% scaling)
-  if (!is.null(target)) keep <- keep & (is.na(tab$target) | tab$target %in% target)
+  if (!is.null(nuclides)) {
+    keep <- keep & (is.na(tab$nuclide) | tab$nuclide %in% nuclides)
+  }
+  if (!is.null(scaling)) {
+    keep <- keep & (is.na(tab$scaling) | tab$scaling %in% scaling)
+  }
+  if (!is.null(target)) {
+    keep <- keep & (is.na(tab$target) | tab$target %in% target)
+  }
 
   out <- tab[keep, , drop = FALSE]
   rownames(out) <- NULL

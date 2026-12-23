@@ -15,14 +15,19 @@ production rate, following the notation of
 \insertCite{borchers2016geological;textual}{TCNtools}: \code{"St"} (Lal 1991,
 Stone 2000), \code{"Lm"} (time-dependent Lal/Stone), \code{"Sf"} (Lifton-Sato,
 total flux) or \code{"Sa"} (Lifton-Sato, nuclide specific). No default: the
-scheme must be chosen explicitly.}
+scheme must be chosen explicitly. The production rates of the four
+schemes are available, but TCNtools computes the scaling factors of
+\code{"St"} and \code{"Lm"} only until version 1.1.}
 
 \item{...}{Named overrides of individual parameters. Names are those
 listed in the \code{parameter} column of \code{as.data.frame()} on the result
 (e.g. \code{half_life}, \code{production_spallation}, \code{production_muon_stop},
-\code{attenuation_spallation}, \code{sigma0_muon_fast}, \code{target_atoms}). Each value is a numeric of length 1 (value)
-or 2 (value and standard deviation), in the units of that parameter.
-An overridden parameter gets the reference \code{"user"}.}
+\code{attenuation_spallation}, \code{sigma0_muon_fast}, \code{target_atoms}). Each
+value is a numeric of length 1 (value) or 2 (value and standard
+deviation), in the units of that parameter. Half-life and attenuation
+lengths must be strictly positive. An overridden parameter gets the
+reference \code{"user"}. \code{alpha_muon_fast} and \code{sigma0_muon_fast} are fitted
+together: changing the first one alone gives a warning.}
 
 \item{target}{Character scalar. Target mineral, \code{"quartz"} or
 \code{"calcite"}, or \code{NULL} (default) for the mineral available for the
@@ -67,13 +72,15 @@ Spallation production rates are the calibrated values of
 \insertCite{borchers2016geological;textual}{TCNtools} (Table 7) for the
 chosen scaling scheme. They depend on the scheme, so a rate must only be
 used with the scaling factors of the same scheme. Their uncertainties for
-\nuclide{10}{Be} and \nuclide{26}{Al} are those of \insertCite{phillips2016cronusearth;textual}{TCNtools}
+\nuclide{10}{Be} and \nuclide{26}{Al} are those of
+\insertCite{phillips2016cronusearth;textual}{TCNtools}
 (Tables 3 and 6). No uncertainty is given for \nuclide{14}{C}.
 
 Muon production rates are for a simple exponential approximation of
 production at depth, with one term for stopped (negative) muons and one
 for fast muons. They do not depend on the spallation scaling scheme.
-\nuclide{10}{Be} and \nuclide{26}{Al} values are from \insertCite{braucher2011production;textual}{TCNtools}
+\nuclide{10}{Be} and \nuclide{26}{Al} values are from
+\insertCite{braucher2011production;textual}{TCNtools}
 (Table 6, sea level), \nuclide{14}{C} values from
 \insertCite{lupker2015depthdependence;textual}{TCNtools} (SLHL).
 
@@ -81,14 +88,15 @@ Attenuation lengths are not nuclide specific: 160, 1500 and 4320 g/cm2
 for spallation, stopped muons and fast muons, as used by
 \insertCite{braucher2011production;textual}{TCNtools}.
 
-\nuclide{21}{Ne} is not calibrated by Borchers et al. (2016). Its spallation rates
-are those of the CRONUScalc program
+\nuclide{21}{Ne} is not calibrated by Borchers et al. (2016). Its
+spallation rates are those of the CRONUScalc program
 \insertCite{marrero2016cosmogenic}{TCNtools}, which applies the
-\nuclide{21}{Ne}/\nuclide{10}{Be} production ratio of \insertCite{balco200926al10be21ne;textual}{TCNtools}
-to the Borchers et al. (2016) \nuclide{10}{Be} rates. Independent estimates agree
-within a few percent (e.g. 17.0 +/- 1.1 at/g/a for St, 2 sigma, from the
-SPICE calibration). The \nuclide{21}{Ne} fast-muon rate (0.203 at/g/a at sea level,
-no stopped-muon production) is that of
+\nuclide{21}{Ne}/\nuclide{10}{Be} production ratio of
+\insertCite{balco200926al10be21ne;textual}{TCNtools}
+to the Borchers et al. (2016) \nuclide{10}{Be} rates. Independent
+estimates agree within a few percent (e.g. 17.0 +/- 1.1 at/g/a for St, 2
+sigma, from the SPICE calibration). The \nuclide{21}{Ne} fast-muon rate
+(0.203 at/g/a at sea level, no stopped-muon production) is that of
 \insertCite{balco2019cosmogenic;textual}{TCNtools}, needed for long
 exposure or exhumation histories where production at depth matters.
 

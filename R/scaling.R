@@ -30,7 +30,7 @@
 #' @param latitude Numeric vector. Site latitude (degrees, -90 to 90). Only
 #'   its absolute value is used.
 #' @param pressure Numeric vector. Atmospheric pressure at the site (hPa,
-#'   strictly positive), from [atm_pressure()] for instance.
+#'   above 0 and up to 1100), from [atm_pressure()] for instance.
 #'
 #' @section Vectorisation:
 #' `latitude` and `pressure` are either of length 1 or of the same length
@@ -101,7 +101,7 @@ scaling_st <- function(latitude, pressure) {
 #' [tcn_params()]).
 #'
 #' @param pressure Numeric vector. Atmospheric pressure at the site (hPa,
-#'   strictly positive).
+#'   above 0 and up to 1100).
 #' @param rigidity Numeric vector. Geomagnetic cutoff rigidity (GV, 0 to
 #'   21), from [cutoff_rigidity()].
 #' @param latitude Numeric vector. Geographic latitude of the site
@@ -192,11 +192,21 @@ scaling_lm <- function(pressure, rigidity, latitude) {
 #' The nuclide of `params` is not used by the St and Lm schemes. It is
 #' required because the Sa scheme is nuclide-specific.
 #'
+#' **Choosing the times** (Lm scheme). In a production profile each factor is
+#' used until the next time (see [prod_profile()]), so the times must follow
+#' the variations of the field. The spacing of the `"lifton2014"` record is
+#' suitable: about 100 a over the last 50 ka, then 1000 a up to 2 Ma,
+#' `c(seq(0, 5e4, by = 100), seq(51000, 2e6, by = 1000))`. Between the
+#' equator and 45 degrees, exposure ages are then within 1% beyond 1 ka, and
+#' within about 0.1% beyond 5 ka, of those obtained with much shorter steps. Steps
+#' of 1000 a throughout change ages of about 1 ka by about 10% at low
+#' latitude.
+#'
 #' @param latitude Numeric vector. Site latitude (degrees, -90 to 90).
 #' @param longitude Numeric vector. Site longitude (degrees east, -180 to
 #'   360).
 #' @param pressure Numeric vector. Atmospheric pressure at the site (hPa,
-#'   strictly positive), from [atm_pressure()] for instance.
+#'   above 0 and up to 1100), from [atm_pressure()] for instance.
 #' @param time Numeric vector. Time before 2010 CE (years, >= 0). Default
 #'   0 (present day). Ignored by the St scheme.
 #' @param params A [tcn_params()] object, giving the scaling scheme
@@ -348,11 +358,19 @@ interp_rows <- function(x, y, xout) {
 }
 
 #' Check an atmospheric pressure argument
+#'
+#' The upper limit catches pressures given in Pa. It leaves room for sites
+#' below sea level (1066 hPa on the shore of the Dead Sea). The polynomials
+#' of Stone (2000) become negative above 1137 (60 degrees) to 1283 hPa.
 #' @noRd
 check_pressure <- function(pressure) {
   check_finite_numeric(pressure, "pressure")
   if (any(pressure <= 0)) {
     stop("`pressure` must be > 0 (hPa).", call. = FALSE)
+  }
+  if (any(pressure > 1100)) {
+    stop("`pressure` must be in hPa and at most 1100 (1 hPa = 100 Pa).",
+         call. = FALSE)
   }
   invisible(pressure)
 }

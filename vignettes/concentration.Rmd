@@ -61,7 +61,7 @@ conc_steady_state(0, denudation_rate(c(1, 10, 100), density = rho), prof)
 ```
 
 Each production pathway is reported separately.
-The faster the denudation, the smaller the concentration, and the larger the share of muons, which act at greater depths and are therefore felt longer by a particle on its way up:
+The faster the denudation, the smaller the concentration, and the larger the share of muons, which act at greater depths and are therefore felt longer by a particle on its way up.
 
 The function below computes the steady-state surface concentration at our site against the denudation rate, for one nuclide, and the tabs show the result for each nuclide.
 The density is 2.65 g/cm³ for quartz-bearing rock and 2.71 g/cm³ for calcite (^36^Cl).
@@ -215,7 +215,7 @@ Two time axes need to be considered, and they run in opposite directions:
 
 | | Model time $t$ | Scaling time |
 |---|---|---|
-| Used by | `history`, the `time` argument and output of `conc_eulerian()`, `conc_lagrangian()`, `particle_path()` | `scaling_factor()`, `geomag_history()`, the `time` column of `profile$scaling` |
+| Used by | `history`, the `time` argument and output of `conc_eulerian()`, `conc_lagrangian()`, `particle_path()` | `scaling_factor()`, `geomag_history()`, the `time` column of `profile$scaling_factors` |
 | Origin (0) | start of the history | sampling, taken as the year 2010 |
 | Direction | forward, towards the present | backward, into the past (years before 2010) |
 | End of the history | $t = T$, the total duration | 0 |
@@ -223,10 +223,12 @@ Two time axes need to be considered, and they run in opposite directions:
 A model time $t$ is therefore $T - t$ years before 2010.
 Concentration models convert from one axis to the other internally: the user gives the history in model time and the scaling factors in years before 2010.
 Before the oldest time of the scaling table, the factors of its last row apply.
+The table should therefore cover the period during which the sample was close to the surface, with steps short enough to follow the field (see `vignette("production")`).
 
 ```{r lm}
 lm <- tcn_params("Be10", scaling = "Lm")
-s_lm <- scaling_factor(45, 6, p, time = seq(0, 2e6, by = 1e3), params = lm,
+scaling_times <- c(seq(0, 5e4, by = 100), seq(51000, 2e6, by = 1000))
+s_lm <- scaling_factor(45, 6, p, time = scaling_times, params = lm,
                        geomag_model = "lifton2014")
 prof_lm <- prod_profile(lm, s_lm, muon_model = "balco2017_1a", pressure = p)
 conc_steady_state(0, denudation_rate(c(1, 10, 100), density = rho), prof_lm)$concentration

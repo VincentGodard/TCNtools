@@ -57,9 +57,9 @@ consistent choice with them.
 
 ## Pressure profiles
 
-The two models agree to within a few hPa at most sites, but the
-difference depends on the climate of the region and grows with
-elevation.
+Outside the polar regions, the two models typically differ by a few hPa at
+sea level, 5 to 10 hPa at 2000 m and 10 to 15 hPa at 4000 m.
+The difference depends on the climate of the region.
 
 ```{r}
 sites <- data.frame(

@@ -34,7 +34,8 @@ for the bounds of the intervals.}
 }
 \value{
 Data frame with one row per time and depth (depths varying
-fastest) and columns \code{time} (model time, a), \code{depth} (g/cm2),
+fastest, times in increasing order and without duplicates, whatever
+their order in \code{time}) and columns \code{time} (model time, a), \code{depth} (g/cm2),
 \code{spallation}, \code{muon_stop}, \code{muon_fast} (concentration produced by each
 pathway, at/g), \code{inherited} (what is left of a numeric \code{initial},
 at/g) and \code{concentration} (their sum, at/g).
@@ -61,7 +62,7 @@ of the scaling table and at the output times), and the solution is
 carried from the start to the end of each interval by a closed-form
 expression.
 \itemize{
-\item each exponential term \eqn{P_k e^{-z/\Lambda_k}}{Pk exp(-z/Lk)}
+\item Each exponential term \eqn{P_k e^{-z/\Lambda_k}}{Pk exp(-z/Lk)}
 of the profile produces a concentration that keeps the same
 exponential shape in depth at all times,
 \eqn{C_k(z, t) = B_k(t) e^{-z/\Lambda_k}}{Ck(z, t) = Bk(t) exp(-z/Lk)}:
@@ -70,8 +71,8 @@ that term, and the concentration is the sum of these terms. Over
 each interval of length \eqn{\Delta t}{dt} with scaling factor
 \eqn{S}, it is updated in closed form:
 \eqn{B_k \leftarrow B_k e^{-a_k \Delta t} + S P_k (1 - e^{-a_k \Delta t}) / a_k}{Bk <- Bk exp(-ak dt) + S Pk (1 - exp(-ak dt)) / ak},
-with \eqn{a_k = \lambda + \varepsilon / \Lambda_k}{ak = lambda + e / Lk};
-\item tabulated muons (model 1A of Balco 2017) do not keep their shape
+with \eqn{a_k = \lambda + \varepsilon / \Lambda_k}{ak = lambda + e / Lk}.
+\item Tabulated muons (model 1A of Balco 2017) do not keep their shape
 as the surface moves down. Their contribution at each depth and time
 is computed along the path of the particle found there, as in
 \code{\link[=conc_lagrangian]{conc_lagrangian()}}, which is also exact.

@@ -17,6 +17,7 @@ articles:
   - scaling
   - production
   - concentration
+  - inversion
 
 reference:
 - title: Parameters
@@ -55,3 +56,8 @@ reference:
   - conc_decay
   - particle_path
   - denudation_rate
+- title: Inversion
+  desc: Denudation rates and exposure ages from measured concentrations.
+  contents:
+  - solve_denudation
+  - solve_exposure

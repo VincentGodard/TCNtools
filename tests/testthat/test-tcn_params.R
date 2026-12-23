@@ -108,6 +108,30 @@ test_that("invalid input is rejected with an informative error", {
   expect_error(tcn_params("Be10", scaling = "St", half_life = 1:3), "length")
 })
 
+test_that("overrides outside their physical range are rejected", {
+  st <- function(...) tcn_params("Be10", scaling = "St", ...)
+  expect_error(st(half_life = 0), "`half_life` must be > 0")
+  expect_error(st(attenuation_spallation = 0),
+               "`attenuation_spallation` must be > 0")
+  expect_error(st(production_spallation = Inf), "finite")
+  expect_error(st(half_life = c(1e6, Inf)), "finite")
+  expect_error(st(production_spallation = 4, production_spallation = 5),
+               "more than once")
+  # a stable nuclide and a pathway without production are valid
+  expect_equal(st(half_life = Inf)$nuclide$lambda[["value"]], 0)
+  expect_equal(st(production_muon_stop = 0)$production$value[2], 0)
+})
+
+test_that("alpha and sigma0 are tied: changing alpha alone warns", {
+  st <- function(...) tcn_params("Be10", scaling = "St", ...)
+  expect_warning(st(alpha_muon_fast = 0.75), "sigma0_muon_fast")
+  expect_no_warning(st(alpha_muon_fast = 0.75, sigma0_muon_fast = 0.739))
+  expect_no_warning(st(alpha_muon_fast = 1))
+  expect_no_warning(st(sigma0_muon_fast = 0.3))
+  # sigma0 = 0 for 14C: alpha has no effect
+  expect_no_warning(tcn_params("C14", scaling = "St", alpha_muon_fast = 0.75))
+})
+
 test_that("every value in the parameter table has a source", {
   p <- nuclide_parameters
   ok <- is.na(p$value) | !is.na(p$reference) | is.infinite(p$value)

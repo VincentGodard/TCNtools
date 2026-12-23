@@ -42,9 +42,9 @@ scaling this gives the classical
 The integral is computed in closed form for every profile of
 \code{\link[=prod_profile]{prod_profile()}}, with no numerical integration:
 \itemize{
-\item exponential terms, with scaling factors constant or piecewise
-constant in time;
-\item tabulated muons (model 1A of Balco 2017, the default with
+\item Exponential terms, with scaling factors constant or piecewise
+constant in time.
+\item Tabulated muons (model 1A of Balco 2017, the default with
 \code{muon_model = "balco2017_1a"}), which are an exponential between two
 consecutive depth nodes. Going back in time, the particle crosses
 these node depths one after the other. The integral is cut into
@@ -56,13 +56,14 @@ time and its integral has a closed form. The pieces are then summed.
 \strong{Time-dependent scaling} (for instance the Lm scheme): the variation
 of production with time is carried by the profile itself, as the table
 of scaling factors through time given to \code{\link[=prod_profile]{prod_profile()}} (element
-\code{scaling} of \code{profile}, from \code{\link[=scaling_factor]{scaling_factor()}} with a vector of
+\code{scaling_factors} of \code{profile}, from \code{\link[=scaling_factor]{scaling_factor()}} with a vector of
 times). Sampling is at time 0 (years before 2010, the time origin of
 \code{\link[=scaling_factor]{scaling_factor()}}), and the particle meets these scaling factors back
 in time along its path. The integral is also cut at the times of the
-table, the factors being constant between two of them. Before the oldest time of the scaling table, the factors of
-its last row apply. A steady state is reached only if that table covers
-several times the integration time of the nuclide.
+table, the factors being constant between two of them. Before the oldest
+time of the scaling table, the factors of its last row apply. A steady
+state is reached only if that table covers several times the integration
+time of the nuclide.
 
 \strong{Stable nuclides} (\nuclide{21}{Ne}): without denudation the
 concentration never stops growing. The result is then \code{Inf}, with a

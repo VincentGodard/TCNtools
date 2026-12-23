@@ -6,9 +6,13 @@
 A set of utilities for the analysis of Terrestrial Cosmogenic Nuclides (TCN) concentrations under complex exposure and erosion histories of the Earth surface
 
 ## Installation
-The simplest way to install the package is using `devtools` :
 
+The simplest way to install the package is with `remotes`:
+
+```r
+# install.packages("remotes")
 remotes::install_github("VincentGodard/TCNtools@v0.1.0")
+```
 
 ## Package web site
 

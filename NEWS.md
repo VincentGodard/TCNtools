@@ -99,7 +99,7 @@
   length and `representation = "fit"` explained, closed-form schemes of
   `conc_steady_state()` and `conc_eulerian()` described in more detail.
 * Documentation revised after the review of 2026-12-09: time unit `a`
-  everywhere (`ka`, `Ma`; units `at/g/a`, `g/cm2/a`, and `denudation_rate()`
+  everywhere (`ka`, `Ma`, units `at/g/a`, `g/cm2/a`, and `denudation_rate()`
   units `"cm/a"`, `"mm/a"`, `"g/cm2/a"`), vignette figures for the four
   nuclides in tabs, ERA-40 pressure for the example site, the spallation
   attenuation length and its variation with latitude explained, the
@@ -145,3 +145,44 @@
   only for now) has no default.
   The Lm factors through time are checked against `get_tdsf.m` of
   CRONUScalc.
+* New `solve_denudation()`: steady-state denudation rate from a measured
+  concentration, the inverse of `conc_steady_state()`. New
+  `solve_exposure()`: exposure age, with optional denudation and
+  inheritance, and the second possible age when there are two. Both work
+  with every production profile, take one row per sample, account for the
+  thickness and topographic shielding of the sample, and give internal and
+  external uncertainties, to first order (default) or by Monte Carlo.
+  Samples without solution get `NA` and a `status`. Compared with the online
+  calculator v3 (Balco et al. 2008) on synthetic <sup>10</sup>Be samples.
+  They replace `solv_ss_eros_eul()` of v0.1.0. Its MCMC mode is not part of
+  v1.0.
+* `prod_profile()` keeps the parameters of the nuclide in the new element
+  `params`.
+* New vignette "Denudation rates and exposure ages".
+* Inputs that gave wrong or missing results without a message are now
+  rejected: pressures above 1100 hPa (for instance given in Pa), negative
+  scaling factors in `prod_muons()` and `prod_spallation()`, fewer than two
+  `nodes` in `prod_profile()`, negative times in `predict()`, and zero,
+  infinite or repeated parameters in `tcn_params()`. Changing
+  `alpha_muon_fast` without `sigma0_muon_fast` gives a warning, since the two
+  are fitted together.
+* `prod_profile()` warns when the scaling factors do not match the scheme of
+  the parameters, when Lm factors are given at a single time (the present
+  field would then apply to the whole past), and for the Sf and Sa schemes.
+  `solve_exposure()` warns when an age exceeds the last time of the scaling
+  factors.
+* `scaling` is always the name of a scaling scheme. The argument that takes
+  scaling factors is `scaling_factors` in `prod_muons()`,
+  `prod_spallation()` and `prod_profile()`, as is the element of
+  `tcn_production` objects that holds them.
+* `denudation_rate()` keeps `NA`, so that the rates of `solve_denudation()`
+  can be converted when some samples have no solution.
+* Monte Carlo uncertainties: warning when more than 5% of the draws of a
+  sample have no solution.
+* `particle_path()`, `conc_lagrangian()` and `conc_eulerian()` accept a
+  `time` equal to the total duration of the history up to a rounding error.
+* Documentation: choice of the times of the Lm scaling factors (steps of
+  100 a over the last 50 ka, used in the examples and vignettes), effect of
+  the muon model at high denudation rates (the vignette on production said
+  low rates), size of the differences between the pressure models, and
+  schemes for which scaling factors are available.

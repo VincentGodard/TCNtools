@@ -48,7 +48,7 @@ $$
 where $P_{sp,0}$ is the sea-level high-latitude production rate of the scheme and $S_{sp}$ the spallation scaling factor of the site.
 
 ```{r spallation}
-prod_spallation(c(0, 160, 500, 1000), be, scaling = s$spallation)
+prod_spallation(c(0, 160, 500, 1000), be, scaling_factors = s$spallation)
 ```
 
 Production is divided by $e$ every 160 g/cm², about 60 cm of rock: at 3 m it is less than 1% of its surface value.
@@ -68,7 +68,8 @@ The sea-level rates $P_{i,0}$ come from `tcn_params()` and the muon scaling fact
 
 ```{r exponential}
 be$production
-prod_muons(c(0, 1000, 5000), be, model = "exponential", scaling = s$muons)
+prod_muons(c(0, 1000, 5000), be, model = "exponential",
+           scaling_factors = s$muons)
 ```
 
 ### Model 1A of Balco (2017)
@@ -110,8 +111,9 @@ A pathway with no production in a model (stopped muons for ^21^Ne, fast muons in
 z <- c(0, exp(seq(log(1), log(2e4), length.out = 200)))
 pathways <- function(nuclide) {
   prm <- tcn_params(nuclide, scaling = "St")
-  list(sp = prod_spallation(z, prm, scaling = s$spallation),
-       mu_exp = prod_muons(z, prm, model = "exponential", scaling = s$muons),
+  list(sp = prod_spallation(z, prm, scaling_factors = s$spallation),
+       mu_exp = prod_muons(z, prm, model = "exponential",
+                           scaling_factors = s$muons),
        mu_1a = prod_muons(z, prm, model = "balco2017_1a", pressure = p))
 }
 plot_pathways <- function(nuclide) {
@@ -168,7 +170,7 @@ data.frame(depth = d, ratio = round(approx(z, ratio, d, rule = 2)$y, 2))
 The two models were calibrated on different data with different assumptions: deep cores at La Ciotat for the exponential rates [@braucher2011production], the Beacon Heights core for model 1A [@balco2017production].
 They also split production differently between the pathways: for ^10^Be at the surface, the exponential approximation has about 4 times less production by stopped muons and 2 times more by fast muons than model 1A.
 In total, it gives 20% less muon production at the surface, where spallation dominates anyway, about 1.5 times more at 1000 g/cm² (4 m of rock), almost 3 times more at 5000 g/cm², and half as much at 2 × 10^4^ g/cm², where its single fast-muon exponential has decreased faster than model 1A.
-For burial ages, depth profiles or very low erosion rates, the choice of muon model is therefore a real source of uncertainty, and comparing results with both models is a simple way to assess it.
+The choice of muon model is therefore a real source of uncertainty for burial ages, depth profiles and rapidly eroding surfaces, where muons account for a larger share of the concentration (see `vignette("concentration")`). Comparing results with both models is a simple way to assess it.
 
 ## Production profile of a site
 
@@ -196,7 +198,8 @@ The local attenuation length at a depth $z$ is the attenuation length of the exp
 $$
 \Lambda_\mathrm{loc}(z) = -\frac{P(z)}{dP/dz} = -\left(\frac{d \ln P}{dz}\right)^{-1}.
 $$
-It is constant, and equal to $\Lambda$, for a single exponential $P_0 e^{-z/\Lambda}$; for a profile that is not exponential it tells how fast production decreases at each depth (a small value means a steep decrease).
+It is constant, and equal to $\Lambda$, for a single exponential $P_0 e^{-z/\Lambda}$.
+For a profile that is not exponential it tells how fast production decreases at each depth (a small value means a steep decrease).
 The figure plots it for stopped muons at sea level, at our site and at 500 hPa (about `r round(uniroot(function(x) atm_pressure(x, model = "stone2000") - 500, c(0, 9000))$root, -2)` m in the standard atmosphere):
 
 ```{r local-length, fig.cap = "Local attenuation length of ^10^Be production by stopped muons (model 1A) at three pressures. The small oscillations at 500 hPa come from the interpolation of the range-momentum table of muons in the model."}
@@ -247,7 +250,7 @@ as.data.frame(t(sapply(seq(0, 5000, by = 500), fit_error)))
 
 Errors are in percent.
 With the default settings, the fit of stopped muons never falls below the 1% tolerance: its error is smallest, close to 1%, between 1000 and 1500 m, and reaches 3% at sea level, where the local attenuation length decreases with depth, and more than 2% above 4000 m, where it is short near the surface.
-At high elevation, adding shorter terms to the fit brings the error below 1%; at sea level nothing can:
+At high elevation, adding shorter terms to the fit brings the error below 1%, which no choice of terms achieves at sea level:
 
 ```{r fit-lengths}
 short <- exp(seq(log(20), log(1e5), length.out = 12))
@@ -264,15 +267,20 @@ sapply(c(0, 2000, 5000), function(elevation) {
 ### Scaling that varies with time
 
 With the Lm scheme, the spallation scaling factor follows the geomagnetic field through time.
-`prod_profile()` accepts the output of `scaling_factor()` for a series of times, and uses each factor until the next time:
+`prod_profile()` accepts the output of `scaling_factor()` for a series of times, and uses each factor until the next time.
+The times should therefore follow the variations of the field and cover the whole exposure.
+Steps of 100 a over the last 50 ka, then of 1000 a, are close to those of the geomagnetic record:
 
 ```{r time}
 lm <- tcn_params("Be10", scaling = "Lm")
-s_lm <- scaling_factor(45, 6, p, time = seq(0, 50000, by = 1000),
-                       params = lm, geomag_model = "lifton2014")
+times <- c(seq(0, 5e4, by = 100), seq(51000, 2e6, by = 1000))
+s_lm <- scaling_factor(45, 6, p, time = times, params = lm,
+                       geomag_model = "lifton2014")
 prof_lm <- prod_profile(lm, s_lm, muon_model = "balco2017_1a", pressure = p)
 predict(prof_lm, depth = 0, time = c(0, 10000, 30000))
 ```
+
+Steps of 1000 a over the whole series would change exposure ages of about 1 ka by about 10% at low latitude.
 
 Only spallation varies here: model 1A depends on pressure only, and the muon scaling factor of the St and Lm schemes does not depend on time.
 

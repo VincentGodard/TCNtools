@@ -91,3 +91,7 @@ atm_pressure(elevation = c(4500, 4500), latitude = c(-16, 32),
 \references{
 \insertAllCited{}
 }
+\seealso{
+\code{\link[=scaling_factor]{scaling_factor()}}, \code{\link[=scaling_st]{scaling_st()}} and \code{\link[=scaling_lm]{scaling_lm()}}, which take
+this pressure as input.
+}

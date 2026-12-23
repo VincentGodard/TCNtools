@@ -48,19 +48,20 @@
 #' @param params A [tcn_params()] object for the nuclide.
 #' @param model Character scalar, `"exponential"` or `"balco2017_1a"`. No
 #'   default.
-#' @param pressure Numeric scalar. Atmospheric pressure at the site (hPa),
-#'   from [atm_pressure()]. Required by `"balco2017_1a"`, ignored by
-#'   `"exponential"`.
-#' @param scaling Numeric scalar. Muon scaling factor of the site (column
-#'   `muons` of [scaling_factor()]). Required by `"exponential"`, ignored by
-#'   `"balco2017_1a"`, whose scaling comes from `pressure`.
+#' @param pressure Numeric scalar. Atmospheric pressure at the site (hPa,
+#'   up to 1100), from [atm_pressure()]. Required by `"balco2017_1a"`,
+#'   ignored by `"exponential"`.
+#' @param scaling_factors Numeric scalar. Muon scaling factor of the site, 0
+#'   or more (column `muons` of [scaling_factor()]). Required by
+#'   `"exponential"`, ignored by `"balco2017_1a"`, whose scaling comes from
+#'   `pressure`.
 #'
 #' @return Data frame with one row per depth and columns `depth` (g/cm2),
 #'   `muon_stop` and `muon_fast` (production rates, at/g/a).
 #'
 #' @section Vectorisation:
-#' `depth` is a vector. `params`, `model`, `pressure` and `scaling` describe
-#' one site and are scalars.
+#' `depth` is a vector. `params`, `model`, `pressure` and `scaling_factors`
+#' describe one site and are scalars.
 #'
 #' @references
 #' \insertAllCited{}
@@ -78,11 +79,11 @@
 #' # exponential approximation at a site
 #' p <- atm_pressure(2000, latitude = 45, longitude = 6, model = "stone2000")
 #' s <- scaling_st(latitude = 45, pressure = p)
-#' prod_muons(z, be, model = "exponential", scaling = s$muons)
+#' prod_muons(z, be, model = "exponential", scaling_factors = s$muons)
 #' prod_muons(z, be, model = "balco2017_1a", pressure = p)
 #' @export
 prod_muons <- function(depth, params, model, pressure = NULL,
-                       scaling = NULL) {
+                       scaling_factors = NULL) {
   check_finite_numeric(depth, "depth")
   if (any(depth < 0)) {
     stop("`depth` must be >= 0 (g/cm2).", call. = FALSE)
@@ -95,15 +96,15 @@ prod_muons <- function(depth, params, model, pressure = NULL,
   check_choice(model, c("exponential", "balco2017_1a"))
 
   if (model == "exponential") {
-    if (is.null(scaling) || length(scaling) != 1L) {
-      stop("`scaling` (muon scaling factor, one value) is required by ",
-           "model \"exponential\".", call. = FALSE)
+    if (is.null(scaling_factors) || length(scaling_factors) != 1L) {
+      stop("`scaling_factors` (muon scaling factor, one value) is required ",
+           "by model \"exponential\".", call. = FALSE)
     }
-    check_finite_numeric(scaling, "scaling")
+    check_scaling_value(scaling_factors)
     rate <- function(pathway) {
       p <- params$production$value[params$production$pathway == pathway]
       l <- params$attenuation$value[params$attenuation$pathway == pathway]
-      scaling * p * exp(-depth / l)
+      scaling_factors * p * exp(-depth / l)
     }
     out <- data.frame(depth = depth, muon_stop = rate("muon_stop"),
                       muon_fast = rate("muon_fast"))

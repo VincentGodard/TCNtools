@@ -21,9 +21,9 @@ A data frame with columns \code{nuclide}, \code{target}, \code{parameter}
 (\code{half_life}, \code{production}, \code{attenuation}, or one of the muon model 1A
 parameters \code{f_star}, \code{f_c}, \code{f_d}, \code{sigma0}, \code{alpha}, \code{target_atoms},
 see \code{\link[=tcn_params]{tcn_params()}}), \code{pathway} (\code{spallation}, \code{muon_stop},
-\code{muon_fast}), \code{element} (target element), \code{scaling}, \code{value}, \code{sd} (one standard
-deviation, \code{NA} when none is available), \code{unit}, \code{reference} (keys of
-\code{inst/REFERENCES.bib}, separated by \verb{;}), \code{checked} (value checked
+\code{muon_fast}), \code{element} (target element), \code{scaling}, \code{value}, \code{sd} (one
+standard deviation, \code{NA} when none is available), \code{unit}, \code{reference}
+(keys of \code{inst/REFERENCES.bib}, separated by \verb{;}), \code{checked} (value checked
 against its source) and \code{note}. Units: half-lives
 in a, production rates in at/g/a (sea level, high latitude),
 attenuation lengths in g/cm2, \code{sigma0} in microbarn, \code{target_atoms} in

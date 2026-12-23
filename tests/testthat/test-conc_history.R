@@ -52,7 +52,7 @@ test_that("constant denudation from steady state stays at steady state", {
     lag <- conc_lagrangian(h, prof, depth = 50,
                            time = seq(0, 1e5, by = 1e4))
     expect_equal(lag$inherited, rep(0, 11))
-    if (nrow(prof$scaling) == 1L) {
+    if (nrow(prof$scaling_factors) == 1L) {
       expect_equal(lag$concentration,
                    conc_steady_state(lag$depth, 2e-3, prof)$concentration,
                    tolerance = 1e-10)
@@ -115,7 +115,7 @@ test_that("Eulerian and Lagrangian frames agree", {
     for (init in list("steady_state", 2e4)) {
       # a truncated history ends at sampling (the year 2010): with
       # time-dependent scaling the two frames match at the end only
-      times <- if (nrow(prof$scaling) > 1L) 3.5e5 else c(1.5e5, 2.6e5, 3.5e5)
+      times <- if (nrow(prof$scaling_factors) > 1L) 3.5e5 else c(1.5e5, 2.6e5, 3.5e5)
       for (t in times) {
         h <- truncate_history(history, t)
         for (z in c(0, 120, 2500)) {
@@ -169,6 +169,26 @@ test_that("concentration relaxes to the steady state of the new rate", {
                  conc_steady_state(c(0, 500), 5e-3, prof)$concentration,
                  tolerance = 1e-6)
   }
+})
+
+test_that("the total duration is accepted whatever its rounding", {
+  # the sum of these durations is 98939.1 minus a rounding error
+  h <- data.frame(duration = c(21215, 65167.7, 12556.4), denudation = 1e-3)
+  total <- cumsum(h$duration)[3]
+  expect_true(98939.1 > total)
+  expect_equal(particle_path(h, time = 98939.1)$depth, 0)
+  eul <- conc_eulerian(h, prof_exp, time = c(0, 98939.1))
+  lag <- conc_lagrangian(h, prof_exp, time = c(0, 98939.1))
+  expect_equal(eul$time, c(0, total))
+  expect_equal(eul$concentration[2], conc_eulerian(h, prof_exp)$concentration[4])
+  expect_equal(lag$concentration[2], eul$concentration[2])
+  expect_error(particle_path(h, time = 98939.2), "between 0")
+  expect_error(particle_path(h, time = -1e-3), "between 0")
+})
+
+test_that("output times are sorted, without duplicates", {
+  h <- data.frame(duration = 100, denudation = 1)
+  expect_equal(particle_path(h, time = c(100, 0, 50, 0))$time, c(0, 50, 100))
 })
 
 test_that("output layout: depths vary fastest, default times are bounds", {

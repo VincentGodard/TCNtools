@@ -4,7 +4,7 @@
 \alias{prod_spallation}
 \title{Production rate by spallation at depth}
 \usage{
-prod_spallation(depth, params, scaling)
+prod_spallation(depth, params, scaling_factors)
 }
 \arguments{
 \item{depth}{Numeric vector. Mass depths below the surface (g/cm2, 0 or
@@ -12,8 +12,8 @@ more).}
 
 \item{params}{A \code{\link[=tcn_params]{tcn_params()}} object for the nuclide.}
 
-\item{scaling}{Numeric scalar. Spallation scaling factor of the site
-(column \code{spallation} of \code{\link[=scaling_factor]{scaling_factor()}}).}
+\item{scaling_factors}{Numeric scalar. Spallation scaling factor of the
+site, 0 or more (column \code{spallation} of \code{\link[=scaling_factor]{scaling_factor()}}).}
 }
 \value{
 Data frame with one row per depth and columns \code{depth} (g/cm2)
@@ -32,8 +32,8 @@ the spallation scaling factor \eqn{S}{S} of the site (column
 }
 \section{Vectorisation}{
 
-\code{depth} is a vector. \code{params} and \code{scaling} describe one site and are
-scalars. For a scaling factor that varies with time, see
+\code{depth} is a vector. \code{params} and \code{scaling_factors} describe one site and
+are scalars. For a scaling factor that varies with time, see
 \code{\link[=prod_profile]{prod_profile()}}.
 }
 
@@ -41,7 +41,7 @@ scalars. For a scaling factor that varies with time, see
 be <- tcn_params("Be10", scaling = "St")
 p <- atm_pressure(2000, latitude = 45, longitude = 6, model = "stone2000")
 s <- scaling_factor(45, 6, p, params = be)
-prod_spallation(c(0, 50, 160, 500), be, scaling = s$spallation)
+prod_spallation(c(0, 50, 160, 500), be, scaling_factors = s$spallation)
 }
 \references{
 \insertAllCited{}

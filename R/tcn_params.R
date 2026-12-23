@@ -10,13 +10,15 @@
 #' \insertCite{borchers2016geological;textual}{TCNtools} (Table 7) for the
 #' chosen scaling scheme. They depend on the scheme, so a rate must only be
 #' used with the scaling factors of the same scheme. Their uncertainties for
-#' \nuclide{10}{Be} and \nuclide{26}{Al} are those of \insertCite{phillips2016cronusearth;textual}{TCNtools}
+#' \nuclide{10}{Be} and \nuclide{26}{Al} are those of
+#' \insertCite{phillips2016cronusearth;textual}{TCNtools}
 #' (Tables 3 and 6). No uncertainty is given for \nuclide{14}{C}.
 #'
 #' Muon production rates are for a simple exponential approximation of
 #' production at depth, with one term for stopped (negative) muons and one
 #' for fast muons. They do not depend on the spallation scaling scheme.
-#' \nuclide{10}{Be} and \nuclide{26}{Al} values are from \insertCite{braucher2011production;textual}{TCNtools}
+#' \nuclide{10}{Be} and \nuclide{26}{Al} values are from
+#' \insertCite{braucher2011production;textual}{TCNtools}
 #' (Table 6, sea level), \nuclide{14}{C} values from
 #' \insertCite{lupker2015depthdependence;textual}{TCNtools} (SLHL).
 #'
@@ -24,14 +26,15 @@
 #' for spallation, stopped muons and fast muons, as used by
 #' \insertCite{braucher2011production;textual}{TCNtools}.
 #'
-#' \nuclide{21}{Ne} is not calibrated by Borchers et al. (2016). Its spallation rates
-#' are those of the CRONUScalc program
+#' \nuclide{21}{Ne} is not calibrated by Borchers et al. (2016). Its
+#' spallation rates are those of the CRONUScalc program
 #' \insertCite{marrero2016cosmogenic}{TCNtools}, which applies the
-#' \nuclide{21}{Ne}/\nuclide{10}{Be} production ratio of \insertCite{balco200926al10be21ne;textual}{TCNtools}
-#' to the Borchers et al. (2016) \nuclide{10}{Be} rates. Independent estimates agree
-#' within a few percent (e.g. 17.0 +/- 1.1 at/g/a for St, 2 sigma, from the
-#' SPICE calibration). The \nuclide{21}{Ne} fast-muon rate (0.203 at/g/a at sea level,
-#' no stopped-muon production) is that of
+#' \nuclide{21}{Ne}/\nuclide{10}{Be} production ratio of
+#' \insertCite{balco200926al10be21ne;textual}{TCNtools}
+#' to the Borchers et al. (2016) \nuclide{10}{Be} rates. Independent
+#' estimates agree within a few percent (e.g. 17.0 +/- 1.1 at/g/a for St, 2
+#' sigma, from the SPICE calibration). The \nuclide{21}{Ne} fast-muon rate
+#' (0.203 at/g/a at sea level, no stopped-muon production) is that of
 #' \insertCite{balco2019cosmogenic;textual}{TCNtools}, needed for long
 #' exposure or exhumation histories where production at depth matters.
 #'
@@ -67,7 +70,9 @@
 #'   \insertCite{borchers2016geological;textual}{TCNtools}: `"St"` (Lal 1991,
 #'   Stone 2000), `"Lm"` (time-dependent Lal/Stone), `"Sf"` (Lifton-Sato,
 #'   total flux) or `"Sa"` (Lifton-Sato, nuclide specific). No default: the
-#'   scheme must be chosen explicitly.
+#'   scheme must be chosen explicitly. The production rates of the four
+#'   schemes are available, but TCNtools computes the scaling factors of
+#'   `"St"` and `"Lm"` only until version 1.1.
 #' @param target Character scalar. Target mineral, `"quartz"` or
 #'   `"calcite"`, or `NULL` (default) for the mineral available for the
 #'   nuclide: quartz for \nuclide{10}{Be}, \nuclide{26}{Al},
@@ -75,9 +80,12 @@
 #' @param ... Named overrides of individual parameters. Names are those
 #'   listed in the `parameter` column of `as.data.frame()` on the result
 #'   (e.g. `half_life`, `production_spallation`, `production_muon_stop`,
-#'   `attenuation_spallation`, `sigma0_muon_fast`, `target_atoms`). Each value is a numeric of length 1 (value)
-#'   or 2 (value and standard deviation), in the units of that parameter.
-#'   An overridden parameter gets the reference `"user"`.
+#'   `attenuation_spallation`, `sigma0_muon_fast`, `target_atoms`). Each
+#'   value is a numeric of length 1 (value) or 2 (value and standard
+#'   deviation), in the units of that parameter. Half-life and attenuation
+#'   lengths must be strictly positive. An overridden parameter gets the
+#'   reference `"user"`. `alpha_muon_fast` and `sigma0_muon_fast` are fitted
+#'   together: changing the first one alone gives a warning.
 #'
 #' @return An object of class `tcn_params`, a list with elements
 #' \describe{
@@ -208,7 +216,8 @@ tcn_params <- function(nuclide, scaling, ..., target = NULL) {
 #'
 #' Calls [tcn_params()] once per nuclide, with the same scaling scheme and
 #' target, and returns the results as a named list. Use it for multi-nuclide
-#' calculations (e.g. \nuclide{26}{Al}/\nuclide{10}{Be}), so that every nuclide uses the same scheme.
+#' calculations (e.g. \nuclide{26}{Al}/\nuclide{10}{Be}), so that every
+#' nuclide uses the same scheme.
 #'
 #' @param nuclides Character vector of distinct nuclide names, each one of
 #'   the values accepted by [tcn_params()].
@@ -264,7 +273,8 @@ tcn_params_list <- function(nuclides, scaling, ..., target = NULL) {
   }
   overrides <- names(list(...))
   tab <- nuclide_parameters
-  shared <- unique(paste(tab$parameter, tab$pathway, sep = "_")[is.na(tab$nuclide)])
+  key <- paste(tab$parameter, tab$pathway, sep = "_")
+  shared <- unique(key[is.na(tab$nuclide)])
   specific <- setdiff(overrides[nzchar(overrides)], shared)
   if (length(specific) > 0) {
     stop(sprintf(paste0(
@@ -345,6 +355,12 @@ apply_overrides <- function(rows, overrides) {
                  paste(rows$key, collapse = ", ")),
          call. = FALSE)
   }
+  if (anyDuplicated(nm)) {
+    stop(sprintf("Parameter(s) given more than once in `...`: %s.",
+                 paste(unique(nm[duplicated(nm)]), collapse = ", ")),
+         call. = FALSE)
+  }
+  alpha <- rows$value[rows$parameter == "alpha"]
   for (k in nm) {
     v <- overrides[[k]]
     if (!is.numeric(v) || !length(v) %in% 1:2 || anyNA(v) || any(v < 0)) {
@@ -352,12 +368,27 @@ apply_overrides <- function(rows, overrides) {
                          "(value) or 2 (value, sd)."), k),
            call. = FALSE)
     }
+    # an infinite half-life is that of a stable nuclide
+    if (any(is.infinite(if (k == "half_life") v[-1L] else v))) {
+      stop(sprintf("`%s` must be finite.", k), call. = FALSE)
+    }
     i <- match(k, rows$key)
+    if (rows$parameter[i] %in% c("half_life", "attenuation") && v[1] == 0) {
+      stop(sprintf("`%s` must be > 0 (%s).", k, rows$unit[i]), call. = FALSE)
+    }
     rows$value[i] <- v[1]
     rows$sd[i] <- if (length(v) == 2) v[2] else NA_real_
     rows$reference[i] <- "user"
     rows$checked[i] <- NA
     rows$note[i] <- "User-supplied value"
+  }
+  # alpha and sigma0 are fitted together
+  if (rows$value[rows$parameter == "alpha"] != alpha &&
+      !"sigma0_muon_fast" %in% nm &&
+      rows$value[rows$parameter == "sigma0"] > 0) {
+    warning("`alpha_muon_fast` is changed without `sigma0_muon_fast`: the ",
+            "cross-section at 1 GeV is only valid with the alpha it was ",
+            "fitted with. Give both.", call. = FALSE)
   }
   rows
 }

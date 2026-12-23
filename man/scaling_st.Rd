@@ -11,7 +11,7 @@ scaling_st(latitude, pressure)
 its absolute value is used.}
 
 \item{pressure}{Numeric vector. Atmospheric pressure at the site (hPa,
-strictly positive), from \code{\link[=atm_pressure]{atm_pressure()}} for instance.}
+above 0 and up to 1100), from \code{\link[=atm_pressure]{atm_pressure()}} for instance.}
 }
 \value{
 Data frame with one row per site and columns

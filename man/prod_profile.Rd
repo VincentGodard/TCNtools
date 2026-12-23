@@ -6,7 +6,7 @@
 \usage{
 prod_profile(
   params,
-  scaling,
+  scaling_factors,
   muon_model,
   pressure = NULL,
   representation = "tabulated",
@@ -18,7 +18,7 @@ prod_profile(
 \arguments{
 \item{params}{A \code{\link[=tcn_params]{tcn_params()}} object for the nuclide.}
 
-\item{scaling}{Data frame of scaling factors of the site, from
+\item{scaling_factors}{Data frame of scaling factors of the site, from
 \code{\link[=scaling_factor]{scaling_factor()}} with the scheme of \code{params}: one row (constant
 factors), or several rows with an increasing \code{time} column (years
 before 2010).}
@@ -34,9 +34,9 @@ as in \code{\link[=prod_muons]{prod_muons()}}. No default.}
 by \code{"exponential"}.}
 
 \item{nodes}{Numeric vector. Depths (g/cm2) at which model 1A is
-computed, increasing, from 0 and below 2e5. \code{NULL} (default) for 250
-nodes: 200 log-spaced from 1 to 1.999e5 g/cm2 and 50 evenly spaced from
-0 to 2e4 g/cm2.}
+computed: at least two, increasing, from 0 and below 2e5. \code{NULL}
+(default) for 250 nodes: 200 log-spaced from 1 to 1.999e5 g/cm2 and 50
+evenly spaced from 0 to 2e4 g/cm2.}
 
 \item{fit_lengths}{Numeric vector. Attenuation lengths (g/cm2) of the
 exponential terms for \code{representation = "fit"}. \code{NULL} (default) for 10
@@ -62,11 +62,13 @@ scaling factor applied).}
 \item{\code{table}}{for \code{representation = "tabulated"}, data frame of
 \code{depth}, \code{muon_stop} and \code{muon_fast} (at/g/a) at the nodes,
 otherwise \code{NULL}.}
-\item{\code{scaling}}{data frame of \code{time}, \code{spallation} and \code{muons}.}
+\item{\code{scaling_factors}}{data frame of \code{time}, \code{spallation} and \code{muons}.}
 \item{\code{fit}}{for \code{representation = "fit"}, data frame of the fit
 diagnostics per muon pathway: number of terms, maximum relative
 error, relative error on the integral over 0 to 2e4 g/cm2.
 Otherwise \code{NULL}.}
+\item{\code{params}}{the \code{\link[=tcn_params]{tcn_params()}} object of the nuclide, which holds
+the standard deviations and the sources of the parameters.}
 }
 Production rates are obtained with \code{predict()}, see
 \code{\link[=predict.tcn_production]{predict.tcn_production()}}.
@@ -89,7 +91,7 @@ scaling factor. The profile is a sum of three exponentials.
 \item \code{"balco2017_1a"}: model 1A of
 \insertCite{balco2017production;textual}{TCNtools} at the pressure of
 the site, which already includes the site scaling (the \code{muons} column
-of \code{scaling} is not used). It is represented according to
+of \code{scaling_factors} is not used). It is represented according to
 \code{representation}:
 \itemize{
 \item \code{"tabulated"} (default): model 1A computed on a grid of depths
@@ -111,16 +113,24 @@ first exceeds \code{tolerance}.
 }
 }
 
-\strong{Scaling} is a data frame of scaling factors as returned by
+\strong{\code{scaling_factors}} is a data frame of scaling factors as returned by
 \code{\link[=scaling_factor]{scaling_factor()}} (columns \code{spallation} and \code{muons}, and \code{time} when
 there are several rows). With several rows, the factors are taken as
 constant from each time to the next (piecewise constant in time), and
-the profile depends on time.
+the profile depends on time. See \code{\link[=scaling_factor]{scaling_factor()}} for the choice of the
+times.
+
+The factors must be those of the scheme of \code{params}. A warning is given
+when they are known to come from another one (column \code{rigidity} of
+\code{\link[=scaling_factor]{scaling_factor()}}), when the scheme is Lm and there is a single row,
+which would apply the factors of one time to the whole past, and for the
+Sf and Sa schemes, whose factors are not computed by TCNtools before
+version 1.1.
 }
 \section{Vectorisation}{
 
 All arguments describe one nuclide at one site and are scalars, except
-\code{scaling} (one row per time), \code{nodes} and \code{fit_lengths}.
+\code{scaling_factors} (one row per time), \code{nodes} and \code{fit_lengths}.
 }
 
 \examples{
@@ -137,9 +147,11 @@ predict(prof, depth = c(0, 100, 1000))
 prof1a <- prod_profile(be, s, muon_model = "balco2017_1a", pressure = p)
 predict(prof1a, depth = c(0, 100, 1000))
 
-# time-dependent Lm scaling
+# time-dependent Lm scaling: steps of 100 a over the last 50 ka, then
+# 1000 a
 lm <- tcn_params("Be10", scaling = "Lm")
-s_lm <- scaling_factor(45, 6, p, time = seq(0, 20000, by = 1000),
+times <- c(seq(0, 5e4, by = 100), seq(51000, 2e6, by = 1000))
+s_lm <- scaling_factor(45, 6, p, time = times,
                        params = lm, geomag_model = "lifton2014")
 prof_lm <- prod_profile(lm, s_lm, muon_model = "exponential")
 predict(prof_lm, depth = 0, time = c(0, 5000, 15000))

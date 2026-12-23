@@ -13,7 +13,7 @@ scaling_factor(latitude, longitude, pressure, time = 0, params, geomag_model)
 360).}
 
 \item{pressure}{Numeric vector. Atmospheric pressure at the site (hPa,
-strictly positive), from \code{\link[=atm_pressure]{atm_pressure()}} for instance.}
+above 0 and up to 1100), from \code{\link[=atm_pressure]{atm_pressure()}} for instance.}
 
 \item{time}{Numeric vector. Time before 2010 CE (years, >= 0). Default
 0 (present day). Ignored by the St scheme.}
@@ -52,6 +52,16 @@ calibrated with) and \code{\link[=scaling_lm]{scaling_lm()}}.
 }
 The nuclide of \code{params} is not used by the St and Lm schemes. It is
 required because the Sa scheme is nuclide-specific.
+
+\strong{Choosing the times} (Lm scheme). In a production profile each factor is
+used until the next time (see \code{\link[=prod_profile]{prod_profile()}}), so the times must follow
+the variations of the field. The spacing of the \code{"lifton2014"} record is
+suitable: about 100 a over the last 50 ka, then 1000 a up to 2 Ma,
+\code{c(seq(0, 5e4, by = 100), seq(51000, 2e6, by = 1000))}. Between the
+equator and 45 degrees, exposure ages are then within 1\% beyond 1 ka, and
+within about 0.1\% beyond 5 ka, of those obtained with much shorter steps. Steps
+of 1000 a throughout change ages of about 1 ka by about 10\% at low
+latitude.
 }
 \section{Vectorisation}{
 

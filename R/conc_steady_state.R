@@ -19,9 +19,9 @@
 #' The integral is computed in closed form for every profile of
 #' [prod_profile()], with no numerical integration:
 #' \itemize{
-#'   \item exponential terms, with scaling factors constant or piecewise
-#'     constant in time;
-#'   \item tabulated muons (model 1A of Balco 2017, the default with
+#'   \item Exponential terms, with scaling factors constant or piecewise
+#'     constant in time.
+#'   \item Tabulated muons (model 1A of Balco 2017, the default with
 #'     `muon_model = "balco2017_1a"`), which are an exponential between two
 #'     consecutive depth nodes. Going back in time, the particle crosses
 #'     these node depths one after the other. The integral is cut into
@@ -33,13 +33,14 @@
 #' **Time-dependent scaling** (for instance the Lm scheme): the variation
 #' of production with time is carried by the profile itself, as the table
 #' of scaling factors through time given to [prod_profile()] (element
-#' `scaling` of `profile`, from [scaling_factor()] with a vector of
+#' `scaling_factors` of `profile`, from [scaling_factor()] with a vector of
 #' times). Sampling is at time 0 (years before 2010, the time origin of
 #' [scaling_factor()]), and the particle meets these scaling factors back
 #' in time along its path. The integral is also cut at the times of the
-#' table, the factors being constant between two of them. Before the oldest time of the scaling table, the factors of
-#' its last row apply. A steady state is reached only if that table covers
-#' several times the integration time of the nuclide.
+#' table, the factors being constant between two of them. Before the oldest
+#' time of the scaling table, the factors of its last row apply. A steady
+#' state is reached only if that table covers several times the integration
+#' time of the nuclide.
 #'
 #' **Stable nuclides** (\nuclide{21}{Ne}): without denudation the
 #' concentration never stops growing. The result is then `Inf`, with a
@@ -102,7 +103,7 @@ conc_steady_state <- function(depth, denudation, profile) {
   }
   if (any(never)) {
     # Inf only where the pathway produces something
-    time <- if (nrow(profile$scaling) > 1L) 0 else NULL
+    time <- if (nrow(profile$scaling_factors) > 1L) 0 else NULL
     p <- predict.tcn_production(profile, depth = depth[never], time = time)
     value[never, ] <- ifelse(as.matrix(p[colnames(value)]) > 0, Inf, 0)
     warning("No steady state for a stable nuclide without denudation: ",

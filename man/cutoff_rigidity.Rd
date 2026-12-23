@@ -39,7 +39,7 @@ Numeric vector of cutoff rigidity (GV).
 Effective vertical cutoff rigidity \eqn{R_c}{Rc} of a site for a
 geocentric dipole field. The cutoff rigidity is the minimum rigidity
 (momentum per unit charge, in GV) that a primary cosmic-ray particle
-must have to reach the atmosphere at a given location; the effective
+must have to reach the atmosphere at a given location. The effective
 vertical cutoff rigidity applies to vertically incident particles and
 accounts for the penumbral region of alternating allowed and forbidden
 trajectories \insertCite{lifton2014scaling}{TCNtools}. Particles of

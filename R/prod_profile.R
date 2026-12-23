@@ -16,7 +16,7 @@
 #'   \item `"balco2017_1a"`: model 1A of
 #'     \insertCite{balco2017production;textual}{TCNtools} at the pressure of
 #'     the site, which already includes the site scaling (the `muons` column
-#'     of `scaling` is not used). It is represented according to
+#'     of `scaling_factors` is not used). It is represented according to
 #'     `representation`:
 #'     \itemize{
 #'       \item `"tabulated"` (default): model 1A computed on a grid of depths
@@ -38,14 +38,22 @@
 #'     }
 #' }
 #'
-#' **Scaling** is a data frame of scaling factors as returned by
+#' **`scaling_factors`** is a data frame of scaling factors as returned by
 #' [scaling_factor()] (columns `spallation` and `muons`, and `time` when
 #' there are several rows). With several rows, the factors are taken as
 #' constant from each time to the next (piecewise constant in time), and
-#' the profile depends on time.
+#' the profile depends on time. See [scaling_factor()] for the choice of the
+#' times.
+#'
+#' The factors must be those of the scheme of `params`. A warning is given
+#' when they are known to come from another one (column `rigidity` of
+#' [scaling_factor()]), when the scheme is Lm and there is a single row,
+#' which would apply the factors of one time to the whole past, and for the
+#' Sf and Sa schemes, whose factors are not computed by TCNtools before
+#' version 1.1.
 #'
 #' @param params A [tcn_params()] object for the nuclide.
-#' @param scaling Data frame of scaling factors of the site, from
+#' @param scaling_factors Data frame of scaling factors of the site, from
 #'   [scaling_factor()] with the scheme of `params`: one row (constant
 #'   factors), or several rows with an increasing `time` column (years
 #'   before 2010).
@@ -57,9 +65,9 @@
 #'   `"fit"`. Representation of the `"balco2017_1a"` muon profile, ignored
 #'   by `"exponential"`.
 #' @param nodes Numeric vector. Depths (g/cm2) at which model 1A is
-#'   computed, increasing, from 0 and below 2e5. `NULL` (default) for 250
-#'   nodes: 200 log-spaced from 1 to 1.999e5 g/cm2 and 50 evenly spaced from
-#'   0 to 2e4 g/cm2.
+#'   computed: at least two, increasing, from 0 and below 2e5. `NULL`
+#'   (default) for 250 nodes: 200 log-spaced from 1 to 1.999e5 g/cm2 and 50
+#'   evenly spaced from 0 to 2e4 g/cm2.
 #' @param fit_lengths Numeric vector. Attenuation lengths (g/cm2) of the
 #'   exponential terms for `representation = "fit"`. `NULL` (default) for 10
 #'   values log-spaced from 100 to 1e5 g/cm2. Terms whose fitted amplitude
@@ -82,18 +90,20 @@
 #'     \item{`table`}{for `representation = "tabulated"`, data frame of
 #'       `depth`, `muon_stop` and `muon_fast` (at/g/a) at the nodes,
 #'       otherwise `NULL`.}
-#'     \item{`scaling`}{data frame of `time`, `spallation` and `muons`.}
+#'     \item{`scaling_factors`}{data frame of `time`, `spallation` and `muons`.}
 #'     \item{`fit`}{for `representation = "fit"`, data frame of the fit
 #'       diagnostics per muon pathway: number of terms, maximum relative
 #'       error, relative error on the integral over 0 to 2e4 g/cm2.
 #'       Otherwise `NULL`.}
+#'     \item{`params`}{the [tcn_params()] object of the nuclide, which holds
+#'       the standard deviations and the sources of the parameters.}
 #'   }
 #'   Production rates are obtained with `predict()`, see
 #'   [predict.tcn_production()].
 #'
 #' @section Vectorisation:
 #' All arguments describe one nuclide at one site and are scalars, except
-#' `scaling` (one row per time), `nodes` and `fit_lengths`.
+#' `scaling_factors` (one row per time), `nodes` and `fit_lengths`.
 #'
 #' @references
 #' \insertAllCited{}
@@ -115,18 +125,21 @@
 #' prof1a <- prod_profile(be, s, muon_model = "balco2017_1a", pressure = p)
 #' predict(prof1a, depth = c(0, 100, 1000))
 #'
-#' # time-dependent Lm scaling
+#' # time-dependent Lm scaling: steps of 100 a over the last 50 ka, then
+#' # 1000 a
 #' lm <- tcn_params("Be10", scaling = "Lm")
-#' s_lm <- scaling_factor(45, 6, p, time = seq(0, 20000, by = 1000),
+#' times <- c(seq(0, 5e4, by = 100), seq(51000, 2e6, by = 1000))
+#' s_lm <- scaling_factor(45, 6, p, time = times,
 #'                        params = lm, geomag_model = "lifton2014")
 #' prof_lm <- prod_profile(lm, s_lm, muon_model = "exponential")
 #' predict(prof_lm, depth = 0, time = c(0, 5000, 15000))
 #' @export
-prod_profile <- function(params, scaling, muon_model, pressure = NULL,
+prod_profile <- function(params, scaling_factors, muon_model, pressure = NULL,
                          representation = "tabulated", nodes = NULL,
                          fit_lengths = NULL, tolerance = 0.01) {
   check_tcn_params(params)
-  scaling <- check_scaling_table(scaling)
+  warn_scaling_scheme(params$scaling, scaling_factors)
+  scaling_factors <- check_scaling_table(scaling_factors)
   if (identical(muon_model, "balco2017_1b")) {
     stop("Muon model 1B of Balco (2017) not available before v1.1.",
          call. = FALSE)
@@ -165,6 +178,9 @@ prod_profile <- function(params, scaling, muon_model, pressure = NULL,
       nodes <- default_profile_nodes()
     }
     check_finite_numeric(nodes, "nodes")
+    if (length(nodes) < 2L) {
+      stop("`nodes` must hold at least two depths.", call. = FALSE)
+    }
     if (nodes[1] != 0 || any(diff(nodes) <= 0) || max(nodes) >= 2e5) {
       stop("`nodes` must be increasing, start at 0 and stay below 2e5 g/cm2.",
            call. = FALSE)
@@ -183,6 +199,10 @@ prod_profile <- function(params, scaling, muon_model, pressure = NULL,
       }
       check_finite_numeric(tolerance, "tolerance")
       in_range <- mu$depth <= 2e4
+      if (sum(in_range) < 2L) {
+        stop("`nodes` must hold at least two depths up to 2e4 g/cm2 for ",
+             "representation = \"fit\".", call. = FALSE)
+      }
       fit <- NULL
       for (pw in c("muon_stop", "muon_fast")) {
         f <- fit_exponentials(mu$depth[in_range], mu[[pw]][in_range],
@@ -219,8 +239,9 @@ prod_profile <- function(params, scaling, muon_model, pressure = NULL,
       pressure = if (is.null(pressure)) NA_real_ else pressure,
       terms = terms,
       table = table,
-      scaling = scaling,
-      fit = fit
+      scaling_factors = scaling_factors,
+      fit = fit,
+      params = params
     ),
     class = "tcn_production"
   )
@@ -265,13 +286,16 @@ predict.tcn_production <- function(object, depth, time = NULL, ...) {
   if (any(depth < 0)) {
     stop("`depth` must be >= 0 (g/cm2).", call. = FALSE)
   }
-  sc <- object$scaling
+  sc <- object$scaling_factors
   if (nrow(sc) > 1L) {
     if (is.null(time)) {
       stop("`time` is required: the scaling factors of this profile vary ",
            "with time.", call. = FALSE)
     }
     check_finite_numeric(time, "time")
+    if (any(time < 0)) {
+      stop("`time` must be >= 0 (years before 2010).", call. = FALSE)
+    }
   } else {
     time <- NA_real_
   }
@@ -306,12 +330,13 @@ print.tcn_production <- function(x, ...) {
   if (!is.na(x$pressure)) {
     cat(sprintf("site pressure: %.2f hPa\n", x$pressure))
   }
-  sc <- x$scaling
+  sc <- x$scaling_factors
   if (nrow(sc) == 1L) {
     cat(sprintf("scaling factors: spallation %.4g, muons %.4g\n",
                 sc$spallation, sc$muons))
   } else {
-    cat(sprintf("scaling factors: %d times from %g to %g a, spallation %.4g to %.4g\n",
+    cat(sprintf(paste0("scaling factors: %d times from %g to %g a, ",
+                       "spallation %.4g to %.4g\n"),
                 nrow(sc), min(sc$time), max(sc$time), min(sc$spallation),
                 max(sc$spallation)))
   }
@@ -344,30 +369,65 @@ default_profile_nodes <- function() {
                 seq(0, 2e4, length.out = 50))))
 }
 
+#' Warn when scaling factors do not fit the scheme of the parameters
+#'
+#' The `rigidity` column of `scaling_factor()` tells the scheme: `NA` for St,
+#' a value for Lm. Tables made by hand may not have it.
+#' @noRd
+warn_scaling_scheme <- function(scheme, scaling_factors) {
+  if (!is.data.frame(scaling_factors)) {
+    return(invisible())
+  }
+  if (scheme %in% c("Sf", "Sa")) {
+    warning("The scaling factors of the ", scheme, " scheme are not ",
+            "available before v1.1: those given in `scaling_factors` are ",
+            "used without any check.", call. = FALSE)
+    return(invisible())
+  }
+  rigidity <- scaling_factors[["rigidity"]]
+  if (!is.null(rigidity)) {
+    found <- if (all(is.na(rigidity))) "St" else "Lm"
+    if (found != scheme) {
+      warning("The parameters are those of the ", scheme, " scheme, but the ",
+              "scaling factors are those of the ", found, " scheme. ",
+              "Production rates are only valid with the factors of their ",
+              "own scheme.", call. = FALSE)
+      return(invisible())
+    }
+  }
+  if (scheme == "Lm" && nrow(scaling_factors) == 1L) {
+    warning("Lm scheme with scaling factors at a single time: they are ",
+            "applied to the whole past. Give scaling_factor() a vector of ",
+            "times that covers the exposure.", call. = FALSE)
+  }
+  invisible()
+}
+
 #' Check a table of scaling factors
 #' @noRd
-check_scaling_table <- function(scaling) {
-  if (!is.data.frame(scaling) ||
-      !all(c("spallation", "muons") %in% names(scaling)) ||
-      nrow(scaling) == 0L) {
-    stop("`scaling` must be a data frame with columns `spallation` and ",
-         "`muons`, as returned by scaling_factor().", call. = FALSE)
+check_scaling_table <- function(scaling_factors) {
+  if (!is.data.frame(scaling_factors) ||
+      !all(c("spallation", "muons") %in% names(scaling_factors)) ||
+      nrow(scaling_factors) == 0L) {
+    stop("`scaling_factors` must be a data frame with columns `spallation` ",
+         "and `muons`, as returned by scaling_factor().", call. = FALSE)
   }
-  check_finite_numeric(scaling$spallation, "scaling$spallation")
-  check_finite_numeric(scaling$muons, "scaling$muons")
-  if (any(scaling$spallation < 0) || any(scaling$muons < 0)) {
+  check_finite_numeric(scaling_factors$spallation,
+                       "scaling_factors$spallation")
+  check_finite_numeric(scaling_factors$muons, "scaling_factors$muons")
+  if (any(scaling_factors$spallation < 0) || any(scaling_factors$muons < 0)) {
     stop("Scaling factors must be >= 0.", call. = FALSE)
   }
-  if (nrow(scaling) > 1L) {
-    if (is.null(scaling$time) || anyNA(scaling$time) ||
-        any(diff(scaling$time) <= 0)) {
-      stop("With several rows, `scaling` needs a strictly increasing ",
+  if (nrow(scaling_factors) > 1L) {
+    if (is.null(scaling_factors$time) || anyNA(scaling_factors$time) ||
+        any(diff(scaling_factors$time) <= 0)) {
+      stop("With several rows, `scaling_factors` needs a strictly increasing ",
            "`time` column.", call. = FALSE)
     }
   }
-  time <- if (is.null(scaling$time)) NA_real_ else scaling$time
-  data.frame(time = time, spallation = scaling$spallation,
-             muons = scaling$muons)
+  time <- if (is.null(scaling_factors$time)) NA_real_ else scaling_factors$time
+  data.frame(time = time, spallation = scaling_factors$spallation,
+             muons = scaling_factors$muons)
 }
 
 #' Log-linear interpolation, extended beyond the last node
